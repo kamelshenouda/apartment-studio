@@ -4204,6 +4204,9 @@ function peSummary(k){ if(!peHas(k))return ''; var T=PE_T[k], B=peFromPlan(k), p
   var added=T.lines.filter(function(L){ return L.nw; }).length; moved-=0;
   if(moved)parts.push(moved+(moved===1?' wall':' walls')+' changed'); if(added)parts.push(added+(added===1?' new wall':' new walls'));
   var dd=T.doors.length-B.doors.length; if(dd)parts.push((dd>0?'+':'')+dd+(Math.abs(dd)===1?' door':' doors'));
+  var wB={}, wn=0, wc=0, wg=0; B.lines.forEach(function(L){ L.ops.forEach(function(op){ if(op[2]==='win'&&op[3]!=null)wB[op[3]]=op; }); });   // windows added, changed or taken out
+  T.lines.forEach(function(L){ L.ops.forEach(function(op){ if(op[2]!=='win')return; if(op[3]==null||!wB[op[3]]){ wn++; return; } var o0=wB[op[3]]; delete wB[op[3]]; if(op[4]||Math.abs(op[0]-o0[0])>.5||Math.abs(op[1]-o0[1])>.5)wc++; }); }); wg=Object.keys(wB).length;
+  if(wn)parts.push(wn+(wn===1?' new window':' new windows')); if(wc)parts.push(wc+(wc===1?' window changed':' windows changed')); if(wg)parts.push(wg+(wg===1?' window taken out':' windows taken out'));
   var RI=peRoomInfo(T), was=PE.baseRooms[k]||{}, ch=[];
   T.rooms.forEach(function(r,i){ var w=was[r.o||r.n]; if(w==null)ch.push(r.n+' '+RI[i].a.toFixed(1)+' m²'); else if(Math.abs(RI[i].a-w)>=.05)ch.push(r.n+' '+(RI[i].a>w?'+':'−')+Math.abs(RI[i].a-w).toFixed(1)+' m²'); });
   return 'Your trial of '+(PE_ORIG[k]||SCENE).name.split(' · ')[0]+': '+(parts.join(', ')||'changes')+(ch.length?' · '+ch.slice(0,3).join(', ')+(ch.length>3?'…':''):''); }
