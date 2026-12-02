@@ -58,6 +58,8 @@ def make_zip(name, studio):
                 p = os.path.join(root, f)
                 z.write(p, os.path.relpath(p, '/app/site'))
         z.write('/app/apartment.json', 'apartment.json')
+        if os.path.exists('/app/furnish.json'):
+            z.write('/app/furnish.json', 'furnish.json')        # the furniture the studio placed, for a later rebuild
         z.writestr('README.txt', README.format(name=name, studio=studio))
     return buf.getvalue()
 

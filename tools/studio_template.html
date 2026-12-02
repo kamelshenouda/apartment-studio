@@ -112,6 +112,13 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .notes{display:grid;gap:4px;font-size:14px;color:var(--ink2)} .notes .w{color:var(--warn)}
 .done{display:grid;gap:12px}
 .story{display:grid;gap:7px;font-size:15px;color:var(--ink2)} .story b{color:var(--ink)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.shots figure{margin:0;position:relative;aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:var(--line)}
+.shots img{display:block;width:100%;height:100%;object-fit:cover;animation:shotin .5s ease both}
+.shots figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font:600 11px var(--mono);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shotsay{font:13px var(--mono);color:var(--muted)}
+@keyframes shotin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.shots img{animation:none}}
 dialog{border:0;border-radius:14px;padding:0;width:min(1100px,96vw);background:var(--sheet);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(15,18,20,.5)}
 dialog .dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -169,6 +176,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="card done" id="donecard" hidden>
         <div class="q">Your design is ready</div>
         <div class="story" id="story"></div>
+        <div class="shotsay" id="shotsay" role="status" aria-live="polite" hidden></div>
+        <div class="shots" id="shots" hidden></div>
         <div class="row"><button type="button" class="btn primary" id="zipbtn">Download your site (.zip)</button><button type="button" class="btn" id="jsonbtn">apartment.json</button></div>
         <p class="hint">The zip is the whole website: open its index.html, or put the folder on any web host or GitHub Pages. <button type="button" class="btn ghost" id="againbtn">Change an answer</button></p>
       </div>
@@ -273,7 +282,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       if(S.facing!=null)X.site.facing=S.facing; if(S.place)X.site.place=S.place;
       (X.plan||[]).forEach(function(e){ if(e.k==='room'&&A.rename&&A.rename[e.name])e.name=A.rename[e.name]; });
       X.brief=JSON.parse(JSON.stringify(A.brief));
-      py.FS.writeFile('/app/apartment.json',JSON.stringify(X,null,1)); py.runPython("import os\nos.path.exists('/app/furnish.json') and os.remove('/app/furnish.json')");
+      py.FS.writeFile('/app/apartment.json',JSON.stringify(X,null,1)); py.runPython("import os, shutil\nos.path.exists('/app/furnish.json') and os.remove('/app/furnish.json')\nshutil.rmtree('/app/site/renders', ignore_errors=True)");
       await runBuild(['build_3d.py']); site={'3d':py.FS.readFile('/app/site/3d.html',{encoding:'utf8'})};
       say(final?'Furnishing every room for your household':'Furnishing every room'); var got=await furnishIn3D();
       if(got&&got.pieces){ var pcs=got.pieces.map(function(q){ var o={t:q.t,x:q.x,y:q.y,r:q.r||0}; if(q.w)o.w=q.w; if(q.d)o.d=q.d; return o; });
@@ -377,7 +386,29 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   window.addEventListener('message',function(e){ if(e.source!==$('checkframe').contentWindow||!e.data||!e.data.checkDraft)return; draft=e.data.checkDraft; });
   // ---------- 4 · the design, built from the answers
   async function finish(){ $('qcard').hidden=true; flow('design'); $('eyeb').textContent='Your design'; $('log').textContent='';
-    await build(true); if(!site||!site.index)return; showDone(); }
+    await build(true); if(!site||!site.index)return; showDone(); await photos(); }
+  // the photographs: the 3D, in the frame, visits the whole home, each room and the garden at a kind hour and sends each
+  // picture back; they are kept with the site (site/renders), and the home page is made again around them
+  function photos(){ var fr=$('siteframe'), shots=[], box=$('shots'), sy=$('shotsay'); box.innerHTML=''; box.hidden=false; sy.hidden=false; sy.textContent='Taking the photographs…';
+    [].forEach.call(document.querySelectorAll('#seg button'),function(x){ x.setAttribute('aria-pressed',x.getAttribute('data-p')==='3d'?'true':'false'); });
+    return new Promise(function(ok){ var t=setTimeout(fin,240000);
+      function h(e){ if(e.source!==fr.contentWindow||!e.data)return; var d=e.data;
+        if(d.studioReady){ fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000},'*'); return; }
+        if(d.studio==='rendering'){ sy.textContent='Photographing '+d.name+' · '+(d.i+1)+' of '+d.n; if(!d.url)return; shots.push(d);
+          var f=document.createElement('figure'), im=new Image(); im.src=d.url; im.alt=d.name; var c=document.createElement('figcaption'); c.textContent=d.name; f.appendChild(im); f.appendChild(c); box.appendChild(f); }
+        if(d.studio==='rendered')fin(); }
+      async function fin(){ clearTimeout(t); window.removeEventListener('message',h); furnishing=false;
+        try{ if(shots.length){ py.FS.mkdirTree('/app/site/renders'); var used={}, idx=[];
+            shots.forEach(function(d){ var b=(d.name||d.k).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||d.k, n=b, j=2; while(used[n])n=b+'-'+(j++); used[n]=1;
+              var raw=atob(d.url.slice(d.url.indexOf(',')+1)), u=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+              py.FS.writeFile('/app/site/renders/'+n+'.jpg',u); idx.push({file:'renders/'+n+'.jpg',name:d.name,view:d.k,kind:d.kind,hour:d.hour}); });
+            py.globals.get('write_text')('/app/site/renders/renders.json',JSON.stringify(idx,null,1));
+            var r=step('build_site.py',[],{APT_VENDOR:'skip'}); if(r.ok)site.index=py.FS.readFile('/app/site/index.html',{encoding:'utf8'});
+            A.photos=idx.length; sy.textContent=idx.length+' photographs, kept with your site. Your home page shows them.'; }
+          else sy.textContent='The photographs could not be taken in this browser; the 3D and the plan are ready.'; }
+        catch(e){ sy.textContent='The photographs could not be saved: '+(e&&e.message||e); }
+        ok(shots); }
+      furnishing=true; window.addEventListener('message',h); view='3d'; fr.srcdoc=page('3d',true); }); }
   function showDone(){ var c=$('donecard'), st=$('story'); c.hidden=false; st.innerHTML=''; var plan=null; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(rooms()),JSON.stringify(brief()))); }catch(e){}
     var S=(STYLES||[]).filter(function(q){ return q.id===brief().style; })[0];
     function line(b,t){ var p=document.createElement('div'); if(b){ var bb=document.createElement('b'); bb.textContent=b+' · '; p.appendChild(bb); } p.appendChild(document.createTextNode(t)); st.appendChild(p); }
@@ -393,7 +424,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     }catch(e){ say('The zip could not be made: '+(e&&e.message||e),'bad'); }
     b.textContent=t; b.disabled=false; });
   $('jsonbtn').addEventListener('click',function(){ save(py.FS.readFile('/app/apartment.json'),'apartment.json','application/json'); });
-  window.STUDIO={ready:function(){ return !!(site&&site.index)&&!building; },A:A,qid:function(){ return QS[QI]&&QS[QI].id; }};
+  window.STUDIO={ready:function(){ return !!(site&&site.index)&&!building&&!furnishing; },photos:function(){ return A.photos||0; },A:A,qid:function(){ return QS[QI]&&QS[QI].id; }};
 })();
 </script>
 </body>

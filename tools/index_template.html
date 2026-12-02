@@ -131,19 +131,49 @@ dl.facts2 dd{margin:2px 0 0;font-size:22px;font-stretch:90%;font-variant-numeric
 .planprev{border:1.5px solid var(--ink);background:var(--sheet);padding:8px}
 .planprev svg{display:block;width:100%;height:auto;max-height:70vh}
 @media (max-width:760px){ .hero,.cards{grid-template-columns:1fr} }
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.hero.solo dl.facts2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+/* the photographs */
+figure{margin:0}
+.lead{display:grid;gap:8px}
+.lead img{display:block;width:100%;height:auto;max-height:78vh;object-fit:cover;border-radius:12px;background:var(--line)}
+figcaption{font:13px var(--mono);color:var(--muted)}
+.design{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+.design > *{min-width:0;display:grid;gap:8px;align-content:start}
+.design h2{font-size:30px;margin:0}
+.design .for{font-size:20px;font-stretch:90%;color:var(--ink)}
+.sw{display:flex;gap:6px;margin-top:4px} .sw i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--ink2)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-top:6px}
+.room{display:grid;gap:6px;align-content:start;min-width:0}
+.room img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--line)}
+.room .rt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-top:4px}
+.room h3{margin:0;font-size:19px;font-stretch:90%}
+.room .dim{font:13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.room p{font-size:15px;color:var(--ink2)}
+.room a.go{font-size:14px;color:var(--accent);text-decoration:none;font-weight:500} .room a.go:hover{text-decoration:underline}
+.plansec{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.plansec > *{min-width:0}
+.over{display:grid;gap:8px} .over img{display:block;width:100%;height:auto;border-radius:10px}
+@media (max-width:760px){ .design,.plansec{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <section class="hero">
+  {{LEAD}}
+  <section class="hero{{HEROCLASS}}">
     <div>
       <div class="eyebrow">Built from the architect's drawing</div>
       <h1>{{NAME}}</h1>
-      <p style="margin-top:10px;color:var(--ink2)">Every wall, door and window where the drawing puts it, to the centimetre. Walk through the rooms at true size, watch the sun cross them through the year, and place real-size furniture.</p>
+      <p style="margin-top:10px;color:var(--ink2)">{{INTRO}}</p>
       <dl class="facts2">{{FACTS}}</dl>
     </div>
-    <div class="planprev" aria-label="The plan">{{PLAN}}</div>
+    {{PLANPREV}}
   </section>
+  {{DESIGN}}
+  {{ROOMS}}
+  {{PLANSEC}}
   <nav class="cards" aria-label="Pages">
     <a class="card" href="3d.html"><b>Walk through it in 3D →</b><span>Stand in every room at true size, open the doors, see the sun at any hour, measure and furnish.</span></a>
     <a class="card" href="plan.html"><b>The plan →</b><span>Room sizes and areas, the windows with their hours of sun, and the sun's path over the site.</span></a>

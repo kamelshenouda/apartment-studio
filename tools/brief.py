@@ -25,6 +25,15 @@ CHOICES = {      # the questions' answers, as the studio offers them (the key is
                    ('easy', 'Easy to keep tidy')],
 }
 BEDROOMISH = ('master', 'bed', 'kids', 'nursery', 'office')
+SAY = {   # the plain sentence for a room's set, when nothing more particular was said
+    ('kitchen', 'L'): 'an L-shaped kitchen, with worktop enough to cook every day', ('kitchen', 'run'): 'one straight run: quick to cook in, easy to keep tidy',
+    ('kitchen', 'table'): 'a kitchen with a table, to cook and talk together', ('dining', 'rect'): 'a long table, with room for everyone',
+    ('dining', 'round'): 'a round table: easy to sit at, easy to pass around', ('bath', 'bath'): 'a full bath', ('bath', 'shower'): 'a walk-in shower',
+    ('entry', 'bench'): 'a bench to sit on and take shoes off by the door', ('entry', 'shoe'): 'a shoe cabinet and a mirror by the door',
+    ('dressing', 'built'): 'built-in storage, wall to wall', ('dressing', 'open'): 'open rails and shelves', ('office', 'two'): 'two desks, side by side',
+    ('office', 'desk'): 'a desk by the window', ('bed', 'ward'): 'a bed and a full wardrobe', ('bed', 'desk'): 'a bed and a desk',
+    ('corridor', 'console'): 'a console for keys and post', ('corridor', 'art'): 'art along the wall', ('laundry', 'stack'): 'washer and dryer stacked',
+    ('laundry', 'side'): 'washer and dryer side by side, with a worktop'}
 
 
 def kind(name):
@@ -126,6 +135,9 @@ def plan(rooms, brief):
             s = 'stack' if r['area'] < 4 else 'side'
         if s:
             sets[n] = s
+            why.setdefault(n, SAY.get((k, s), ''))
+            if not why[n]:
+                del why[n]
     garden = 'both' if guests in ('friends', 'stay') or 'host' in pri else 'dine' if kids or hh == 'family' else 'lounge'
     summary = []
     for n, k in roles.items():

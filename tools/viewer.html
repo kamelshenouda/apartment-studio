@@ -2513,7 +2513,8 @@ function trueHalfTan(){                                   // tan of half the hor
   if(TS.diag>0){ var wcm=TS.diag*2.54*sw/Math.hypot(sw,sh); return f*wcm/2/TS.dist; }
   return f*Math.tan(20*Math.PI/180);
 }
-function eyeFov(){ return 2*Math.atan(trueHalfTan()/EYEZ/Math.max(camera.aspect,0.2))*180/Math.PI; }
+var PHOTO=null;   // the studio's photographs: their lens (horizontal angle, for the picture's proportions), while they are taken
+function eyeFov(){ if(PHOTO)return 2*Math.atan(Math.tan(PHOTO.hf/2)/Math.min(camera.aspect,PHOTO.ar))*180/Math.PI; return 2*Math.atan(trueHalfTan()/EYEZ/Math.max(camera.aspect,0.2))*180/Math.PI; }
 function setEyeFov(){ camera.fov=eyeFov(); camera.updateProjectionMatrix(); }
 function setEyeZoom(z){ EYEZ=Math.max(0.25,Math.min(4,z)); setEyeFov(); }
 var tsScreen=document.getElementById('tsScreen'), tsDist=document.getElementById('tsDist'), tsOut=document.getElementById('tsOut');
@@ -2537,8 +2538,8 @@ tsDist.addEventListener('input',tsSet);
 // that, the room's best corner is found by casting rays from a dozen spots and keeping the one that sees the most.
 var probeRay=new T.Raycaster(); probeRay.firstHitOnly=true;
 var probeCam=new T.PerspectiveCamera(50,1.6,.05,60);
-function viewObstacles(){   // walls, doors as they are, and all furniture (even when hidden, so switching it on never puts you inside a sofa)
-  return solids.filter(function(o){return o.isMesh&&o.userData.grpOn!==false&&(o.visible||o.userData.f);}).concat(floors.filter(function(o){return o.visible;}));
+function viewObstacles(){   // walls, doors as they are, and all furniture (even when hidden, so switching it on never puts you inside a sofa), the pieces placed in the 3D too
+  return solids.filter(function(o){return o.isMesh&&o.userData.grpOn!==false&&(o.visible||o.userData.f);}).concat(floors.filter(function(o){return o.visible;}),(typeof fsolids!=='undefined'&&fsolids)||[]);
 }
 function castDist(obs,o,d,far){probeRay.set(o,d);probeRay.far=far;var h=probeRay.intersectObjects(obs,false)[0];return h?h.distance:far;}
 function assessView(obs,pos,dir,seated,z,tight){
@@ -2548,7 +2549,7 @@ function assessView(obs,pos,dir,seated,z,tight){
   probeCam.aspect=Math.max(camera.aspect,1.2); probeCam.fov=Math.min(75,2*Math.atan(trueHalfTan()/(z||1)/probeCam.aspect)*180/Math.PI);
   probeCam.position.copy(pos); probeCam.lookAt(pos.clone().add(dir)); probeCam.updateProjectionMatrix(); probeCam.updateMatrixWorld();
   var near=0,sum=0,n=0,furn=0,deep=0,ndc=new T.Vector2();
-  for(var i=0;i<9;i++)for(var j=0;j<5;j++){ndc.set(-.9+i*.225,-.8+j*.4);probeRay.setFromCamera(ndc,probeCam);probeRay.far=8;var h=probeRay.intersectObjects(obs,false)[0],d=h?h.distance:8;if(d<1.2)near++;if(h&&h.object.userData.f)furn++;if(d>=5.5)deep++;sum+=d;n++;}
+  for(var i=0;i<9;i++)for(var j=0;j<5;j++){ndc.set(-.9+i*.225,-.8+j*.4);probeRay.setFromCamera(ndc,probeCam);probeRay.far=8;var h=probeRay.intersectObjects(obs,false)[0],d=h?h.distance:8;if(d<1.2)near++;if(h&&(h.object.userData.f||(fsolids&&fsolids.indexOf(h.object)>-1)))furn++;if(d>=5.5)deep++;sum+=d;n++;}
   var ok=ahead>=(tight?1.2:1.6)&&near/n<=(tight?.6:.3)&&!inside&&(seated||clear>=.2);
   return {ok:ok,ahead:ahead,clear:clear,blocked:near/n,open:sum/n,inside:inside,room:!inside&&clear>=.2,furn:furn/n,deep:deep/n};   // room: you can stand there
 }
@@ -2582,7 +2583,7 @@ function composeRoom(rm,obs){   // as a photographer would: from a far corner, a
 var RESOLVED={};
 function resolveView(name){
   var v=VIEWS[name]; if(v.mode==='overview')return v;
-  var key=LAYOUT+'|'+state.d+DOORV+'|'+state.isl+'|'+name; if(RESOLVED[key])return RESOLVED[key];
+  var key=LAYOUT+'|'+state.d+DOORV+'|'+state.isl+'|'+((typeof fsolids!=='undefined'&&fsolids&&fsolids.length)||0)+'|'+name; if(RESOLVED[key])return RESOLVED[key];
   var obs=viewObstacles(), rm=roomAt(v.pos[0],v.pos[1]), seated=v.pos[2]<EYE-10, out=null;
 <@v93>  if(v.compose&&rm){ var cc=composeRoom(rm,obs); if(cc)return (RESOLVED[key]={pos:cc.pos,look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}); }
 </@v93>  var fits=(!v.need||hasPiece(v.need,v.pos[0],v.pos[1],seated?70:220))&&(!v.room||(rm&&rm.n.indexOf(v.room)===0));
@@ -5426,9 +5427,52 @@ function peDone(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e
 document.getElementById('pe3dx').addEventListener('click',function(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e){} window.parent.postMessage({apt:'open3d',plan:LAYOUT},'*'); });
 var PE_PLANPG=null; if(!document.documentElement.classList.contains('embed'))try{ fetch('plan.html',{method:'HEAD'}).then(function(r){ if(r.ok)PE_PLANPG='plan.html'; }).catch(function(){}); }catch(e){}   // the site has a plan page: 2D editing happens there
 document.getElementById('pekeyb').addEventListener('click',function(){ var l=document.getElementById('pekl'); l.hidden=!l.hidden; this.setAttribute('aria-expanded',String(!l.hidden)); });
+// ---------- the studio's photographs: the whole home, each room worth a picture (framed as composeRoom frames it) and the
+// garden, each at a kind hour of the day, with every quality switch on and sharper than the screen. Sent to the studio
+// one by one as JPEG; it keeps them with the site. Everything is put back as it was afterwards.
+function studioRenders(o){
+  o=o||{}; var W=o.w||1500, H=o.h||1000, roles=(ALL.brief&&ALL.brief.roles)||{}, list=[{k:'overview',n:'The whole home',h:15.5}];
+  var HOURS={living:16,reception:16,recdin:16,dining:13,kitchen:11,master:9.5,bed:9.5,kids:10,nursery:10,office:10.5,bath:11,dressing:11,entry:12};
+  (SCENE.rooms||[]).forEach(function(r,i){ if(!r.r||!VIEWS['room'+i])return; var a=(r.r[2]-r.r[0])*(r.r[3]-r.r[1])/1e4, t=roles[r.n]||pfType(r.n);
+    if(a<(t==='bath'?4:6)||/^(corridor|store|wc|laundry|nanny|outdoor)$/.test(t||'')||!t&&a<9)return;
+    list.push({k:'room'+i,n:r.n,t:t,h:HOURS[t]||11,a:a}); });
+  if(list.length>11)list=list.slice(0,1).concat(list.slice(1).sort(function(p,q){ return q.a-p.a; }).slice(0,10));
+  if(VIEWS.garden)list.push({k:'garden',n:'The garden',h:17});
+  if(o.only)list=list.filter(function(v){ return o.only.indexOf(v.k)>-1; });
+  var was={d:state.d,h:state.hour,hq:JSON.parse(JSON.stringify(HQ)),dpr:DPR_MAX,clean:document.documentElement.classList.contains('clean')};
+  (o.hq||['win','glass','shadow','ao','dof']).forEach(function(k){ if(k!=='win'||!LOWEND)hqSet(k,true,true); }); hqSet('dv',false,true);
+  document.documentElement.classList.add('clean');
+  if((o.doors||'closed')!==state.d&&state.d!=='none'){ setKey('d',o.doors||'closed',true); applyState(); }   // doors shut, as a photographer would have them: no leaf across the frame
+  DPR_MAX=Math.min(3,Math.max(was.dpr,W/Math.max(1,innerWidth),H/Math.max(1,innerHeight)));
+  var i=0; draw(true);   // the sharper frame now, so the canvas has its size before the first picture
+  function shot(){ draw(true); var s=renderer.domElement, sw=s.width, sh=s.height, cw=sw, ch=sw*H/W; if(ch>sh){ ch=sh; cw=sh*W/H; }
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d'); g.imageSmoothingQuality='high';
+    g.drawImage(s,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H); dirty=true; return cv.toDataURL('image/jpeg',.86); }
+  function next(){
+    if(i>=list.length){ PHOTO=null; DPR_MAX=was.dpr; HQ_KEYS.forEach(function(k){ hqSet(k,!!was.hq[k],true); }); hqUI();
+      if(!was.clean)document.documentElement.classList.remove('clean'); if(state.d!==was.d){ setKey('d',was.d,true); applyState(); } setHour(was.h); goto('overview'); dirty=true;
+      window.parent.postMessage({studio:'rendered',n:list.length},'*'); return; }
+    var v=list[i]; try{ goto(v.k,1); if(anim){ camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null; }
+      if(mode==='eye'){   // as an architectural photographer: a wide lens, the camera at 1.3 m, tilted only a little down
+        var p=camera.position, d=controls.target.clone().sub(p); d.y=0; if(d.lengthSq()<1e-9)d.set(1,0,0); d.normalize();
+        if(v.k==='garden'&&SCENE.garden&&SCENE.garden.length>2){   // from the garden's far corner, across it and back at the home
+          var G=SCENE.garden, gx=0, gy=0; G.forEach(function(q){ gx+=q[0]; gy+=q[1]; }); gx/=G.length; gy/=G.length; var bq=null, bd=-1;
+          G.forEach(function(q){ var L=Math.hypot(gx-q[0],gy-q[1])||1, f=Math.min(.6,90/L), x=q[0]+(gx-q[0])*f, y=q[1]+(gy-q[1])*f, dd=Math.hypot(x-CX,y-CY); if(dd>bd){ bd=dd; bq=[x,y]; } });
+          var gp=P(bq[0],bq[1],0), aim=P(gx*.55+CX*.45,gy*.55+CY*.45,0); p.x=gp.x; p.z=gp.z; d.set(aim.x-p.x,0,aim.z-p.z).normalize(); }
+        p.y=(o.eye||(v.k==='garden'?150:130))*S; d.y=-Math.tan((o.tilt!=null?o.tilt:5)*Math.PI/180); d.normalize();
+        controls.target.copy(p).addScaledVector(d,.05);
+        var rr=(roomAt(p.x/S,p.z/S)||{}).r, small=rr&&Math.min(rr[2]-rr[0],rr[3]-rr[1])<300;   // a small room needs a wider lens to be seen at all
+        PHOTO={hf:(o.lens||(small||v.t==='bath'||v.t==='entry'?84:76))*Math.PI/180,ar:W/H}; setEyeFov(); } else PHOTO=null;
+      controls.update(); setHour(v.h); }catch(e){}
+    renderer.shadowMap.needsUpdate=true; dirty=true;
+    setTimeout(function(){ draw(true); setTimeout(function(){ var url=null; try{ url=shot(); }catch(e){}
+      window.parent.postMessage({studio:'rendering',i:i,n:list.length,k:v.k,name:v.n,kind:v.t||null,hour:v.h,url:url},'*'); i++; next(); },350); },700); }
+  next();
+}
 window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio||ev.source!==window.parent)return;   // the studio, around this page
   if(d.studio==='style'&&typeof finStyle==='function'){ finStyle(d.id); return; }
-  if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }   // the studio opens on the whole home, from above   // a style card in the studio: shown here at once
+  if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }   // the studio opens on the whole home, from above
+  if(d.studio==='renders'){ studioRenders(d); return; }   // the studio's photographs
   if(d.studio==='furnish'){ var r=pfAutoAll(); fSync(); window.parent.postMessage({studio:'furnished',rooms:r.rooms,notes:r.notes,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0,w:q.w,d:q.d}; })))},'*'); } });
 function peTo2D(){ if(PE_PLANPG&&!PE.on&&!(window.claude&&window.claude.use)){ location.href=PE_PLANPG+'?edit='+encodeURIComponent(LAYOUT); return; } peOpen(!PE.on); }   // inside Claude the 2D stays here, where every change also reaches the store; the plan page beside it shares the same copies
 document.getElementById('pe3d').addEventListener('click',function(){ if(PE_EMB){ peDone(); return; } peOpen(false); });
@@ -5560,7 +5604,7 @@ setKey('fu',<@v132></@v132>'all',false);
 <@v133>if(!FIN_ON){ var tf=document.getElementById('tb-fin'); if(tf)tf.hidden=true; }
 if(!(ALL.context&&ALL.context.length)&&!(ALL.site||{}).floors_above)document.getElementById('uprow').hidden=true;
 </@v133>resize();
-goto(VIEWS[h0]?h0:ALL.preview?'overview':'entrance');                          // opens standing at the main door, true size
+goto(VIEWS[h0]?h0:ALL.preview||ALL.brief?'overview':'entrance');                          // opens standing at the main door, true size
 if(anim){camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null;}
 if(SHARE)applyCam(SHARE);
 applyState();
@@ -5569,6 +5613,7 @@ if(renderer.compileAsync){ try{ await Promise.race([renderer.compileAsync(scene,
 progress(1,'Ready');
 var ld=document.getElementById('loading'); if(ld){ ld.classList.add('done'); setTimeout(function(){ ld.remove(); },700); }
 window.<@v134>APT_READY</@v134>=true;
+if(Q.get('expose')==='1')window.APT_DEBUG={composeRoom:composeRoom,roomAt:roomAt,viewObstacles:viewObstacles,assessView:assessView,resolveView:resolveView,VIEWS:VIEWS,SCENE:SCENE,P:P,EYE:EYE,fList:fList,fFoot:fFoot,goto:goto,camera:camera,scene:scene,T:T};   // for tests
 try{ peIndex(LAYOUT); }catch(e){}
 if(new URLSearchParams(location.search).get('edit')==='1'||location.hash==='#edit')(function go(n){ setTimeout(function(){ if(document.getElementById('cpch'))return; if(!PE.on)peOpen(true); if(!PE.on&&!document.getElementById('cpch')&&n<8)go(n+1); },n?250:120); })(0);   // from the plan page's Edit in 2D
 adapt.t0=performance.now(); renderer.setAnimationLoop(loop);
