@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 SITE = os.path.join(ROOT, 'site')
 TOOLS = ['apartment.py', 'sunpath.py', 'openings.py', 'plan_lock.py', 'build_plans.py', 'plan_template.html', 'build_3d.py',
-         'viewer.html', 'build_site.py', 'build_studio.py', 'index_template.html', 'dxf_import.py', 'pdf_import.py', 'catalogue.json', 'plan_trial.js']
+         'viewer.html', 'build_site.py', 'build_studio.py', 'index_template.html', 'dxf_import.py', 'pdf_import.py', 'catalogue.json', 'plan_trial.js', 'brief.py', 'styles.json']
 
 
 def wanted():
@@ -48,6 +48,15 @@ def main():
         h.update(open(os.path.join(HERE, f), 'rb').read())
     json.dump({'v': h.hexdigest()[:12], 'tools': TOOLS, 'wheel': os.path.basename(wheel), 'dwg': 'libredwg/dwg2dxf.js', 'lib': lib},
               open(os.path.join(out, 'files.json'), 'w'), indent=1)
+    shutil.copy(os.path.join(HERE, 'studio', 'cities.json'), out)          # places to pick from (GeoNames, CC BY 4.0)
+    sample = os.path.join(ROOT, 'drawings', 'sample-apartment.dxf')
+    if os.path.exists(sample):
+        shutil.copy(sample, os.path.join(out, 'sample.dxf'))              # Try it with a sample plan
+    st = json.load(open(os.path.join(HERE, 'styles.json'), encoding='utf-8'))
+    json.dump([{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'swatch': S['swatch']} for S in st['styles']],
+              open(os.path.join(out, 'styles.json'), 'w'))
+    import brief
+    json.dump({k: v for k, v in brief.CHOICES.items()}, open(os.path.join(out, 'choices.json'), 'w'))
     shutil.copy(os.path.join(HERE, 'studio_template.html'), os.path.join(SITE, 'studio.html'))
     print('wrote site/studio.html and site/studio/:', len(TOOLS), 'tools,', len(lib), 'library files')
 

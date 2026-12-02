@@ -3637,7 +3637,7 @@ function finApplyMat(m,p){ var need=false;
     m.sheenColor.setHex(p.sheenColor!==undefined?p.sheenColor:0xFFFFFF); m.sheenRoughness=p.sheenRoughness!==undefined?p.sheenRoughness:1; }
   if(need)m.needsUpdate=true; }
 function finApply(t,id){ var x=FIN_BY[id]; if(!x)return;
-  FIN_T[t].forEach(function(key){ if(!M[key])return; var p=x.d?FIN_SNAP[key]:x.p();
+  FIN_T[t].forEach(function(key){ if(!M[key])return; var p=x.d&&!x.p?FIN_SNAP[key]:x.p();
     var mats=[M[key]]; Object.keys(MC).forEach(function(k){ if(k.indexOf(key+'|')===0&&!/\|model$/.test(k)&&mats.indexOf(MC[k])<0)mats.push(MC[k]); });   // the cut copies of tall pieces follow
     mats.forEach(function(m){ finApplyMat(m,p); }); });
   renderer.shadowMap.needsUpdate=true; dirty=true; }
@@ -3657,8 +3657,15 @@ function finRestore(js){ var o=JSON.parse(js); FIN=o.f; finSave(); Object.keys(F
   if(state.fl!==o.fl){ setKey('fl',o.fl,true); applyState(); } finUI(); }
 function finHis(label,was){ var now=finState(); if(now!==was)hDo(label,function(){ finRestore(was); },function(){ finRestore(now); }); }
 function finCommit(id){ var x=FIN_BY[id], was=finState(); if(x.d)delete FIN[x.t]; else FIN[x.t]=id; finSave(); finApply(x.t,id); finShow(x); finUI(); finHis(finSurf(x.t).n+': '+x.n,was);
-  toast('',finSurf(x.t).n+': '+x.n+(x.d?' (the design)':' · colour from '+finFromShort(x))); }
+  toast('',finSurf(x.t).n+': '+x.n+(x.d?' (the design)':x.src&&x.src.length?' · colour from '+finFromShort(x):' · '+(x.sub||''))); }
 function finReset(){ var was=finState(); FIN={}; finSave(); if(FIN_FL&&state.fl!==FIN_FL){ setKey('fl',FIN_FL,true); applyState(); } FIN_FL=null; setTimeout(function(){ finHis('Back to the design',was); },0); Object.keys(FIN_T).forEach(function(t){ finApply(t,t+':design'); }); finUI(); toast('','Back to the design: every finish restored'); }
+// the apartment's style (from the studio's brief): its samples are the design, so Back to the design returns to it
+var STY=ALL.styles&&ALL.style?ALL.styles.filter(function(q){ return q.id===ALL.style; })[0]:null;
+function finStyleDesign(S){ if(!S)return; Object.keys(FIN_T).forEach(function(t){ var sid=S.fin[t], x=FIN_BY[sid], d=FIN_BY[t+':design']; if(!x||!d)return; d.n=x.n; d.sub=x.sub; d.p=x.p; d.fl=x.fl; }); }
+if(FIN_ON&&STY){ finStyleDesign(STY); Object.keys(FIN_T).forEach(function(t){ finApply(t,t+':design'); }); if(STY.fl&&state.fl!==STY.fl&&!SHARE){ state.fl=STY.fl; } }
+function finStyle(id){ var S=(ALL.styles||[]).filter(function(q){ return q.id===id; })[0]; if(!S)return; var was=finState();     // a whole style on trial: every surface and the kind of floor
+  Object.keys(FIN_T).forEach(function(t){ var sid=S.fin[t]; if(!FIN_BY[sid])return; if(STY&&STY.id===id)delete FIN[t]; else FIN[t]=sid; finApply(t,finCur(t)); });
+  if(S.fl&&state.fl!==S.fl){ setKey('fl',S.fl,true); applyState(); } finSave(); finUI(); finHis('Style: '+S.n,was); toast('',S.n+(STY&&STY.id===id?' (the design)':' on trial')+'. Back to the design restores '+(STY?STY.n:'yours')+'.'); }
 if(FIN_ON)Object.keys(FIN).forEach(function(t){ if(FIN_T[t])finApply(t,finCur(t)); });   // what was tried in this browser before
 
 // swatches: a crop of each sample at its tint, for the cards, the tray and the labels on the model
@@ -3710,6 +3717,8 @@ function finScheme(i){ var cmp=SCHEMES[i][2], was=finState();
   finSave(); finUI(); finHis('Scheme: '+SCHEMES[i][0],was); toast('',SCHEMES[i][0]+': '+SCHEMES[i][1]+'. Back to the design restores yours.'); }
 function finExtras(){
   var sc=document.getElementById('finschemes'), me=document.getElementById('finmeter'); if(!sc||!me)return;
+  if(!sc.childNodes.length&&ALL.styles&&ALL.styles.length){ var l0=document.createElement('span'); l0.className='hint'; l0.textContent='Try a style:'; sc.appendChild(l0);
+    ALL.styles.forEach(function(q){ var b=document.createElement('button'); b.type='button'; b.textContent=q.n; b.title=(q.blurb||q.n)+(STY&&STY.id===q.id?' (your style)':''); b.addEventListener('click',function(){ finStyle(q.id); }); sc.appendChild(b); }); }
   if(!sc.childNodes.length){ var l=document.createElement('span'); l.className='hint'; l.textContent='Try a scheme:'; sc.appendChild(l);
     SCHEMES.forEach(function(q,i){ var b=document.createElement('button'); b.type='button'; b.textContent=q[0]; b.title=q[1]+', from your measured samples'; b.addEventListener('click',function(){ finScheme(i); }); sc.appendChild(b); }); }
   sc.hidden=false;
@@ -3728,7 +3737,7 @@ function finUI(){ if(!FIN_ON)return;
     b.type='button'; b.className='fcard'; b.setAttribute('aria-pressed',finTab&&!finTrayOff&&finSel===s.id?'true':'false'); b.disabled=!here;
     b.appendChild(finSw(id,88,88)); var l=document.createElement('span'); l.className='fl'; l.textContent=s.n; b.appendChild(l);
     var n=document.createElement('b'); n.textContent=x.n; b.appendChild(n);
-    var sm=document.createElement('small'); sm.textContent=!here?'not in this plan':x.d?'the design':'on trial · from '+finFromShort(x); if(!x.d&&here)sm.className='tr'; b.appendChild(sm);
+    var sm=document.createElement('small'); sm.textContent=!here?'not in this plan':x.d?'the design':(x.src&&x.src.length?'on trial · from '+finFromShort(x):'on trial · '+(x.sub||'')); if(!x.d&&here)sm.className='tr'; b.appendChild(sm);
     b.addEventListener('click',function(){ finOpen(s.id); }); fboard.appendChild(b); });
   var fs=document.getElementById('finsrc'), on=FIN_S.filter(finPresent).map(function(s){ return {s:s,x:FIN_BY[finCur(finActive(s))]}; }).filter(function(q){ return !q.x.d; });
   fs.textContent=''; fs.hidden=!on.length;
@@ -4833,7 +4842,7 @@ var PF_STY={living:[['sofa','Sofa and armchairs'],['corner','Corner sofa'],['fac
   entry:[['shoe','Shoe cabinet and mirror'],['bench','Bench and coat stand']], corridor:[['art','Pictures'],['console','Console and pictures']],
   garden:[['dine','Dining and loungers'],['lounge','Lounge set'],['both','Dining and lounge']]};
 PF_STY.reception=PF_STY.recdin=PF_STY.living;
-function pfTy(T,ri){ if(ri==='g')return pfGardenRect()?'garden':null; var t=pfType(T.rooms[ri].n); return t==='outdoor'?'garden':t; }
+function pfTy(T,ri){ if(ri==='g')return pfGardenRect()?'garden':null; var nm=T.rooms[ri].n, B=ALL.brief, t=(B&&B.roles&&B.roles[nm])||pfType(nm); return t==='outdoor'?'garden':t; }   // the brief says what each room is used as
 // a proposal for room ri (or 'g', the garden) in set st: the pieces, in the room's own terms. A set that does not fit says why
 // (miss); before saying so, the other arrangements are tried
 function pfPropose(T,ri,mode,v,st){ v=v||0; var P=pfPropose1(T,ri,mode,v,st); if(P.miss&&P.alts>1)for(var k=1;k<P.alts;k++){ var Q=pfPropose1(T,ri,mode,v+k,st); if(!Q.miss){ Q.v=(v+k)%Q.alts; return Q; } } return P; }
@@ -4888,6 +4897,13 @@ function pfApply(P,ri,stamp){ var T=peT(), R=pfRm(T,ri).r;     // a proposal in:
   P.pieces.forEach(function(q,j){ fList().push({id:q.t+'-'+stamp+'-'+j,t:q.t,x:q.x,y:q.y,r:q.r}); }); }
 function pfFrUse(){ var F=PE.fr; if(!F||!F.prop||!F.prop.pieces.length)return; var ri=F.list[F.i], P=F.prop, stamp=Date.now().toString(36);
   pfDo(function(){ pfApply(P,ri,stamp); }); F.done++; F.i++; F.v=0; pfFrShow(); }
+function pfAutoAll(){ var T=peT(), B=ALL.brief||{}, list=T.rooms.map(function(r,i){ return i; }), stamp=Date.now().toString(36), n=0, said=[];   // every room and the garden its set from the brief (or the usual one): one undo takes it back
+  if(pfGardenRect())list.push('g');
+  pfDo(function(){ list.forEach(function(ri){ var ty=pfTy(T,ri); if(!ty)return; var nm=pfRm(T,ri).n, want=ri==='g'?B.garden:(B.sets||{})[nm], P=pfPropose(T,ri,'replace',0,want);
+      if(P.miss&&want){ said.push(nm+': '+P.miss); P=pfPropose(T,ri,'replace',0); }
+      if(!P.pieces.length&&!P.fitted&&P.X&&P.X.clr&&P.X.clr.n){ var Q=pfPropose(T,ri,'add',0,want); if(Q.pieces.length){ Q.md='add'; P=Q; } }
+      P.md=P.md||'replace'; if(!P.pieces.length)return; pfApply(P,ri,stamp+(ri==='g'?'g':ri)); n++; }); });
+  return {rooms:n,notes:said}; }
 function pfFrAll(){ var F=PE.fr; if(!F||!F.prop)return; var T=peT(), stamp=Date.now().toString(36), n=0, at=F.i;    // this room's set, and each room left its usual set (or the one chosen for its kind): one undo takes them all back
   pfDo(function(){ for(var i=at;i<F.list.length;i++){ var ri=F.list[i], ty=pfTy(T,ri), md=F.modes[ri]||F.mode, P=i===at?F.prop:pfPropose(T,ri,md,0,F.st[ty]);
       if(i!==at&&P.miss){ P=pfPropose(T,ri,md,0); } P.md=P.md||md; if(!P.pieces.length)continue; pfApply(P,ri,stamp+i); n++; } });
@@ -5410,6 +5426,10 @@ function peDone(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e
 document.getElementById('pe3dx').addEventListener('click',function(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e){} window.parent.postMessage({apt:'open3d',plan:LAYOUT},'*'); });
 var PE_PLANPG=null; if(!document.documentElement.classList.contains('embed'))try{ fetch('plan.html',{method:'HEAD'}).then(function(r){ if(r.ok)PE_PLANPG='plan.html'; }).catch(function(){}); }catch(e){}   // the site has a plan page: 2D editing happens there
 document.getElementById('pekeyb').addEventListener('click',function(){ var l=document.getElementById('pekl'); l.hidden=!l.hidden; this.setAttribute('aria-expanded',String(!l.hidden)); });
+window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio||ev.source!==window.parent)return;   // the studio, around this page
+  if(d.studio==='style'&&typeof finStyle==='function'){ finStyle(d.id); return; }
+  if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }   // the studio opens on the whole home, from above   // a style card in the studio: shown here at once
+  if(d.studio==='furnish'){ var r=pfAutoAll(); fSync(); window.parent.postMessage({studio:'furnished',rooms:r.rooms,notes:r.notes,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0,w:q.w,d:q.d}; })))},'*'); } });
 function peTo2D(){ if(PE_PLANPG&&!PE.on&&!(window.claude&&window.claude.use)){ location.href=PE_PLANPG+'?edit='+encodeURIComponent(LAYOUT); return; } peOpen(!PE.on); }   // inside Claude the 2D stays here, where every change also reaches the store; the plan page beside it shares the same copies
 document.getElementById('pe3d').addEventListener('click',function(){ if(PE_EMB){ peDone(); return; } peOpen(false); });
 document.getElementById('z2d').addEventListener('click',peTo2D);

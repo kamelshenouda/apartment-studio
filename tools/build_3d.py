@@ -1175,6 +1175,15 @@ def scene():
     sc['entry'] = entry()
     sc['tz'] = {k: tz for k, _, _, tz, _ in sunpath.DAYS}
     sc['site'] = {'lat': apartment.LAT, 'lon': apartment.LON, 'facing': apartment.FACING}
+    # the styles: each one's samples for the six surfaces (Finishes > Try a style), and the apartment's own, from its brief
+    st = json.load(open(os.path.join(HERE, 'styles.json'), encoding='utf-8'))
+    sid = lambda S, t: 's-%s-%s' % (S['id'], t)
+    sc['fin'] = [dict({k: v for k, v in f.items()}, id=sid(S, f['t'])) for S in st['styles'] for f in S['fin']]
+    sc['styles'] = [{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'fl': S['fl'], 'fin': {f['t']: sid(S, f['t']) for f in S['fin']}} for S in st['styles']]
+    if apartment.BRIEF:
+        import brief
+        sc['style'] = apartment.BRIEF.get('style') or st['default']
+        sc['brief'] = brief.plan(apartment.rooms(), apartment.BRIEF)
     return sc
 
 

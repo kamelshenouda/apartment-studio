@@ -60,3 +60,15 @@ def make_zip(name, studio):
         z.write('/app/apartment.json', 'apartment.json')
         z.writestr('README.txt', README.format(name=name, studio=studio))
     return buf.getvalue()
+
+
+def brief_plan(rooms_json, brief_json):
+    """What the brief decides for each room (tools/brief.py), for the studio's questions: as JSON."""
+    fresh()
+    import brief
+    return json.dumps(brief.plan(json.loads(rooms_json), json.loads(brief_json)))
+
+
+def write_text(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='utf-8').write(text)

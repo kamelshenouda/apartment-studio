@@ -35,6 +35,18 @@ COLUMNS = [tuple(e['box']) for e in PLAN if e['k'] == 'column']
 BY_ID = {e['id']: e for e in PLAN if 'id' in e}
 # neighbouring buildings that cast shade: [{name, outline [[x, y], ...] in plan cm, from, to (cm above your floor)}]
 CONTEXT = A.get('context', [])
+# what the owner told the studio, by choices (tools/brief.py says what it decides for each room)
+BRIEF = A.get('brief') or {}
+
+
+def rooms():
+    """The rooms as [{'name', 'area' (m², of the rectangle the plan gives it), 'w', 'd' (cm)}]."""
+    out = []
+    for e in PLAN:
+        if e['k'] == 'room' and e.get('rect'):
+            x0, y0, x1, y1 = e['rect']
+            out.append({'name': e['name'], 'area': round((x1 - x0) * (y1 - y0) / 1e4, 2), 'w': x1 - x0, 'd': y1 - y0})
+    return out
 
 
 def in_set(name):
