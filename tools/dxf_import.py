@@ -603,6 +603,21 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
             else:
                 report['warnings'].append(f'"{nice}" is not closed off by walls, doors or windows; it has no size.')
         rooms.append({'name': nice, 'label': [rnd(x), rnd(y)], 'rect': rect, 'space': int(lab[yi, xi]) if 0 <= xi < W and 0 <= yi < H else 0})
+    # an enclosed space the drawing gives no name (1.5 m² or more: smaller ones are shafts and cupboards) is still a room:
+    # it is called Room A, Room B..., and the studio asks what it is
+    used = {r['space'] for r in rooms if r['rect']}
+    cnt = np.bincount(lab[~block].ravel()) if lab.size else []
+    unnamed = 0
+    for n in range(1, len(cnt)):
+        if n in edge or n in used or cnt[n] < 15000:
+            continue
+        ys, xs = np.nonzero(lab == n)
+        rect = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
+        if cnt[n] < .55 * (rect[2] - rect[0]) * (rect[3] - rect[1]):
+            continue                                            # not a room's shape (a gap around something, a ring)
+        nm = 'Room ' + chr(65 + unnamed); unnamed += 1
+        rooms.append({'name': nm, 'label': [rnd(float(xs.mean())), rnd(float(ys.mean()))], 'rect': rect, 'space': n, 'unnamed': True})
+        report['warnings'].append(f'A space of {cnt[n] / 1e4:.1f} m² has no name on the drawing; it is called {nm} for now.')
     shared = {}
     for r in rooms:
         if r['rect']:

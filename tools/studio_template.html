@@ -325,7 +325,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   function questions(){ var B=brief(), R=rooms(), list=[];
     list.push({id:'where',q:'Where is your apartment?',why:'For the real sun through your windows, at every hour of the year.',kind:'city'});
     list.push({id:'facing',q:'Which way does the top of your plan face?',why:'Look at the street or garden side of the building on a map. Not sure? Skip it: it can change later.',kind:'compass'});
-    R.filter(function(r){ return !kindOf(r.name); }).slice(0,4).forEach(function(r){ list.push({id:'name:'+r.orig,q:'What is the room called “'+r.orig+'”?',why:r.area.toFixed(1)+' m², '+(r.w/100).toFixed(2)+' × '+(r.d/100).toFixed(2)+' m. The drawing does not say what it is.',
+    R.filter(function(r){ return !kindOf(r.orig); }).slice(0,4).forEach(function(r){ list.push({id:'name:'+r.orig,q:'What is the room called “'+r.orig+'”?',why:r.area.toFixed(1)+' m², '+(r.w/100).toFixed(2)+' × '+(r.d/100).toFixed(2)+' m. The drawing does not say what it is.',
       opts:[['Bedroom','Bedroom'],['Living','Living room'],['Kitchen','Kitchen'],['Dining','Dining'],['Bathroom','Bathroom'],['WC','WC'],['Office','Office'],['Storage','Storage'],['Laundry','Laundry'],['Dressing','Dressing']],
       pick:function(v){ A.rename=A.rename||{}; var same=rooms().filter(function(q){ return q.orig!==r.orig&&kindOf(q.name)===kindOf(v); }).length; A.rename[r.orig]=v+(same?' '+(same+1):''); }}); });
     list.push({id:'household',q:'Who lives here?',why:'It decides who sleeps where, and how each room is furnished.',big:1,opts:ch('household'),key:'household'});
