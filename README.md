@@ -31,11 +31,13 @@ See what you get: the sample apartment, published by this repository itself, is 
 
 ## Or just drop a drawing
 
-**https://apartment.kamelnabil.com/studio.html** builds the plan and the 3D from your floor plan (a DWG, DXF or PDF)
+**https://apartment.kamelnabil.com/** (also /studio.html) builds the plan, a furnished 3D and a photograph of every room from your floor plan (a DWG, DXF or PDF)
 inside your browser: the same tools as this repository, running in the page, so your drawing is never uploaded. A DWG is
 first turned into a DXF in the page by LibreDWG, compiled for the browser; a PDF printed from CAD is read by PyMuPDF, as
-Pyodide packages it. It checks the drawing with you, shows the site, and gives it to you as a zip, with its
-`apartment.json`.
+Pyodide packages it. It asks a few questions by choices (your city, which way the plan faces, your household, how you cook, work and
+host, your style), furnishes every room for those answers, photographs them, and gives you the whole site as a zip, with
+its `apartment.json`. The finished example at **/example/** is exactly what it made from the sample plan; its inputs are
+kept in `tools/example/` and `tools/build_example.py` rebuilds it with today's tools.
 
 ## Start
 

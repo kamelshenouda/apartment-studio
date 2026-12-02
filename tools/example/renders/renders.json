@@ -1,0 +1,58 @@
+[
+ {
+  "file": "renders/the-whole-home.jpg",
+  "name": "The whole home",
+  "view": "overview",
+  "kind": null,
+  "hour": 15.5
+ },
+ {
+  "file": "renders/living.jpg",
+  "name": "Living",
+  "view": "room0",
+  "kind": "living",
+  "hour": 16
+ },
+ {
+  "file": "renders/master-bedroom.jpg",
+  "name": "Master Bedroom",
+  "view": "room1",
+  "kind": "master",
+  "hour": 9.5
+ },
+ {
+  "file": "renders/bathroom.jpg",
+  "name": "Bathroom",
+  "view": "room3",
+  "kind": "bath",
+  "hour": 11
+ },
+ {
+  "file": "renders/bedroom-2.jpg",
+  "name": "Bedroom 2",
+  "view": "room4",
+  "kind": "kids",
+  "hour": 10
+ },
+ {
+  "file": "renders/kitchen.jpg",
+  "name": "Kitchen",
+  "view": "room5",
+  "kind": "kitchen",
+  "hour": 11
+ },
+ {
+  "file": "renders/hall.jpg",
+  "name": "Hall",
+  "view": "room6",
+  "kind": "entry",
+  "hour": 12
+ },
+ {
+  "file": "renders/the-garden.jpg",
+  "name": "The garden",
+  "view": "garden",
+  "kind": null,
+  "hour": 17
+ }
+]

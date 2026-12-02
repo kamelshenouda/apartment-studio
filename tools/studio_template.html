@@ -49,6 +49,18 @@ p{margin:0;max-width:66ch}
 .chip{font:500 13px var(--mono);color:var(--ink2)}
 .private{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2)}
 .private svg{flex:none;margin-top:2px;color:var(--ok)}
+.show{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:28px;align-items:center;padding-block:8px}
+.show .copy{display:grid;gap:12px;align-content:start}
+.show h2{margin:0;font-size:clamp(24px,3vw,32px);font-stretch:88%;text-wrap:balance}
+.show p{margin:0;color:var(--ink2)}
+.showgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.showgrid a{display:block;position:relative;border-radius:10px;overflow:hidden;background:var(--line)}
+.showgrid a:first-child{grid-column:span 4}
+.showgrid img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;transition:transform .4s ease}
+.showgrid a:hover img{transform:scale(1.03)}
+.showgrid span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font:600 11px var(--mono);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){ .show{grid-template-columns:1fr} .showgrid{grid-template-columns:repeat(2,minmax(0,1fr))} .showgrid a:first-child{grid-column:span 2} }
+@media (prefers-reduced-motion:reduce){ .showgrid img{transition:none} }
 .gets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .gets div{border-top:2px solid var(--ink);padding-top:10px;display:grid;gap:4px;align-content:start}
 .gets b{font-size:15px} .gets span{font-size:14px;color:var(--ink2)}
@@ -134,7 +146,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 <header class="bar">
   <a class="brand" href="studio.html"><i aria-hidden="true"></i>Apartment studio</a>
   <div class="flow" id="flow" aria-label="Where you are"><span data-f="plan" class="on">Your plan</span><span data-f="home">Your home</span><span data-f="design">Your design</span></div>
-  <nav><a href="index.html">See an example</a><a href="#how">How it works</a></nav>
+  <nav><a href="example/index.html">See an example</a><a href="#how">How it works</a></nav>
 </header>
 <div class="wrap">
 
@@ -152,14 +164,15 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="gets">
         <div><b>The exact plan</b><span>Every wall, door and window where the drawing puts it, to the centimetre, with every room's size.</span></div>
         <div><b>A 3D walk-through</b><span>Stand in each room at true size, with the real sun of your city at any hour of the year.</span></div>
-        <div><b>Designed for you</b><span>Furniture for your household in every room, finishes in your style, ready to download.</span></div>
+        <div><b>Designed for you</b><span>Furniture for your household in every room, finishes in your style, and a photograph of each room. Yours to download.</span></div>
       </div>
     </div>
   </section>
+{{SHOWCASE}}
   <section id="how" class="how" aria-label="How it works">
     <div><span class="n">01 · YOUR PLAN</span><b>Drop the drawing</b><span class="hint">The DWG straight from AutoCAD, a DXF from Revit or ArchiCAD, or a PDF printed from CAD. A scan or a photo can't be read.</span></div>
     <div><span class="n">02 · YOUR HOME</span><b>See it at once</b><span class="hint">Your apartment appears in 3D and in plan, already furnished. Then a few questions, all by choices: nothing to type but your city.</span></div>
-    <div><span class="n">03 · YOUR DESIGN</span><b>Make it yours</b><span class="hint">Each answer shapes the rooms: who sleeps where, where you work, how you cook and host, and the look. Take the whole site with you.</span></div>
+    <div><span class="n">03 · YOUR DESIGN</span><b>Make it yours</b><span class="hint">Each answer shapes the rooms: who sleeps where, where you work, how you cook and host, and the look. Then the 3D photographs every room, and the whole site is yours to take.</span></div>
   </section>
 
   <section id="work" class="work" hidden aria-label="Your home">
