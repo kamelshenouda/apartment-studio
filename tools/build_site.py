@@ -71,8 +71,11 @@ def design(plan, st):
     sw = ''.join(f'<i style="background:{c}"></i>' for c in (st or {}).get('swatch', []))
     w = who(b)
     head = f'<div class="eyebrow">The design</div><h2>{esc(st["n"]) if st else "Your design"}</h2>'
+    lay = b.get('layout') or {}
+    layout = (f'<div class="eyebrow" style="margin-top:10px">The layout</div><p class="for">{esc(lay["name"])}</p>'
+              + ''.join(f'<p>{esc(t)}</p>' for t in lay.get('what') or [])) if lay.get('name') else ''
     return ('<section class="design" aria-label="The design"><div>' + head +
-            (f'<p>{esc(st["blurb"])}</p>' if st else '') + (f'<div class="sw" aria-hidden="true">{sw}</div>' if sw else '') + '</div><div>' +
+            (f'<p>{esc(st["blurb"])}</p>' if st else '') + (f'<div class="sw" aria-hidden="true">{sw}</div>' if sw else '') + layout + '</div><div>' +
             (f'<div class="eyebrow">Made for</div><p class="for">{esc(w[0].upper() + w[1:])}</p>' if w else '') +
             (''.join(f'<span class="chip">{esc(t)}</span>' for t in told) and '<div class="chips">' + ''.join(f'<span class="chip">{esc(t)}</span>' for t in told) + '</div>') +
             '</div></section>')

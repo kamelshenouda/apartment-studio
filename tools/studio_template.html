@@ -100,6 +100,17 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .opts button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .opts.big button{border-radius:12px;padding:12px 14px;flex:1 1 150px}
 .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lay button{appearance:none;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);display:grid;align-content:start;min-width:0}
+.lay button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.lay img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--line)}
+.lay .lt{display:grid;gap:3px;padding:9px 11px 11px;min-width:0}
+.lay b{font-size:15px} .lay small{font-size:12.5px;color:var(--ink2);line-height:1.4}
+.lay .rec{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.laydet{display:grid;gap:6px;margin-top:12px;font-size:14px;color:var(--ink2)} .laydet .y::before{content:"✓ ";color:var(--accent);font-weight:700} .laydet .m::before{content:"· ";font-weight:700}
+.laydet .w{color:var(--warn)} .laydet .row{margin-top:4px}
+.optwait{font-size:14px;color:var(--muted)}
+@media (max-width:520px){ .lay{grid-template-columns:1fr} }
 .styles button{appearance:none;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);display:grid;align-content:start}
 .styles button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .styles .sw{display:grid;grid-template-columns:2fr 1.3fr 1fr .8fr;height:56px}
@@ -285,7 +296,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     }catch(e){ fail('Something went wrong: '+(e&&e.message||e)); } }
   function num(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; s.appendChild(b); s.appendChild(document.createTextNode(t)); $('nums').appendChild(s); }
   function askScale(){ QS=[]; showCard({q:'What scale is the drawing?',why:'The PDF does not say. It is usually written under the plan, or in the title block.',opts:[['1:50','1:50'],['1:100','1:100'],['1:200','1:200']],pick:function(v){ pdfScale=v; readIt(); }}); }
-  function rooms(){ return ((draft&&draft.plan)||[]).filter(function(e){ return e.k==='room'&&e.rect; }).map(function(e){ var r=e.rect, nm=(A.rename&&A.rename[e.name])||e.name; return {name:nm,area:Math.round((r[2]-r[0])*(r[3]-r[1])/1e3)/10,w:r[2]-r[0],d:r[3]-r[1],orig:e.name}; }); }
+  function rooms(){ var src=A.layout&&A.layout.plan?A.layout.plan.rooms.map(function(q){ return {k:'room',name:q.name,rect:q.rect}; }):((draft&&draft.plan)||[]);   // the layout chosen, if one is
+    return src.filter(function(e){ return e.k==='room'&&e.rect; }).map(function(e){ var r=e.rect, nm=(A.rename&&A.rename[e.name])||e.name; return {name:nm,area:Math.round((r[2]-r[0])*(r[3]-r[1])/1e3)/10,w:r[2]-r[0],d:r[3]-r[1],orig:e.name}; }); }
   // ---------- 2 · building: plan, 3D and home page from the draft and the brief; the 3D furnishes it
   async function build(final){ if(building)return; building=true; $('veil').hidden=false;
     try{
@@ -295,6 +307,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       if(S.facing!=null)X.site.facing=S.facing; if(S.place)X.site.place=S.place;
       (X.plan||[]).forEach(function(e){ if(e.k==='room'&&A.rename&&A.rename[e.name])e.name=A.rename[e.name]; });
       X.brief=JSON.parse(JSON.stringify(A.brief));
+      if(A.layout&&A.layout.plan){ X.plan=withLayout(X.plan,A.layout.plan); (X.plan||[]).forEach(function(e){ if(e.k==='room'&&A.rename&&A.rename[e.name])e.name=A.rename[e.name]; }); X.brief.layout={name:A.layout.name,what:A.layout.what}; }
       py.FS.writeFile('/app/apartment.json',JSON.stringify(X,null,1)); py.runPython("import os, shutil\nos.path.exists('/app/furnish.json') and os.remove('/app/furnish.json')\nshutil.rmtree('/app/site/renders', ignore_errors=True)");
       await runBuild(['build_3d.py']); site={'3d':py.FS.readFile('/app/site/3d.html',{encoding:'utf8'})};
       say(final?'Furnishing every room for your household':'Furnishing every room'); var got=await furnishIn3D();
@@ -314,8 +327,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   var LIB=new URL('lib/',location.href).href;
   function page(name,ready){ var h=site[name].replace(/(["'(])\.\/lib\//g,'$1'+LIB), at=h.lastIndexOf('</body>'); if(at<0)at=h.length;     // the page's own last </body> (its code may hold the words earlier)
     return h.slice(0,at)+'<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var m=/^(index|plan|3d)\\.html/.exec(a.getAttribute("href"));if(m){e.preventDefault();parent.postMessage({studioGo:m[1]},"*");}},true);'+(ready?'(function w(){ if(window.APT_READY||window.AZAD_READY)parent.postMessage({studioReady:1},"*"); else setTimeout(w,300); })();':'')+'<\/script>'+h.slice(at); }
-  var furnishing=false;
-  function preview(name){ if(!site||!site[name])return; view=name; [].forEach.call(document.querySelectorAll('#seg button'),function(x){ x.setAttribute('aria-pressed',x.getAttribute('data-p')===name?'true':'false'); }); $('siteframe').srcdoc=page(name,name==='3d'); }
+  var furnishing=false, frameReady=false;
+  window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioReady)frameReady=true; });
+  function preview(name){ if(!site||!site[name])return; view=name; frameReady=false; [].forEach.call(document.querySelectorAll('#seg button'),function(x){ x.setAttribute('aria-pressed',x.getAttribute('data-p')===name?'true':'false'); }); $('siteframe').srcdoc=page(name,name==='3d'); }
   window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioReady&&!furnishing)$('siteframe').contentWindow.postMessage({studio:'view',v:'overview'},'*'); });   // the 3D opens on the whole home
   [].forEach.call(document.querySelectorAll('#seg button'),function(x){ x.addEventListener('click',function(){ preview(x.getAttribute('data-p')); }); });
   window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioGo)preview(e.data.studioGo); });
@@ -335,6 +349,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     list.push({id:'guests',q:'How often do you have people over?',opts:ch('guests'),key:'guests'});
     list.push({id:'priorities',q:'What matters most at home?',why:'Pick up to three.',multi:3,opts:ch('priorities'),key:'priorities'});
     list.push({id:'style',q:'Which style feels like home?',why:'It sets the floors, walls, joinery, kitchen and upholstery. Your home on the left shows it at once.',kind:'style'});
+    list.push({id:'layout',q:'Which layout suits you?',why:'Changes to the plan your answers point to, each checked: every room keeps a door, its light and its size. Tap one to see it in 3D.',kind:'layout'});
     if(R.filter(function(r){ return /^(master|bed|kids|nursery|office)$/.test(kindOf(r.name)||''); }).length>1)list.push({id:'roles',q:'Who sleeps where?',why:'This is what your answers suggest. Change any room.',kind:'roles'});
     var im=(draft&&draft['import'])||{}; if((im.assumed||[]).length||(im.warnings||[]).length)list.push({id:'check',q:'A few things the drawing doesn\'t say',why:'Door swings, window sills and heights are assumed. Look if you know the real ones; skip if not.',kind:'check'});
     return list; }
@@ -343,11 +358,55 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     for(var i=0;i<T.length;i++)if(T[i][0].test(n))return T[i][1]; return null; }
   function startQuestions(){ QI=0; flow('home'); showQ(); }
   function showQ(){ QS=questions(); if(QI>=QS.length){ finish(); return; } showCard(QS[QI]); }
+  // ---------- the layout options: made and checked by the 3D (a copy of the plan for each, as its 2D editor makes them);
+  // the one chosen becomes the plan the site is built from
+  var OPTS=null, OPTKEY='';
+  function frame3d(){ return new Promise(function(ok){ if(view==='3d'&&frameReady){ ok(); return; } var t=setTimeout(fin,60000);
+    function fin(){ clearTimeout(t); window.removeEventListener('message',h); setTimeout(ok,400); }
+    function h(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioReady)fin(); }
+    window.addEventListener('message',h); if(view!=='3d')preview('3d'); }); }
+  function ask3d(msg,reply){ return frame3d().then(function(){ return new Promise(function(ok){ var fr=$('siteframe'), t=setTimeout(function(){ done(null); },180000);
+    function done(v){ clearTimeout(t); window.removeEventListener('message',h); ok(v); }
+    function h(e){ if(e.source===fr.contentWindow&&e.data&&e.data.studio===reply)done(e.data); }
+    window.addEventListener('message',h); fr.contentWindow.postMessage(msg,'*'); }); }); }
+  function tell3d(msg){ frame3d().then(function(){ $('siteframe').contentWindow.postMessage(msg,'*'); }); }
+  function briefFor3d(){ var plan={}; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(rooms()),JSON.stringify(brief()))); }catch(e){}
+    var back={}; Object.keys(A.rename||{}).forEach(function(o){ back[A.rename[o]]=o; });   // the 3D knows the rooms by the drawing's names
+    ['roles','sets','why'].forEach(function(k){ var m={}; Object.keys(plan[k]||{}).forEach(function(n){ m[back[n]||n]=plan[k][n]; }); plan[k]=m; }); return plan; }
+  function syncLayout(){ if(!A.layout||!A.layout.edited)return Promise.resolve();
+    return ask3d({studio:'optplan',id:A.layout.id},'optplan').then(function(d){ if(d&&d.plan){ A.layout.plan=d.plan; A.layout.warn=d.warn; } A.layout.edited=false; }); }
+  function withLayout(plan,L){ var out=[], did={}, orig={}, neww=L.walls.filter(function(w){ return w.cls; }).map(function(w){ return w.box; });
+    var USE=[[/bed|master|kid|nanny|maid|dressing|office|study|guest/i,'pri'],[/bath|wc|toilet|shower|powder/i,'wetz'],[/kitchen|laundry|utility|store|pantry|service/i,'ser'],[/corridor|hall|lobby|foyer|entr|passage/i,'cir'],[/living|reception|dining|family|salon|majlis|lounge/i,'pub']];
+    plan.forEach(function(e){ if(e.k==='room')orig[e.name]=e; });
+    function crosses(e,b){ var x0=Math.min(e.from[0],e.to[0]), x1=Math.max(e.from[0],e.to[0]), y0=Math.min(e.from[1],e.to[1]), y1=Math.max(e.from[1],e.to[1]); return x0<=b[2]&&x1>=b[0]&&y0<=b[3]&&y1>=b[1]; }
+    function put(k){ if(did[k])return; did[k]=1;
+      if(k==='wall')L.walls.forEach(function(w){ var e={k:'wall',box:w.box}; if(w.openings&&w.openings.length)e.openings=w.openings; if(w.cls)e.cls=w.cls; out.push(e); });
+      if(k==='door')L.doors.forEach(function(d){ out.push({k:'door',hinge:d.hinge,leaf:d.leaf,end:d.end,cls:d.cls}); });
+      if(k==='room')L.rooms.forEach(function(q){ var o=orig[q.name], same=o&&o.rect&&o.rect.join()===q.rect.join(); out.push({k:'room',name:q.name,label:same?o.label:[(q.rect[0]+q.rect[2])/2,(q.rect[1]+q.rect[3])/2],rect:q.rect}); });
+      if(k==='zone'){ (L.zones||[]).forEach(function(z){ out.push({k:'zone',use:z.use,box:z.box}); });   // the floors as the 3D left them, then any new room's own
+        L.rooms.forEach(function(q){ if(L.zones&&orig[q.name])return; out.push({k:'zone',use:(USE.filter(function(p){ return p[0].test(q.name); })[0]||[0,'pub'])[1],box:q.rect}); }); } }
+    plan.forEach(function(e){ if(e.k==='wall'||e.k==='door'||e.k==='room'||e.k==='zone'){ put(e.k); return; } if(e.k==='dim'&&neww.some(function(b){ return crosses(e,b); }))return; out.push(e); });
+    ['wall','door','room'].forEach(put); return out; }
+  function layoutUI(body){ var box=document.createElement('div'); body.appendChild(box); var key=JSON.stringify([brief(),A.rename||{}]);
+    function draw(){ box.innerHTML=''; var g=document.createElement('div'); g.className='lay'; box.appendChild(g); var cur=(A.layout&&A.layout.id)||OPTS[0].id, det=document.createElement('div'); det.className='laydet';
+      OPTS.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed',String(o.id===cur));
+        b.innerHTML='<img alt=""><span class="lt">'+(o.pick?'<span class="rec">Suits your answers</span>':'')+'<b></b><small></small></span>'; var im=b.querySelector('img'); im.src=o.img; im.alt=o.name+', seen from above';
+        b.querySelector('b').textContent=o.name; b.querySelector('small').textContent=o.what[0]||'';
+        b.addEventListener('click',function(){ A.layout=o.plan?{id:o.id,name:o.name,what:o.what,plan:o.plan}:null; tell3d({studio:'layout',id:o.id}); draw(); }); g.appendChild(b); });
+      var o=OPTS.filter(function(q){ return q.id===cur; })[0]; function li(c,t){ var d=document.createElement('div'); d.className=c; d.textContent=t; det.appendChild(d); }
+      o.what.slice(1).forEach(function(t){ li('',t); }); o.why.forEach(function(t){ li('y',t.charAt(0).toUpperCase()+t.slice(1)); }); o.mind.forEach(function(t){ li('m',t); }); (o.warn||[]).forEach(function(t){ li('m w',t); });
+      if(o.plan){ var r=document.createElement('div'); r.className='row'; var e2=document.createElement('button'); e2.type='button'; e2.className='btn ghost'; e2.textContent='Adjust it in 2D';
+        e2.addEventListener('click',function(){ if(!A.layout||A.layout.id!==o.id)A.layout={id:o.id,name:o.name,what:o.what,plan:o.plan}; A.layout.edited=true; tell3d({studio:'edit2d',id:o.id}); }); r.appendChild(e2); det.appendChild(r); }
+      box.appendChild(det); }
+    if(OPTS&&OPTKEY===key){ if(OPTS.length<2)box.innerHTML='<p class="optwait">Your plan suits your answers as drawn: no change to the walls needed.</p>'; else draw(); return; }
+    box.innerHTML='<p class="optwait">Trying changes to the plan for your household, and checking each one…</p>'; A.layout=null;
+    ask3d({studio:'options',answers:brief(),plan:briefFor3d(),w:900,h:600},'options').then(function(d){ OPTS=(d&&d.list)||[]; OPTKEY=key; if(!(QS[QI]&&QS[QI].id==='layout'))return;
+      if(OPTS.length<2){ box.innerHTML='<p class="optwait">Your plan suits your answers as drawn: no change to the walls needed.</p>'; return; } draw(); }); }
   function showCard(Q){ var c=$('qcard'); c.hidden=false; $('donecard').hidden=true; c.innerHTML=''; var inList=QS.indexOf(Q)>-1;
     if(inList){ var pg=document.createElement('div'); pg.className='prog'; pg.innerHTML='<span>'+(QI+1)+' of '+QS.length+'</span><span class="dots">'+QS.map(function(q,i){ return '<i class="'+(i<=QI?'on':'')+'"></i>'; }).join('')+'</span>'; c.appendChild(pg); }
     var h=document.createElement('div'); h.className='q'; h.textContent=Q.q; c.appendChild(h); if(Q.why){ var w=document.createElement('div'); w.className='why'; w.textContent=Q.why; c.appendChild(w); }
     var B=brief(), body=document.createElement('div'); c.appendChild(body);
-    if(Q.kind==='city')cityUI(body); else if(Q.kind==='compass')compassUI(body); else if(Q.kind==='style')styleUI(body); else if(Q.kind==='roles')rolesUI(body); else if(Q.kind==='check')checkUI(body);
+    if(Q.kind==='city')cityUI(body); else if(Q.kind==='compass')compassUI(body); else if(Q.kind==='style')styleUI(body); else if(Q.kind==='roles')rolesUI(body); else if(Q.kind==='check')checkUI(body); else if(Q.kind==='layout')layoutUI(body);
     else { var o=document.createElement('div'); o.className='opts'+(Q.big?' big':''); body.appendChild(o); var cur=Q.key?B[Q.key]:null;
       (Q.opts||[]).forEach(function(op){ var b=document.createElement('button'); b.type='button'; b.textContent=op[1]; b.setAttribute('aria-pressed',String(!!(Q.multi?(cur||[]).indexOf(op[0])>-1:cur===op[0])));
         b.addEventListener('click',function(){ if(Q.pick){ Q.pick(op[0]); next(); return; }
@@ -356,9 +415,9 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     var nav=document.createElement('div'); nav.className='cardnav'; c.appendChild(nav);
     var back=document.createElement('button'); back.type='button'; back.className='btn ghost'; back.textContent='Back'; back.disabled=!inList||QI===0; back.addEventListener('click',function(){ QI=Math.max(0,QI-1); showQ(); }); nav.appendChild(back);
     var right=document.createElement('div'); right.className='row'; nav.appendChild(right);
-    if(inList){ var sk=document.createElement('button'); sk.type='button'; sk.className='btn ghost'; sk.id='qnext'; sk.textContent=Q.multi||Q.kind==='style'||Q.kind==='roles'?'Next':'Skip'; sk.addEventListener('click',next); right.appendChild(sk);
+    if(inList){ var sk=document.createElement('button'); sk.type='button'; sk.className='btn ghost'; sk.id='qnext'; sk.textContent=Q.multi||Q.kind==='style'||Q.kind==='roles'||Q.kind==='layout'?'Next':'Skip'; sk.addEventListener('click',next); right.appendChild(sk);
       if(QI>=3){ var go=document.createElement('button'); go.type='button'; go.className='btn primary'; go.id='qgo'; go.textContent=QI===QS.length-1?'Design my home':'Design it now'; go.title='Use the answers so far'; go.addEventListener('click',finish); right.appendChild(go); } } }
-  function next(){ QI++; showQ(); }
+  function next(){ var q=QS[QI]; if(q&&q.id==='layout'&&A.layout&&A.layout.edited){ syncLayout().then(function(){ QI++; showQ(); }); return; } QI++; showQ(); }
   function cityUI(body){ var w=document.createElement('div'); w.className='city'; w.innerHTML='<input type="search" id="cityin" autocomplete="off" placeholder="Start typing your city" aria-label="Your city"><div class="sug" id="sug" hidden></div>'; body.appendChild(w);
     var inp=w.querySelector('input'), sug=w.querySelector('.sug'); if(A.setup.place)inp.value=A.setup.place;
     function norm(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
@@ -398,7 +457,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   $('checkclose').addEventListener('click',function(){ $('checkdlg').close(); });
   window.addEventListener('message',function(e){ if(e.source!==$('checkframe').contentWindow||!e.data||!e.data.checkDraft)return; draft=e.data.checkDraft; });
   // ---------- 4 · the design, built from the answers
-  async function finish(){ $('qcard').hidden=true; flow('design'); $('eyeb').textContent='Your design'; $('log').textContent='';
+  async function finish(){ await syncLayout(); $('qcard').hidden=true; flow('design'); $('eyeb').textContent='Your design'; $('log').textContent='';
     await build(true); if(!site||!site.index)return; showDone(); await photos(); }
   // the photographs: the 3D, in the frame, visits the whole home, each room and the garden at a kind hour and sends each
   // picture back; they are kept with the site (site/renders), and the home page is made again around them
@@ -425,7 +484,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   function showDone(){ var c=$('donecard'), st=$('story'); c.hidden=false; st.innerHTML=''; var plan=null; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(rooms()),JSON.stringify(brief()))); }catch(e){}
     var S=(STYLES||[]).filter(function(q){ return q.id===brief().style; })[0];
     function line(b,t){ var p=document.createElement('div'); if(b){ var bb=document.createElement('b'); bb.textContent=b+' · '; p.appendChild(bb); } p.appendChild(document.createTextNode(t)); st.appendChild(p); }
-    if(S)line(S.n,S.blurb); if(A.setup.place)line('The sun',A.setup.place+', at every hour of the year');
+    if(S)line(S.n,S.blurb); if(A.layout&&A.layout.what)line(A.layout.name,A.layout.what.join(' ')); if(A.setup.place)line('The sun',A.setup.place+', at every hour of the year');
     ((plan&&plan.summary)||[]).forEach(function(s){ var i=s.indexOf(': '); line(s.slice(0,i),s.slice(i+2)); });
     if(A.furnished)line('Furnished',A.furnished.rooms+' rooms and spaces, '+A.furnished.pieces.length+' pieces at their real size'); }
   $('againbtn').addEventListener('click',function(){ QI=0; $('donecard').hidden=true; flow('home'); showQ(); });

@@ -1184,6 +1184,7 @@ def scene():
         import brief
         sc['style'] = apartment.BRIEF.get('style') or st['default']
         sc['brief'] = brief.plan(apartment.rooms(), apartment.BRIEF)
+        sc['answers'] = apartment.BRIEF                    # what the owner said, as they said it (the layout options weigh it)
     return sc
 
 
