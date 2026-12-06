@@ -40,7 +40,7 @@ LAYERS = {
     'site': r'(^|[-_ ])(site|garden|plot|boundary)($|[-_ ])',
 }
 UNITS = {1: ('in', 2.54), 2: ('ft', 30.48), 4: ('mm', 0.1), 5: ('cm', 1.0), 6: ('m', 100.0)}
-USE = [(r'bed|master|kid|nanny|maid|dressing|office|study', 'pri'), (r'bath|wc|toilet|shower|powder', 'wetz'),
+USE = [(r'bed|master|kid|child|nursery|nanny|maid|dressing|office|study|guest', 'pri'), (r'bath|wc|toilet|shower|powder', 'wetz'),
        (r'kitchen|laundry|utility|store|pantry|service', 'ser'), (r'corridor|hall|lobby|foyer|entr|passage', 'cir'),
        (r'living|reception|dining|family|salon|majlis|lounge', 'pub')]
 

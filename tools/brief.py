@@ -90,6 +90,11 @@ def plan(rooms, brief):
         need.append('office')
     if guests == 'stay' or hh in ('sharing', 'extended'):
         need.append('bed')
+    for r in list(beds):              # a room whose name already says what it is keeps that use, when the household needs it
+        k0 = kind(r['name'])
+        if k0 in need and k0 != 'bed':
+            need.remove(k0); beds.remove(r); roles[r['name']] = k0
+            why[r['name']] = {'kids': 'the children\'s room', 'nursery': 'the nursery', 'office': 'a room to work in'}.get(k0, why.get(r['name'], ''))
     for r in beds:
         k = need.pop(0) if need else ('office' if work == 'some' else 'bed')
         roles[r['name']] = k

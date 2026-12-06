@@ -376,7 +376,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   function syncLayout(){ if(!A.layout||!A.layout.edited)return Promise.resolve();
     return ask3d({studio:'optplan',id:A.layout.id},'optplan').then(function(d){ if(d&&d.plan){ A.layout.plan=d.plan; A.layout.warn=d.warn; } A.layout.edited=false; }); }
   function withLayout(plan,L){ var out=[], did={}, orig={}, neww=L.walls.filter(function(w){ return w.cls; }).map(function(w){ return w.box; });
-    var USE=[[/bed|master|kid|nanny|maid|dressing|office|study|guest/i,'pri'],[/bath|wc|toilet|shower|powder/i,'wetz'],[/kitchen|laundry|utility|store|pantry|service/i,'ser'],[/corridor|hall|lobby|foyer|entr|passage/i,'cir'],[/living|reception|dining|family|salon|majlis|lounge/i,'pub']];
+    var USE=[[/bed|master|kid|child|nursery|nanny|maid|dressing|office|study|guest/i,'pri'],[/bath|wc|toilet|shower|powder/i,'wetz'],[/kitchen|laundry|utility|store|pantry|service/i,'ser'],[/corridor|hall|lobby|foyer|entr|passage/i,'cir'],[/living|reception|dining|family|salon|majlis|lounge/i,'pub']];
     plan.forEach(function(e){ if(e.k==='room')orig[e.name]=e; });
     function crosses(e,b){ var x0=Math.min(e.from[0],e.to[0]), x1=Math.max(e.from[0],e.to[0]), y0=Math.min(e.from[1],e.to[1]), y1=Math.max(e.from[1],e.to[1]); return x0<=b[2]&&x1>=b[0]&&y0<=b[3]&&y1>=b[1]; }
     function put(k){ if(did[k])return; did[k]=1;
