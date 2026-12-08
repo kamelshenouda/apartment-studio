@@ -1,0 +1,9 @@
+{
+  "name": "apartment-story",
+  "private": true,
+  "type": "module",
+  "description": "Writes the Apartment Studio's optional design story with a small Claude model.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  }
+}
