@@ -19,7 +19,7 @@ OUT = os.path.join(ROOT, 'site', 'plan.html')
 # model. CTX holds the active variant classes.
 REC = None
 CTX = []
-REC_RECT = {'wall', 'wall neww', 'col', 'island', 'table', 'tv', 'track'}
+REC_RECT = {'wall', 'wall neww', 'col', 'island', 'table', 'tv', 'track', 'arch'}
 FURN = [0]
 
 
@@ -380,6 +380,16 @@ def placed_symbol(t, w, d, c=None):
             Ln(math.cos(a) * 10, math.sin(a) * 10, math.cos(a) * (hw - 3), math.sin(a) * (hw - 3), 'pfh')
     elif m == 'tent':
         R(-hw, -hd, hw, hd, B); X()
+    elif m == 'pedestal':
+        R(-hw, -hd, hw, hd, B, 1); C(0, 3, min(hw, hd) * .8, 'pfs')
+    elif m == 'pill':
+        R(-hw, -hd, hw, hd, 'pfh', hd)
+    elif m == 'wlight':
+        E(0, 0, hw, hd, 'pfh')
+    elif m in ('vase', 'poufR'):
+        E(0, 0, hw, hd, B)
+        if m == 'vase':
+            C(0, 0, hw * .45, 'pfl')
     elif m in ('mirror', 'art', 'rail', 'ac'):
         R(-hw, -hd, hw, hd, B, hd if t.endswith('R') else 0)
     elif m in ('base', 'drawers'):

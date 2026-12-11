@@ -1467,6 +1467,12 @@ var texTrav=canvasTex(512,512,function(g,w,h){g.fillStyle='#DDCFB8';g.fillRect(0
 var texQuartz=canvasTex(512,512,function(g,w,h){g.fillStyle='#D8D7D3';g.fillRect(0,0,w,h);blots(g,w,h,20,'236,235,231',40,140,.2,.45,31);
   for(var j=0;j<5000;j++){g.fillStyle='rgba('+(rnd(j)>.5?'150,148,144':'245,245,242')+','+(.2+rnd(j+1)*.4)+')';g.fillRect(rnd(j+2)*w,rnd(j+3)*h,1,1);}});
 var texPlaster=canvasTex(512,512,function(g,w,h){g.fillStyle='#F3EADA';g.fillRect(0,0,w,h);blots(g,w,h,40,'229,216,194',40,160,.12,.3,13);blots(g,w,h,30,'251,246,236',30,120,.2,.4,90);});   // off-white cream (client, 1 Oct)
+var texLime=canvasTex(512,512,function(g,w,h){g.fillStyle='#ECE3D4';g.fillRect(0,0,w,h);blots(g,w,h,60,'218,203,180',50,190,.14,.34,7);blots(g,w,h,46,'250,246,238',40,150,.22,.5,61);blots(g,w,h,40,'206,190,166',12,50,.08,.2,140);});   // limewash, brushed in clouds (the LOAK look, 11 Dec)
+var texCement=canvasTex(256,256,function(g,w,h){g.fillStyle='#968D81';g.fillRect(0,0,w,h);blots(g,w,h,30,'176,166,151',14,60,.2,.4,23);for(var i=0;i<2600;i++){var c=rnd(i+.3)<.5?'120,110,98':'236,230,220';g.fillStyle='rgba('+c+','+(.25+rnd(i+.7)*.35)+')';g.fillRect(rnd(i)*w,rnd(i+.1)*h,1+rnd(i+.2)*1.6,1+rnd(i+.4)*1.6);}});   // textured cement, for the pendants
+var texTravTile=canvasTex(1024,1024,function(g,w,h){g.fillStyle='#E2D5BF';g.fillRect(0,0,w,h);blots(g,w,h,40,'205,188,160',40,170,.12,.3,31);blots(g,w,h,30,'240,232,216',30,140,.2,.4,77);   // travertine tiles, 60 x 120, honed and filled
+  for(var i=0;i<260;i++){var y=rnd(i+2)*h;g.strokeStyle='rgba(176,152,118,'+(.05+rnd(i)*.12)+')';g.lineWidth=.6+rnd(i+9)*1.6;g.beginPath();g.moveTo(0,y);for(var x=0;x<=w;x+=64)g.lineTo(x,y+Math.sin(x/90+i)*3+(rnd(i+x)-.5)*2);g.stroke();}
+  for(i=0;i<900;i++){g.fillStyle='rgba(150,128,96,'+(.12+rnd(i+.4)*.25)+')';g.fillRect(rnd(i+.1)*w,rnd(i+.6)*h,1+rnd(i+.2)*4,1+rnd(i+.3)*1.4);}
+  g.fillStyle='rgba(160,140,112,.55)';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h);g.fillRect(w/2,0,2,h);});
 var texWeave=canvasTex(128,128,function(g,w,h){g.fillStyle='#808080';g.fillRect(0,0,w,h);for(var i=0;i<w;i+=4){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(i,0,2,h);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,i,w,2);}
   for(var j=0;j<900;j++){g.fillStyle='rgba(0,0,0,'+rnd(j)*.2+')';g.fillRect(rnd(j+1)*w,rnd(j+2)*h,1,1);}},true);
 var texShutter=canvasTex(32,32,function(g,w,h){g.fillStyle='#4E5154';g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,0,w,3);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,h-4,w,4);});
@@ -1560,11 +1566,15 @@ if(ALL.tex&&Q.get('photo')!=='0'){
 var FIN_ON=<@v39>!!(ALL.fin&&ALL.fin.length)&&</@v39>Q.get('finishes')!=='0';
 M.front=std({color:0xF5F4F0,roughness:.38}); TEXM.front=1;
 if(FIN_ON){ M.fabric=phys({color:0xE6DDCE,roughness:1,bumpMap:texWeave,bumpScale:.8}); M.linen=phys({color:0xF4F0E8,roughness:1,bumpMap:texWeave,bumpScale:.6}); }
+// the LOAK look (Rev 5): limewash walls, textured cement, terracotta clay and a looped boucle
+M.limewash=std({map:texLime,roughness:.96}); M.travtile=std({map:texTravTile,roughness:.5}); M.cement=std({map:texCement,bumpMap:texCement,bumpScale:1.2,roughness:.95,side:T.DoubleSide});
+M.clay=std({color:0xB7866A,roughness:.92,bumpMap:texCement,bumpScale:.6}); M.boucle=std({color:0xF0EADF,roughness:1,bumpMap:texWeave,bumpScale:1.1});
+TEXM.limewash=2.4; TEXM.cement=.5; TEXM.travtile=1.2;
 // the 'Model' look: a clean white architectural model, keeping the oak, the glass, the black details and the planting
 var MODEL_KEEP={flute:1,cane:1,oak:1,oakdark:1,slats:1,glass:1,fluted:1,satin:1,glasswall:1,glassveil:1,black:1,frame:1,steel:1,led:1,lamp:1,leaf:1,leafdark:1,leafgrey:1,leaflight:1,grassleaf:1,bloomwhite:1,bloommagenta:1,bloomblue:1,bloompurple:1,bloompink:1,grass:1,soil:1,trunk:1,fin:1,bronze:1,keys:1};
 var MM={white:std({color:0xF2F0EB,roughness:.85}),floor:std({color:0xE9E6E0,roughness:.75}),ground:std({color:0xE6E3DC,roughness:1})};
 function modelBase(k){ if(MODEL_KEEP[k])return M[k];
-  if(k==='porcelain'||k==='oakfloor'||k==='stone'||k==='pave'||k==='gravel')return MM.floor; return MM.white; }
+  if(k==='porcelain'||k==='oakfloor'||k==='stone'||k==='travtile'||k==='pave'||k==='gravel')return MM.floor; return MM.white; }
 // section cut: wall material copies that are clipped at 1.25 m in the overview, their cut faces drawn solid charcoal
 var MC={};
 function poche(m){ m.onBeforeCompile=function(sh){ sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',
@@ -1648,6 +1658,11 @@ function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEac
         var dr=.23, dh=dr*.92; shade=new T.Mesh(new T.SphereGeometry(dr,40,20,0,Math.PI*2,0,Math.PI/2),M.rattan); shade.scale.set(1,dh/dr,1);
         var cl=(280-it.z)/100-dh; cord=new T.Mesh(new T.CylinderGeometry(.004,.004,cl,6),M.black); cord.position.y=dh+cl/2;
         var cap=new T.Mesh(new T.CylinderGeometry(.03,.03,.02,16),M.black); cap.position.y=dh; lamp.add(cap);
+      }else if(it.st==='bell'||it.st==='bottle'){   // textured cement, turned: a wide bell, or a tall bottle with a narrow neck
+        var pr=it.st==='bell'?[[.012,.25],[.035,.245],[.06,.21],[.1,.14],[.15,.06],[.18,.012],[.185,0]]:[[.012,.36],[.03,.355],[.032,.27],[.07,.23],[.095,.17],[.1,.06],[.1,0]];
+        var ph=pr[0][1]; shade=new T.Mesh(new T.LatheGeometry(pr.map(function(q){ return new T.Vector2(q[0],q[1]); }),40),M.cement);
+        var bulb=new T.Mesh(new T.SphereGeometry(.035,16,10),M.ledglow); bulb.position.y=.05; lamp.add(bulb);
+        var cl2=(280-it.z)/100-ph; cord=new T.Mesh(new T.CylinderGeometry(.004,.004,cl2,6),M.black); cord.position.y=ph+cl2/2;
       }else if(it.st==='cyl'){      // short black cylinder fixed to the ceiling, glowing underneath
         shade=new T.Mesh(new T.CylinderGeometry(.06,.06,.22,32),M.black); shade.position.y=.11;
         var glow=new T.Mesh(new T.CircleGeometry(.05,32),M.ledglow); glow.rotation.x=Math.PI/2; glow.position.y=-.001; lamp.add(glow);
@@ -1722,8 +1737,8 @@ function wallKind(){
 function materialsForState(force){
   built.forEach(function(o){ var u=o.userData; if(!u||!u.mk||u.fixed)return;
     var key=u.mk;
-    if(u.wall&&key==='wall'){ var wk=wallKind(); if(wk!=='solid')key=wk; }
-    if(u.dry&&state.fl==='wood')key='oakfloor';
+    if(u.wall&&(key==='wall'||key==='limewash')){ var wk=wallKind(); if(wk!=='solid')key=wk; }
+    if(u.dry&&state.fl==='wood'&&key==='porcelain')key='oakfloor';   // the Floors switch swaps the porcelain; a travertine floor stays
     o.material=getMat(key,!!u.tall);
   });
   glassEdges.forEach(function(e){e.userData.on=wallKind()==='glasswall';});
@@ -3114,7 +3129,8 @@ function fFromDesign(p0,noMark){ // take a designed piece out of the model as a 
 var FM={};   // the few extra finishes the catalogue needs, made once
 function fM(k){ if(FM[k])return FM[k];
   var o={pot:{color:0xB98262,roughness:.9},art:{color:0xB9A386,roughness:.95},mirror:{color:0xDCE3E6,roughness:.04,metalness:1},screen:{color:0x121315,roughness:.18,metalness:.2},
-    glassS:{color:0xE6EFF1,roughness:.05,transparent:true,opacity:.24,depthWrite:false},grey:{color:0x9EA3A6,roughness:.5,metalness:.3}}[k];
+    glassS:{color:0xE6EFF1,roughness:.05,transparent:true,opacity:.24,depthWrite:false},grey:{color:0x9EA3A6,roughness:.5,metalness:.3},
+    joint:{color:0xB8A487,roughness:.8},bowl:{color:0xCDBC9F,roughness:.5},clay:{color:0xB7866A,roughness:.92,side:T.DoubleSide}}[k];
   return (FM[k]=new T.MeshStandardMaterial(o)); }
 function fBuild(p){ // a simple model of each catalogue piece at its true size, centred on its footprint; its back is towards plan -y
   if(p.gone)return new T.Group();      // a designed piece cleared to make way: only its absence shows
@@ -3125,7 +3141,7 @@ function fBuild(p){ // a simple model of each catalogue piece at its true size, 
   var oval=function(rx,rz,hh,y0,mat,x,z,r2){ var g=A(fCyl(rx,hh,y0,mat,x,z)); g.scale.z=rz/rx; if(r2)g.geometry=new T.CylinderGeometry(rx*S,r2*S,hh*S,32); return g; };
   var disc=function(r,th,y0,mat,x,z){ var g=new T.Mesh(new T.CylinderGeometry(r*S,r*S,th*S,32),mat); g.rotation.x=Math.PI/2; g.position.set((x||0)*S,y0*S,(z||0)*S); return A(g); };   // facing the room
   var grooves=function(n,y0,hh,mat,zf){ for(var i=1;i<n;i++)A(fBox(.6,.4,hh,y0,mat||M.groove,-hw+i*w/n,zf)); };
-  var blob=y===0&&!/^(rug|rugR|flamp|parasol|pendant|fan|art|mirror|screen|coat)$/.test(m);
+  var blob=y===0&&!/^(rug|rugR|flamp|parasol|pendant|fan|art|mirror|pill|wlight|screen|coat)$/.test(m);
   if(m==='sofa'){ A(fBox(w,d,42,0,MT(M.fabric))); A(fBox(w,18,h-42,42,MT(M.fabric),0,-(hd-9))); A(fBox(16,d,20,42,MT(M.fabric),-(hw-8),0)); A(fBox(16,d,20,42,MT(M.fabric),hw-8,0)); }
   else if(m==='corner'){ A(fBox(w,95,42,0,M.fabric,0,-(hd-47.5))); A(fBox(95,d-95,42,0,M.fabric,-(hw-47.5),47.5)); A(fBox(w,18,38,42,M.fabric,0,-(hd-9))); A(fBox(18,d,38,42,M.fabric,-(hw-9),0)); }
   else if(m==='pouf'){ A(fBox(w,d,h,0,MT(M.fabric))); }
@@ -3188,9 +3204,27 @@ function fBuild(p){ // a simple model of each catalogue piece at its true size, 
   else if(m==='bbq'){ A(fBox(w,d,80,0,M.black)); A(fBox(w*.6,d*.85,16,80,fM('grey'))); A(fBox(w*.18,d*.85,2,80,M.steel,-w*.38,0)); A(fBox(w*.18,d*.85,2,80,M.steel,w*.38,0)); }
   else if(m==='planter'){ A(fBox(w,d,h,0,MT(M.oakdark))); A(fBox(w-6,d-6,1,h-2,M.soil)); for(var pi=0;pi<Math.max(2,Math.round(w/30));pi++){ var lf=new T.Mesh(new T.IcosahedronGeometry(Math.min(d,30)*.5*S,0),M.leaf); lf.position.set((-hw+15+pi*(w-30)/Math.max(1,Math.round(w/30)-1))*S,(h+Math.min(d,30)*.35)*S,0); lf.castShadow=true; A(lf); } }
   else if(m==='plant'||m==='tree'){ var ph=m==='tree'?40:Math.min(45,h*.35); A(fCyl(hw*.55,ph,0,fM('pot'))); A(fCyl(hw*.5,1,ph-2,M.soil));
-    if(m==='tree'){ A(fCyl(3,h*.45,ph,M.trunk)); var cr=new T.Mesh(new T.IcosahedronGeometry(hw*S,1),M.leafgrey); cr.position.y=(h-hw*.8)*S; cr.scale.y=.75; cr.castShadow=true; A(cr); }
+    if(m==='tree'){ A(fCyl(3,h*.45,ph,M.trunk));   // an olive: a trunk, a few limbs, and a loose crown of small grey-green clumps
+      for(var li=0;li<4;li++){ var la2=li*1.7+.4, lb=new T.Mesh(new T.CylinderGeometry(.9*S,1.6*S,hw*.8*S,5),M.trunk); lb.position.set(Math.cos(la2)*hw*.18*S,(ph+h*.45+hw*.28)*S,Math.sin(la2)*hw*.18*S); lb.rotation.set(Math.sin(la2)*.6,0,-Math.cos(la2)*.6); A(lb); }
+      for(var ci=0;ci<22;ci++){ var ca=rnd(ci+11)*6.283, cd=Math.sqrt(rnd(ci+29))*hw*.78, cz=h-hw*.95+rnd(ci+47)*hw*.85, cs=(.2+rnd(ci+5)*.16)*hw;
+        var cl=new T.Mesh(new T.IcosahedronGeometry(cs*S,1),M.leafgrey); cl.position.set(Math.cos(ca)*cd*S,cz*S,Math.sin(ca)*cd*S); cl.scale.y=.7; cl.castShadow=true; A(cl); } }
     else { var fh=h-ph, fl=new T.Mesh(new T.IcosahedronGeometry(hw*S,1),M.leaf); fl.position.y=(ph+fh/2)*S; fl.scale.y=Math.max(.6,fh/w); fl.castShadow=true; A(fl); } }
   else if(m==='pendant'){ A(fCyl(.4,40,y+h,M.black)); var sh=new T.Mesh(new T.CylinderGeometry(6*S,hw*S,h*S,32,1,true),M.lamp); sh.position.y=(y+h/2)*S; A(sh); }
+  else if(m==='pedestal'){ var ph2=Math.round(h*.56), vr=Math.min(hw,hd)*.8;   // a travertine cylinder basin on a plinth of vertical stone sticks
+    A(fBox(w,d,ph2,0,M.travertine)); for(var si=-hw+3;si<hw-1;si+=3.2){ A(fBox(.35,.35,ph2-.6,0,fM('joint'),si,hd)); A(fBox(.35,.35,ph2-.6,0,fM('joint'),si,-hd)); }
+    for(si=-hd+3;si<hd-1;si+=3.2){ A(fBox(.35,.35,ph2-.6,0,fM('joint'),hw,si)); A(fBox(.35,.35,ph2-.6,0,fM('joint'),-hw,si)); }
+    A(fCyl(vr,h-ph2,ph2,M.travertine,0,3)); A(fCyl(vr-3,.6,h-.5,fM('bowl'),0,3));
+    A(fBox(2.2,vr+6,2.2,h+12,M.black,0,-hd+(vr+6)/2)); A(fCyl(3.2,1,h+20,M.black,-8,-hd+.5)).rotation.x=Math.PI/2; A(fCyl(3.2,1,h+20,M.black,8,-hd+.5)).rotation.x=Math.PI/2; }
+  else if(m==='pill'){ var pf=function(ww,hh){ var r=ww/2, sh=new T.Shape(); sh.moveTo(-r*S,(-hh/2+r)*S); sh.absarc(0,(-hh/2+r)*S,r*S,Math.PI,0,false); sh.lineTo(r*S,(hh/2-r)*S); sh.absarc(0,(hh/2-r)*S,r*S,0,Math.PI,false); sh.lineTo(-r*S,(-hh/2+r)*S); return sh; };
+    var fr=new T.Mesh(new T.ExtrudeGeometry(pf(w,h),{depth:2.5*S,bevelEnabled:false,curveSegments:24}),M.oak); fr.position.set(0,(y+h/2)*S,-hd*S); fr.castShadow=true; A(fr);
+    var mi=new T.Mesh(new T.ExtrudeGeometry(pf(w-6,h-6),{depth:.4*S,bevelEnabled:false,curveSegments:24}),fM('mirror')); mi.position.set(0,(y+h/2)*S,(-hd+2.5)*S); A(mi); }
+  else if(m==='wlight'){ disc(hw,1.2,y+h/2,M.limewash,0,-hd+.6); var dm=new T.Mesh(new T.SphereGeometry(hw*.82*S,28,14,0,Math.PI*2,0,Math.PI/2),M.lamp); dm.rotation.x=Math.PI/2; dm.scale.y=(d-1.2)/(hw*.82); dm.position.set(0,(y+h/2)*S,(-hd+1.2)*S); A(dm); }
+  else if(m==='vase'){ var vh=Math.min(55,h*.42), vw=hw*.9, vp=[[0,0],[vw*.62,0],[vw*.9,vh*.2],[vw,vh*.45],[vw*.8,vh*.75],[vw*.42,vh*.92],[vw*.46,vh],[vw*.4,vh]];
+    var vs=new T.Mesh(new T.LatheGeometry(vp.map(function(q){ return new T.Vector2(q[0]*S,q[1]*S); }),36),fM('clay')); vs.castShadow=true; A(vs);
+    for(var bi=0;bi<7;bi++){ var ba=bi*2.4, bl=(h-vh)*(.75+rnd(bi+3)*.4), tw=new T.Mesh(new T.CylinderGeometry(.25*S,.5*S,bl*S,5),M.trunk), tl=.18+rnd(bi)*.32;
+      tw.position.set(Math.cos(ba)*Math.sin(tl)*bl/2*S,(vh+Math.cos(tl)*bl/2)*S,Math.sin(ba)*Math.sin(tl)*bl/2*S); tw.rotation.set(Math.sin(ba)*tl,0,-Math.cos(ba)*tl); A(tw);
+      for(var bj=0;bj<5;bj++){ var bf=.45+bj*.13, bud=new T.Mesh(new T.IcosahedronGeometry((1.6+rnd(bi*5+bj)*1.4)*S,0),M.leafgrey); bud.position.set(Math.cos(ba)*Math.sin(tl)*bl*bf*S+(rnd(bj+bi)-.5)*.06,(vh+Math.cos(tl)*bl*bf)*S,Math.sin(ba)*Math.sin(tl)*bl*bf*S+(rnd(bj*2+bi)-.5)*.06); A(bud); } } }
+  else if(m==='poufR'){ var op=[[0,0],[hw-5,0],[hw,5],[hw,h-8],[hw-7,h],[0,h]], pg=new T.Mesh(new T.LatheGeometry(op.map(function(q){ return new T.Vector2(q[0]*S,q[1]*S); }),48),MT(M.boucle)); pg.scale.z=d/w; pg.castShadow=true; pg.receiveShadow=true; A(pg); }
   else if(m==='fan'){ A(fCyl(1.5,30,y+h-5,M.white)); A(fCyl(9,10,y,M.white)); for(var fb=0;fb<3;fb++)A(fBox(hw-8,12,1,y+3,M.white,Math.cos(fb*2.094)*(hw/2+2),Math.sin(fb*2.094)*(hw/2+2))).rotation.y=-fb*2.094; }
   else if(m==='ac'){ A(fBox(w,d,h,y,M.white)); A(fBox(w-6,.6,3,y+3,fM('grey'),0,hd)); }
   else if(m==='acout'){ A(fBox(w,d,h,0,M.white)); disc(Math.min(h,w)*.36,1,h/2,fM('grey'),-w*.1,hd+.5); }
@@ -3223,6 +3257,10 @@ function fSym(D,t){ var w=D.w, d=D.d, hw=w/2, hd=d/2, m=D.m, hi=D.y>=90, o='';
   else if(m==='rug'){ R(-hw,-hd,hw,hd,'pfr',4); }
   else if(m==='rugR'){ E(0,0,hw,hd,'pfr'); }
   else if(m==='flamp'||m==='coat'){ C(0,0,hw*.5+4,'pf'); C(0,0,3,'pfd'); }
+  else if(m==='pedestal'){ R(-hw,-hd,hw,hd,B,1); C(0,3,Math.min(hw,hd)*.8,'pfs'); }
+  else if(m==='pill'){ R(-hw,-hd,hw,hd,'pfh',hd); }
+  else if(m==='wlight'){ E(0,0,hw,hd,'pfh'); }
+  else if(m==='vase'||m==='poufR'){ E(0,0,hw,hd,B); if(m==='vase')C(0,0,hw*.45,'pfl'); }
   else if(m==='pendant'){ C(0,0,hw,'pfh'); Ln(-hw*.6,0,hw*.6,0,'pfh'); Ln(0,-hw*.6,0,hw*.6,'pfh'); }
   else if(m==='fan'){ C(0,0,hw,'pfh'); C(0,0,9,'pfh'); for(var fb=0;fb<3;fb++){ var a=fb*2.094; Ln(Math.cos(a)*10,Math.sin(a)*10,Math.cos(a)*(hw-3),Math.sin(a)*(hw-3),'pfh'); } }
   else if(m==='tent'){ R(-hw,-hd,hw,hd,B); X(); }
@@ -3545,10 +3583,10 @@ function fSubAll(db){
 // The design stays the default: choices are kept apart (this browser) and Back to the design restores every one.
 // Every sample's colour <@v114>comes from scene.fin (measured from</@v114> reference photos and videos<@v115></@v115>);
 // the textures are drawn here in those colours. On unless the page is opened with ?finishes=0.
-var FIN_T={porcelain:['porcelain'],oakfloor:['oakfloor'],walls:['wall','wallpaint'],oak:['oak'],front:['front'],quartz:['quartz'],uphol:['linen','fabric']};
+var FIN_T={porcelain:['porcelain'],oakfloor:['oakfloor'],walls:['wall','wallpaint','limewash'],oak:['oak'],front:['front'],quartz:['quartz'],uphol:['linen','fabric']};
 var FIN_S=[{id:'floor',n:'Floor',t:['porcelain','oakfloor']},{id:'walls',n:'Walls',t:['walls']},{id:'oak',n:'Oak joinery',t:['oak']},
   {id:'front',n:'Kitchen fronts',t:['front']},{id:'quartz',n:'Worktops',t:['quartz']},{id:'uphol',n:'Upholstery',t:['uphol']}];
-var FIN_MK={porcelain:'floor',oakfloor:'floor',wall:'walls',wallpaint:'walls',oak:'oak',front:'front',quartz:'quartz',linen:'uphol',fabric:'uphol'};
+var FIN_MK={porcelain:'floor',oakfloor:'floor',wall:'walls',wallpaint:'walls',limewash:'walls',oak:'oak',front:'front',quartz:'quartz',linen:'uphol',fabric:'uphol'};
 var FIN_SNAP={}, finTexC={};
 function finSnap(m){ return {map:m.map,bumpMap:m.bumpMap,bumpScale:m.bumpScale,color:m.color.getHex(),roughness:m.roughness,metalness:m.metalness,
   sheen:m.sheen||0,sheenColor:m.sheenColor?m.sheenColor.getHex():0xFFFFFF,sheenRoughness:m.sheenRoughness!==undefined?m.sheenRoughness:1}; }
@@ -5775,7 +5813,7 @@ if(renderer.compileAsync){ try{ await Promise.race([renderer.compileAsync(scene,
 progress(1,'Ready');
 var ld=document.getElementById('loading'); if(ld){ ld.classList.add('done'); setTimeout(function(){ ld.remove(); },700); }
 window.<@v134>APT_READY</@v134>=true;
-if(Q.get('expose')==='1')window.APT_DEBUG={composeRoom:composeRoom,roomAt:roomAt,viewObstacles:viewObstacles,assessView:assessView,resolveView:resolveView,VIEWS:VIEWS,SCENE:SCENE,P:P,EYE:EYE,fList:fList,fFoot:fFoot,goto:goto,studioOptions:studioOptions,pfPropose:pfPropose,peT:peT,PF_STY:PF_STY,optPlan:optPlan,optCarve:optCarve,optMerge:optMerge,optDress:optDress,optOps:optOps,peLineRect:peLineRect,peFromPlan:peFromPlan,ALL:ALL,camera:camera,scene:scene,T:T};   // for tests
+if(Q.get('expose')==='1')window.APT_DEBUG={composeRoom:composeRoom,roomAt:roomAt,viewObstacles:viewObstacles,assessView:assessView,resolveView:resolveView,VIEWS:VIEWS,SCENE:SCENE,P:P,EYE:EYE,fList:fList,fFoot:fFoot,goto:goto,studioOptions:studioOptions,pfPropose:pfPropose,peT:peT,PF_STY:PF_STY,optPlan:optPlan,optCarve:optCarve,optMerge:optMerge,optDress:optDress,optOps:optOps,peLineRect:peLineRect,peFromPlan:peFromPlan,ALL:ALL,camera:camera,controls:controls,setKey:setKey,applyState:applyState,scene:scene,T:T};   // for tests
 try{ peIndex(LAYOUT); }catch(e){}
 if(new URLSearchParams(location.search).get('edit')==='1'||location.hash==='#edit')(function go(n){ setTimeout(function(){ if(document.getElementById('cpch'))return; if(!PE.on)peOpen(true); if(!PE.on&&!document.getElementById('cpch')&&n<8)go(n+1); },n?250:120); })(0);   // from the plan page's Edit in 2D
 adapt.t0=performance.now(); renderer.setAnimationLoop(loop);

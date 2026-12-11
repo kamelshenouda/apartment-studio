@@ -657,6 +657,32 @@ def build(skip=(), doors_shut=False, layout='existing'):
 
     pieces = []
     doors = [r for r in R if r['kind'] == 'door' and 'garden-door' not in r['cls']]
+    # a round-topped arch: the plan marks the opening with an 'arch' rect; the wall over it follows a half circle whose
+    # crown is 25 cm under the slab (an ellipse when the opening is too wide for a circle to spring above 150 cm)
+    arches = [r['box'] for r in R if r['kind'] == 'rect' and r.get('cls') == 'arch']
+
+    def arch(b, ctx):
+        x0, y0, x1, y1 = b
+        along_x = (x1 - x0) > (y1 - y0)
+        a0, a1 = (x0, x1) if along_x else (y0, y1)
+        mid, r = (a0 + a1) / 2, (a1 - a0) / 2
+        crown = CEIL - 25
+        rise = min(r, crown - 150)
+        spring = crown - rise
+        n = 240
+        pts = [(mid - r * math.cos(math.pi * i / n), spring + rise * math.sin(math.pi * i / n)) for i in range(n + 1)]
+        k = 0
+        while k < n:                              # slices at least 7 mm wide (the 3D drops boxes under 5 mm)
+            j = k + 1
+            while j < n and pts[j][0] - pts[k][0] < 0.7:
+                j += 1
+            (p0, z0), (p1, z1) = pts[k], pts[j]
+            k = j
+            lo = min(z0, z1)                      # the lower end, so the slices leave no gaps along the curve
+            if along_x:
+                box(p0, y0, p1, y1, lo, CEIL, 'wall', ctx, 'wall')
+            else:
+                box(x0, p0, x1, p1, lo, CEIL, 'wall', ctx, 'wall')
 
     def add_piece(r, n0):
         """One clickable piece per record: its name, material, true outer size and the switch group it shows with."""
@@ -782,6 +808,8 @@ def build(skip=(), doors_shut=False, layout='existing'):
                             box(f0, j, f1, j + 3, sill, sill + 4, 'frame', 'w-open'); box(f0, j, f1, j + 3, sill + hgt - 4, sill + hgt, 'frame', 'w-open')
             elif any(overlaps(r['box'], s) for s in sliders) or any(overlaps(r['box'], g) for g in GLAZED_DOORS):
                 glazed_door(r['box'], ctx)
+            elif any(overlaps(r['box'], a) for a in arches):
+                arch(r['box'], ctx)
             else:
                 box(x0, y0, x1, y1, HEAD, CEIL, 'wall', ctx, 'wall')
                 # a door's frame: an oak lining in the reveal, 2 cm each side and over the head, 1 cm proud of both wall faces

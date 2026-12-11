@@ -141,6 +141,14 @@
     "d": 35,
     "h": 200,
     "m": "open"
+   },
+   {
+    "t": "poufB",
+    "name": "Bouclé ottoman",
+    "w": 90,
+    "d": 90,
+    "h": 40,
+    "m": "poufR"
    }
   ]
  },
@@ -883,6 +891,23 @@
     "h": 75,
     "m": "heater",
     "y": 150
+   },
+   {
+    "t": "basinP",
+    "name": "Stone pedestal basin",
+    "w": 50,
+    "d": 45,
+    "h": 88,
+    "m": "pedestal"
+   },
+   {
+    "t": "mirrorP",
+    "name": "Pill mirror, oak",
+    "w": 55,
+    "d": 3,
+    "h": 90,
+    "m": "pill",
+    "y": 115
    }
   ]
  },
@@ -1215,6 +1240,23 @@
     "h": 80,
     "m": "mirror",
     "y": 130
+   },
+   {
+    "t": "wlight",
+    "name": "Plaster wall light",
+    "w": 24,
+    "d": 10,
+    "h": 24,
+    "m": "wlight",
+    "y": 185
+   },
+   {
+    "t": "vaseB",
+    "name": "Clay vase with branches",
+    "w": 40,
+    "d": 40,
+    "h": 130,
+    "m": "vase"
    }
   ]
  },
