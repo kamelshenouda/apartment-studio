@@ -37,6 +37,8 @@ BY_ID = {e['id']: e for e in PLAN if 'id' in e}
 CONTEXT = A.get('context', [])
 # what the owner told the studio, by choices (tools/brief.py says what it decides for each room)
 BRIEF = A.get('brief') or {}
+# the optional design story a small Claude model wrote from the studio's summary (the studio asks only when the owner does)
+STORY = (A.get('story') or '').strip()
 
 
 def rooms():

@@ -135,6 +135,7 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .notes{display:grid;gap:4px;font-size:14px;color:var(--ink2)} .notes .w{color:var(--warn)}
 .done{display:grid;gap:12px}
 .story{display:grid;gap:7px;font-size:15px;color:var(--ink2)} .story b{color:var(--ink)}
+.storyai{display:grid;gap:8px;justify-items:start} .storytext{margin:0;font-size:15px;line-height:1.55;color:var(--ink);max-width:66ch}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .shots figure{margin:0;position:relative;aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:var(--line)}
 .shots img{display:block;width:100%;height:100%;object-fit:cover;animation:shotin .5s ease both}
@@ -200,6 +201,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="card done" id="donecard" hidden>
         <div class="q">Your design is ready</div>
         <div class="story" id="story"></div>
+        <div class="storyai" id="storyai" hidden><button type="button" class="btn" id="storybtn">Tell it as a short story</button><p class="hint" id="storyhint">Claude writes about 100 words from the lines above, for your home page. Only these lines are sent; your drawing stays here.</p><p class="storytext" id="storytext" hidden></p></div>
         <div class="shotsay" id="shotsay" role="status" aria-live="polite" hidden></div>
         <div class="shots" id="shots" hidden></div>
         <div class="row"><button type="button" class="btn primary" id="zipbtn">Download your site (.zip)</button><button type="button" class="btn" id="jsonbtn">apartment.json</button></div>
@@ -218,6 +220,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   var PYO='https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
   var $=function(id){ return document.getElementById(id); };
   var py=null, FILES=null, upload=null, draft=null, site=null, booting=null, filesP=null, dwgP=null, drawing=null, pdfLoaded=false, plansel=null, toolsV=null, checkHTML=null;
+  var STORY_URL='{{STORY_URL}}', LINES=[];
   var CITIES=null, STYLES=null, CH=null, view='3d', building=false, pdfScale=null;
   var A={brief:{style:'warm-minimal'},setup:{},name:''};      // everything the owner told the studio
   // ---------- progress, in plain words
@@ -306,7 +309,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       else { X.site.tz=X.site.tz!=null?X.site.tz:Math.round((X.site.lon||0)/15); X.site.tz_summer=X.site.tz_summer!=null?X.site.tz_summer:X.site.tz; }
       if(S.facing!=null)X.site.facing=S.facing; if(S.place)X.site.place=S.place;
       (X.plan||[]).forEach(function(e){ if(e.k==='room'&&A.rename&&A.rename[e.name])e.name=A.rename[e.name]; });
-      X.brief=JSON.parse(JSON.stringify(A.brief));
+      X.brief=JSON.parse(JSON.stringify(A.brief)); A.story=null;
       if(A.layout&&A.layout.plan){ X.plan=withLayout(X.plan,A.layout.plan); (X.plan||[]).forEach(function(e){ if(e.k==='room'&&A.rename&&A.rename[e.name])e.name=A.rename[e.name]; }); X.brief.layout={name:A.layout.name,what:A.layout.what}; }
       py.FS.writeFile('/app/apartment.json',JSON.stringify(X,null,1)); py.runPython("import os, shutil\nos.path.exists('/app/furnish.json') and os.remove('/app/furnish.json')\nshutil.rmtree('/app/site/renders', ignore_errors=True)");
       await runBuild(['build_3d.py']); site={'3d':py.FS.readFile('/app/site/3d.html',{encoding:'utf8'})};
@@ -481,12 +484,21 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
         catch(e){ sy.textContent='The photographs could not be saved: '+(e&&e.message||e); }
         ok(shots); }
       furnishing=true; window.addEventListener('message',h); view='3d'; fr.srcdoc=page('3d',true); }); }
-  function showDone(){ var c=$('donecard'), st=$('story'); c.hidden=false; st.innerHTML=''; var plan=null; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(rooms()),JSON.stringify(brief()))); }catch(e){}
+  function showDone(){ var c=$('donecard'), st=$('story'); c.hidden=false; st.innerHTML=''; LINES=[]; var plan=null; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(rooms()),JSON.stringify(brief()))); }catch(e){}
     var S=(STYLES||[]).filter(function(q){ return q.id===brief().style; })[0];
-    function line(b,t){ var p=document.createElement('div'); if(b){ var bb=document.createElement('b'); bb.textContent=b+' · '; p.appendChild(bb); } p.appendChild(document.createTextNode(t)); st.appendChild(p); }
+    function line(b,t){ LINES.push([b||'',t]); var p=document.createElement('div'); if(b){ var bb=document.createElement('b'); bb.textContent=b+' · '; p.appendChild(bb); } p.appendChild(document.createTextNode(t)); st.appendChild(p); }
     if(S)line(S.n,S.blurb); if(A.layout&&A.layout.what)line(A.layout.name,A.layout.what.join(' ')); if(A.setup.place)line('The sun',A.setup.place+', at every hour of the year');
     ((plan&&plan.summary)||[]).forEach(function(s){ var i=s.indexOf(': '); line(s.slice(0,i),s.slice(i+2)); });
-    if(A.furnished)line('Furnished',A.furnished.rooms+' rooms and spaces, '+A.furnished.pieces.length+' pieces at their real size'); }
+    if(A.furnished)line('Furnished',A.furnished.rooms+' rooms and spaces, '+A.furnished.pieces.length+' pieces at their real size');
+    var ai=$('storyai'); ai.hidden=!STORY_URL||STORY_URL.indexOf('{{')===0; $('storybtn').disabled=false; $('storybtn').hidden=false; $('storytext').hidden=true; $('storyhint').textContent='Claude writes about 100 words from the lines above, for your home page. Only these lines are sent; your drawing stays here.'; }
+  // the optional design story: a small Claude model rewrites the lines above as a paragraph; the home page opens with it
+  $('storybtn').addEventListener('click',async function(){ var b=this, h=$('storyhint'), tx=$('storytext'); b.disabled=true; h.textContent='Writing…';
+    try{ var r=await fetch(STORY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:LINES.slice(0,24)})}), j=await r.json().catch(function(){ return {}; });
+      if(!r.ok||!j.story)throw new Error(j.error||'The story could not be written just now.');
+      A.story=j.story; tx.textContent=j.story; tx.hidden=false; b.hidden=true; h.textContent='Written by Claude. Your home page now opens with it.';
+      py.globals.get('write_text')('/tmp/story.txt',j.story); py.runPython("import json\nX=json.load(open('/app/apartment.json'))\nX['story']=open('/tmp/story.txt').read()\njson.dump(X,open('/app/apartment.json','w'),indent=1)");
+      var o=step('build_site.py',[],{APT_VENDOR:'skip'}); if(o.ok&&site){ site.index=py.FS.readFile('/app/site/index.html',{encoding:'utf8'}); if(view==='index'||view==='home')preview(view); }
+    }catch(e){ h.textContent=(e&&e.message)||'The story could not be written just now.'; b.disabled=false; } });
   $('againbtn').addEventListener('click',function(){ QI=0; $('donecard').hidden=true; flow('home'); showQ(); });
   function save(data,name,type){ var u=URL.createObjectURL(new Blob([data],{type:type})), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
   function slug(){ return (A.name||'my-apartment').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-apartment'; }

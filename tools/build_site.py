@@ -133,6 +133,8 @@ def page():
         intro = ((f'Designed for {w}' if w else 'Designed') + (f', in a {sname(st)} style' if st else '') +
                  ': every room furnished at its real size, from the architect\'s drawing to the centimetre. '
                  'Walk through it in 3D, at any hour of the year.')
+    if apartment.STORY:
+        intro = apartment.STORY
     if shots:
         kinds = {q.get('kind'): q for q in shots}
         lead = next((kinds[k] for k in LEAD if k in kinds), next((q for q in shots if q['view'] != 'overview'), shots[0]))
@@ -146,7 +148,8 @@ def page():
         planprev = ''
     else:
         hero, plansec, planprev = '', '', '<div class="planprev" aria-label="The plan">' + plan_svg + '</div>'
-    tpl = (tpl.replace('{{LEAD}}', hero).replace('{{INTRO}}', esc(intro)).replace('{{PLANPREV}}', planprev)
+    tpl = (tpl.replace('{{LEAD}}', hero).replace('{{INTRO}}', esc(intro))
+              .replace('{{INTRONOTE}}', '<p class="note" style="font-size:13px;color:var(--muted)">Written by Claude from the studio\'s notes on your home.</p>' if apartment.STORY else '').replace('{{PLANPREV}}', planprev)
               .replace('{{DESIGN}}', design(plan, st)).replace('{{ROOMS}}', room_cards(shots, plan, sizes) if shots else '')
               .replace('{{PLANSEC}}', plansec).replace('{{HEROCLASS}}', ' solo' if not planprev else ''))
     day = lambda d: f'{d.day} {d:%b %Y}'
