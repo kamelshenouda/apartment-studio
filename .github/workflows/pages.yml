@@ -25,7 +25,7 @@ jobs:
       - run: python tools/build_all.py
         env:
           PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
-          APT_STORY_URL: ${{ vars.STORY_URL || (github.repository == 'kamelshenouda/apartment-studio' && 'https://apartment-story.vercel.app/api/story') || '' }}
+          APT_STORY_URL: ${{ vars.STORY_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

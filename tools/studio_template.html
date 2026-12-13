@@ -6,23 +6,36 @@
 <title>Apartment studio</title>
 <meta name="description" content="Drop your architect's floor plan: walk through your apartment in 3D, furnished, then answer a few taps about how you live and get it designed around you. Built in your browser; nothing is uploaded.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..700&family=Sora:wght@400..700&display=swap">
 <style>
+/* numbers everywhere are Sora: an alias of Sora that covers only digits and the marks around them, put first in every stack */
+@font-face{font-family:"Num";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2) format("woff2");
+  unicode-range:U+0030-0039,U+0025,U+002B,U+002E,U+002C,U+003A,U+00B2,U+00B0,U+00D7,U+2212}
+/* Premium (the house look, light and dark twins): the deep fade, glass panels, pill buttons */
 :root{
-  --paper:#F2F1ED; --sheet:#FBFAF7; --ink:#1D2125; --ink2:#4A4F54; --muted:#666C71; --line:#D8D5CF;
-  --accent:#2E5A74; --accent-ink:#FFFFFF; --accent-soft:#DCE6EC; --ok:#3F7A4E; --warn:#A5631C; --bad:#A3342B;
-  --display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --font:"Num","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:var(--font); --mono:var(--font); --num:"Sora",var(--font);
+  --bg:linear-gradient(180deg,#fcfcfd 0%,#eef3fb 50%,#dce8fb 100%); --solid:#fcfcfd;
+  --paper:rgba(255,255,255,.6); --sheet:rgba(255,255,255,.75); --glass:rgba(255,255,255,.62); --line:rgba(10,10,11,.1); --line2:rgba(10,10,11,.18);
+  --ink:#0b0b0d; --ink2:#3f3f47; --muted:#6b6b74; --accent:#0978be; --accent-ink:#ffffff; --accent-soft:rgba(46,168,245,.12);
+  --btn:#0b0b0d; --btn-ink:#ffffff; --ok:#3c851b; --warn:#c74f00; --bad:#d6363c;
+  --glow1:rgba(122,214,255,.55); --glow2:rgba(164,127,255,.42); --wall:#0b0b0d; --ease:cubic-bezier(.22,1,.36,1);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark; --paper:#131517; --sheet:#1A1D20; --ink:#E8E6E1; --ink2:#BFC2C4; --muted:#979DA2; --line:#34383C;
-  --accent:#8DB6D1; --accent-ink:#0F1418; --accent-soft:#1F2F3A; --ok:#86C095; --warn:#E0A866; --bad:#E58A80; }}
-:root[data-theme="dark"]{ color-scheme:dark; --paper:#131517; --sheet:#1A1D20; --ink:#E8E6E1; --ink2:#BFC2C4; --muted:#979DA2; --line:#34383C;
-  --accent:#8DB6D1; --accent-ink:#0F1418; --accent-soft:#1F2F3A; --ok:#86C095; --warn:#E0A866; --bad:#E58A80; }
+  color-scheme:dark; --bg:linear-gradient(180deg,#0a0a0b 0%,#0b1222 50%,#10234a 100%); --solid:#0b1020;
+  --paper:rgba(255,255,255,.04); --sheet:rgba(255,255,255,.05); --glass:rgba(255,255,255,.06); --line:rgba(255,255,255,.1); --line2:rgba(255,255,255,.22);
+  --ink:#f5f5f7; --ink2:#a7a7ae; --muted:#8d8d94; --accent:#7AF5E6; --accent-ink:#0b0b0d; --accent-soft:rgba(122,245,230,.1);
+  --btn:#ffffff; --btn-ink:#0b0b0d; --ok:#C4F951; --warn:#FFB27A; --bad:#FF8A8A; --glow1:rgba(46,168,245,.38); --glow2:rgba(124,79,238,.34); --wall:#f5f5f7; }}
+:root[data-theme="dark"]{ color-scheme:dark; --bg:linear-gradient(180deg,#0a0a0b 0%,#0b1222 50%,#10234a 100%); --solid:#0b1020;
+  --paper:rgba(255,255,255,.04); --sheet:rgba(255,255,255,.05); --glass:rgba(255,255,255,.06); --line:rgba(255,255,255,.1); --line2:rgba(255,255,255,.22);
+  --ink:#f5f5f7; --ink2:#a7a7ae; --muted:#8d8d94; --accent:#7AF5E6; --accent-ink:#0b0b0d; --accent-soft:rgba(122,245,230,.1);
+  --btn:#ffffff; --btn-ink:#0b0b0d; --ok:#C4F951; --warn:#FFB27A; --bad:#FF8A8A; --glow1:rgba(46,168,245,.38); --glow2:rgba(124,79,238,.34); --wall:#f5f5f7; }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--display)}
+body{background:var(--bg) fixed,var(--solid);color:var(--ink);font:300 16px/1.6 var(--font);min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 .bar{display:flex;align-items:center;gap:18px;padding-inline:20px;padding-block:14px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .brand{font:600 17px var(--display);font-stretch:85%;letter-spacing:.01em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
@@ -185,6 +198,133 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 @media (max-width:980px){ .hero{grid-template-columns:minmax(0,1fr)} .work{grid-template-columns:minmax(0,1fr)} .stage{position:static} .frame iframe{height:62vh} }
 @media (max-width:640px){ .gets,.how{grid-template-columns:minmax(0,1fr)} .styles{grid-template-columns:minmax(0,1fr)} .bar nav,.flow{display:none} .wrap{padding-inline:16px} }
 @media (prefers-reduced-motion:no-preference){ .log li.now::before{animation:blink 1s steps(2) infinite} @keyframes blink{50%{opacity:.2}} .card{animation:rise .25s ease-out} @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}} }
+/* ================= the 2026-12 skin: Premium, glass, calm motion ================= */
+b,strong{font-weight:600}
+.bar{background:color-mix(in srgb,var(--solid) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding-block:12px}
+.brand{font:600 16px var(--font);letter-spacing:-.01em;font-stretch:normal}
+.brand i{border-radius:5px;border-color:var(--ink)} .brand i::after{border-color:var(--ink)}
+.bar nav{font:500 13.5px var(--font)} .bar nav a{color:var(--ink2);transition:color .2s} .bar nav a:hover{color:var(--ink);text-decoration:none}
+.flow{font:600 11px var(--font);letter-spacing:.14em;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--glass)}
+.flow span{border:0;padding:5px 11px;transition:background .4s var(--ease),color .4s var(--ease)} .flow span.on{background:var(--btn);color:var(--btn-ink)} .flow span.done{color:var(--ok);background:transparent}
+.eyebrow{font:600 11px var(--font);letter-spacing:.14em;color:var(--muted)}
+h1{font-family:var(--font);font-weight:600;font-stretch:normal;font-size:clamp(38px,5.6vw,68px);line-height:1.04;letter-spacing:-.035em}
+h2{font-family:var(--font);font-weight:600;font-stretch:normal;letter-spacing:-.02em}
+.lead{font-weight:300;font-size:clamp(17px,1.6vw,19px);line-height:1.6;color:var(--ink2)}
+.hint{color:var(--muted)}
+a{color:var(--accent)}
+/* buttons: pills; the one main action solid */
+button.btn,a.btn,span.btn{border-radius:999px;font:600 15px var(--font);background:var(--glass);border-color:var(--line2);color:var(--ink);transition:transform .3s var(--ease),background .3s,border-color .3s,box-shadow .3s}
+button.btn:hover,a.btn:hover{border-color:var(--ink2)}
+button.btn.primary,a.btn.primary,span.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+button.btn.primary:hover,a.btn.primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px var(--glow1)}
+button.btn.ghost{background:transparent;border-color:transparent;color:var(--ink2);text-decoration:none;padding-inline:4px}
+button.btn.ghost::after{content:" \2192";}
+button.btn.ghost.back::after{content:none} button.btn.ghost.back::before{content:"\2190  ";display:inline-block;transition:transform .3s var(--ease)} button.btn.ghost.back:hover::before{transform:translateX(-3px)}
+button.btn.ghost::after{transition:transform .3s var(--ease);display:inline-block} button.btn.ghost:hover{color:var(--ink)} button.btn.ghost:hover::after{transform:translateX(3px)}
+/* the hero: the words on the left, the drop on a stack of glass panels on the right, over a quiet glow */
+.hero{position:relative;gap:56px;padding-block:clamp(24px,5vw,64px) 12px;isolation:isolate}
+.hero::before{content:"";position:absolute;z-index:-1;right:-6%;top:-8%;width:62%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(closest-side,var(--glow1),transparent 70%),radial-gradient(closest-side at 70% 70%,var(--glow2),transparent 70%);filter:blur(40px);opacity:.9}
+.hero .copy{gap:22px}
+.private{font-size:14px;color:var(--ink2);padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--glass);max-width:52ch}
+.private svg{color:var(--ok)} .private b{color:var(--ink)}
+.dropwrap{position:relative;padding:22px 0 10px}
+.dropwrap .pane{position:absolute;border:1px solid var(--line2);border-radius:6px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;pointer-events:none}
+.dropwrap .p1{width:44%;aspect-ratio:3/2;right:-4%;top:-6%;transform:rotate(4deg)} .dropwrap .p1 img{width:100%;height:100%;object-fit:cover;opacity:.9;display:block}
+.dropwrap .p2{z-index:2;width:min(230px,40%);left:-6%;bottom:-8%;background:var(--paper);transform:rotate(-5deg);padding:10px 12px;display:grid;gap:2px}
+.dropwrap .p2 small{font:600 10px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)} .dropwrap .p2 b{font:600 26px var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums} .dropwrap .p2 span{font-size:12px;color:var(--ok)}
+.drop{z-index:1;min-height:280px;border:1px solid var(--line2);border-radius:12px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);gap:8px;padding:34px 24px;transition:transform .4s var(--ease),border-color .3s,box-shadow .4s var(--ease)}
+.drop::before{content:"";position:absolute;inset:-1px;border-radius:12px;padding:1px;background:conic-gradient(from var(--ang,0deg),transparent 0 25%,#7AF5E6 35%,#3D6CF2 45%,transparent 55% 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.0;transition:opacity .5s}
+.drop:hover::before,.drop.over::before{opacity:1}
+.drop:hover{transform:translateY(-2px);box-shadow:0 30px 60px -30px var(--glow1)} .drop.over{transform:scale(1.015);background:var(--accent-soft)}
+.drop b{font:600 22px var(--font);letter-spacing:-.02em}
+.drop .ico{width:52px;height:52px;border-radius:6px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--accent);margin-bottom:6px}
+.chip{font:400 13px var(--font);color:var(--muted)}
+.gets{gap:12px}
+.gets div{border:1px solid var(--line);border-radius:6px;background:var(--glass);padding:14px 16px;gap:6px;transition:transform .4s var(--ease),border-color .3s}
+.gets div:hover{transform:translateY(-3px);border-color:var(--line2)}
+.gets b{font-weight:600;font-size:15px} .gets span{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.gets i{width:30px;height:30px;color:var(--accent);display:block;margin-bottom:4px}
+/* the showcase: a gallery that rises in */
+.show{gap:40px;padding-block:28px}
+.show h2{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;line-height:1.1}
+.show p{font-weight:300}
+.showgrid{gap:10px} .showgrid a{border-radius:6px;border:1px solid var(--line)}
+.showgrid img{transition:transform 1.2s var(--ease)} .showgrid a:hover img{transform:scale(1.05)}
+.showgrid span{font:600 11px var(--font);letter-spacing:.08em;text-transform:uppercase;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.how{border-top:1px solid var(--line);gap:12px;padding-top:28px}
+.how div{border:1px solid var(--line);border-radius:6px;background:var(--glass);padding:18px;gap:8px}
+.how .n{font:600 11px var(--font);letter-spacing:.14em;color:var(--accent)} .how b{font-weight:600;font-size:17px;letter-spacing:-.01em}
+/* the work: the frame is a big glass container */
+.work{gap:24px}
+.stagehead h2{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.03em}
+.nums{font:400 14px var(--font);gap:6px 20px;color:var(--muted)} .nums b{font:600 17px var(--num);color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+.seg{border-radius:999px;padding:3px;border-color:var(--line);background:var(--glass)}
+.seg button{border-radius:999px;font:500 14px var(--font);padding:7px 16px;transition:background .3s var(--ease),color .3s}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink)}
+.frame{border:1px solid var(--line2);border-radius:12px;background:var(--solid);box-shadow:0 40px 80px -40px rgba(0,0,0,.35)}
+.frame iframe{background:var(--solid)}
+/* reading: no grid on the board; the plan glows in on the deep fade */
+.veil{background:color-mix(in srgb,var(--solid) 88%,transparent)}
+.board{background:var(--bg),var(--solid);background-image:none}
+.board::before{content:"";position:absolute;left:30%;top:10%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--glow1),transparent 70%);filter:blur(50px);opacity:.55;pointer-events:none}
+.veil.over .board{background:var(--bg),var(--solid)}
+.board .w{fill:var(--wall)} .board .ghost{stroke:var(--line2);stroke-width:1.5}
+.board .dr{stroke:var(--accent)} .board .win{fill:var(--solid);stroke:var(--accent)}
+.board .rl text{fill:var(--ink);stroke:var(--solid);font-family:var(--font)} .board .rl text.a{font-family:var(--num);fill:var(--accent)}
+.filecard .doc{border:1px solid var(--line2);border-radius:6px;background:var(--glass);color:var(--ink);font:600 11px var(--font);letter-spacing:.14em;backdrop-filter:blur(10px)}
+.filecard .doc::before{display:none}
+.filecard b{font:600 18px var(--font);letter-spacing:-.01em} .filecard span{font:400 13px var(--font)}
+.side{border-radius:6px;background:var(--glass);border-color:var(--line2);box-shadow:0 30px 60px -30px rgba(0,0,0,.4);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);padding:16px 18px}
+.bar2{height:4px;border-radius:999px;background:var(--line)} .bar2 i{background:linear-gradient(90deg,#7AF5E6,#3D6CF2);border-radius:999px;transition:width .9s var(--ease);position:relative;overflow:hidden}
+.bar2 i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%)}
+.log{font:400 14px/1.45 var(--font)} .log li .s{font:600 12px var(--num);font-variant-numeric:tabular-nums}
+.log li.now{font-weight:500}
+.facts span{font:400 12.5px var(--font);border-radius:4px;background:var(--glass);border-color:var(--line)} .facts b{font:600 13px var(--num);font-variant-numeric:tabular-nums}
+.tip{font-weight:300;font-size:14px}
+/* the coach's cards */
+.card{border-radius:6px;background:var(--glass);border-color:var(--line2);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);padding:22px 22px 18px;box-shadow:0 30px 60px -40px rgba(0,0,0,.35)}
+.card .q{font:600 22px/1.25 var(--font);letter-spacing:-.02em;font-stretch:normal}
+.card .why{font-weight:300;color:var(--ink2)}
+.prog{font:600 12px var(--num)} .prog .dots i{height:3px;border-radius:999px;transition:background .5s var(--ease)} .prog .dots i.on{background:linear-gradient(90deg,#7AF5E6,#3D6CF2)}
+.opts button{border:1px solid var(--line2);background:var(--paper);font:500 15px var(--font);transition:transform .25s var(--ease),background .25s,border-color .25s,color .25s}
+.opts button:hover{border-color:var(--ink2);transform:translateY(-1px)}
+.opts button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.opts.big button{border-radius:8px}
+.lay button,.styles button{border:1px solid var(--line2);background:var(--paper);border-radius:6px;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.lay button:hover,.styles button:hover{transform:translateY(-2px);box-shadow:0 20px 40px -24px rgba(0,0,0,.4)}
+.lay button[aria-pressed="true"],.styles button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+.lay b,.styles b{font-weight:600} .lay .rec{font:600 10.5px var(--font);letter-spacing:.14em;color:var(--accent)}
+.city input{font:400 17px var(--font);border:0;border-radius:8px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.sug{border-radius:8px;background:var(--solid)} .sug button{font:400 15px var(--font)} .sug small{font:400 12px var(--font)}
+.compass button{border:1px solid var(--line2);background:var(--paper);border-radius:8px;font:600 15px var(--num)}
+.compass button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.roles .r b small{font:400 12px var(--font)}
+.shots figure{border-radius:6px} .shots figcaption{font:600 10.5px var(--font);letter-spacing:.08em;text-transform:uppercase}
+.shotsay{font:400 13px var(--font)}
+dialog{border-radius:12px;background:var(--solid);border:1px solid var(--line2)}
+details pre{font:400 12px/1.5 ui-monospace,Menlo,monospace;background:var(--glass);border-color:var(--line)}
+footer{color:var(--muted);font-weight:300}
+footer a{color:var(--ink2)}
+/* motion: things rise into place, one after another; numbers count up; the glass floats */
+@media (prefers-reduced-motion:no-preference){
+  .rise{opacity:0;transform:translateY(14px);transition:opacity .42s var(--ease),transform .42s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+  .rise.in{opacity:1;transform:none}
+  .dropwrap .p1{animation:float1 9s ease-in-out infinite} .dropwrap .p2{animation:float2 11s ease-in-out infinite}
+  @keyframes float1{50%{transform:rotate(3deg) translateY(-8px)}} @keyframes float2{50%{transform:rotate(-4deg) translateY(7px)}}
+  .hero::before{animation:breathe 12s ease-in-out infinite} @keyframes breathe{50%{transform:scale(1.08) translate(-2%,3%);opacity:.75}}
+  .drop:hover::before,.drop.over::before{animation:spin 3s linear infinite} @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg} @keyframes spin{to{--ang:360deg}}
+  .bar2 i::after{animation:sheen 1.8s ease-in-out infinite} @keyframes sheen{to{transform:translateX(100%)}}
+  .card{animation:cardin .42s var(--ease) both} @keyframes cardin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .board .w{animation:wallin .6s var(--ease) both} .board .rl{animation:labelin .6s var(--ease) both} @keyframes labelin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .board .rl{transform-box:fill-box}
+  .log li{animation:cardin .42s var(--ease) both}
+  .facts span{animation:cardin .42s var(--ease) both} .facts span:nth-child(2){animation-delay:.09s} .facts span:nth-child(3){animation-delay:.18s} .facts span:nth-child(4){animation-delay:.27s} .facts span:nth-child(5){animation-delay:.36s} .facts span:nth-child(6){animation-delay:.45s} .facts span:nth-child(7){animation-delay:.54s}
+  .work:not([hidden]) .stage{animation:cardin .6s var(--ease) both}
+}
+@media (max-width:980px){ .dropwrap .p1{width:40%;right:0} .dropwrap .p2{left:0} .hero::before{width:100%;right:-30%} }
+@media (max-width:640px){ .dropwrap .pane{display:none} .drop{min-height:220px} }
 </style>
 </head>
 <body>
@@ -197,19 +337,20 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 
   <section id="start" class="hero" aria-labelledby="h1">
     <div class="copy">
-      <div class="eyebrow">For homeowners · from your architect's drawing</div>
-      <h1 id="h1">Your apartment, designed around how you live.</h1>
-      <p class="lead">Drop the floor plan your architect gave you. In a minute you walk through it in 3D, furnished. Answer a few taps about your household and your taste, and every room is designed for you.</p>
-      <div class="private"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <div class="eyebrow rise" style="--i:0">For homeowners · from your architect's drawing</div>
+      <h1 id="h1" class="rise" style="--i:1">Your apartment, designed around how you live.</h1>
+      <p class="lead rise" style="--i:2">Drop the floor plan your architect gave you. In a minute you walk through it in 3D, furnished. Answer a few taps about your household and your taste, and every room is designed for you.</p>
+      <div class="private rise" style="--i:3"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
         <span><b>Your drawing never leaves your computer.</b> The studio reads it and builds your home inside this page.</span></div>
     </div>
     <div class="copy">
-      <label class="drop" id="drop"><input type="file" id="file" accept=".dxf,.dwg,.pdf"><b>Drop your floor plan here</b><span class="chip" id="fname">DWG from AutoCAD · DXF · PDF printed from CAD</span><span class="btn primary" aria-hidden="true" style="margin-top:8px">Choose the file</span></label>
-      <div class="row"><button type="button" class="btn ghost" id="samplebtn">No drawing at hand? Try it with a sample plan</button></div>
-      <div class="gets">
-        <div><b>The exact plan</b><span>Every wall, door and window where the drawing puts it, to the centimetre, with every room's size.</span></div>
-        <div><b>A 3D walk-through</b><span>Stand in each room at true size, with the real sun of your city at any hour of the year.</span></div>
-        <div><b>Designed for you</b><span>Furniture for your household in every room, finishes in your style, and a photograph of each room. Yours to download.</span></div>
+      <div class="dropwrap rise" style="--i:2"><div class="pane p1" aria-hidden="true"><img id="heroshot" alt=""></div><div class="pane p2" aria-hidden="true"><small>Plan to furnished 3D</small><b>15 s</b><span>▲ every room, at true size</span></div>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".dxf,.dwg,.pdf"><span class="ico" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><b>Drop your floor plan here</b><span class="chip" id="fname">DWG from AutoCAD · DXF · PDF printed from CAD</span><span class="btn primary" aria-hidden="true" style="margin-top:10px">Choose the file</span></label></div>
+      <div class="row rise" style="--i:3"><button type="button" class="btn ghost" id="samplebtn">No drawing at hand? Try it with a sample plan</button></div>
+      <div class="gets rise" style="--i:4">
+        <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 12h8v8M11 4v5M15 12h6"/></svg></i><b>The exact plan</b><span>Every wall, door and window where the drawing puts it, to the centimetre, with every room's size.</span></div>
+        <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></i><b>A 3D walk-through</b><span>Stand in each room at true size, with the real sun of your city at any hour of the year.</span></div>
+        <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5"/><path d="M2 18h20M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg></i><b>Designed for you</b><span>Furniture for your household in every room, finishes in your style, and a photograph of each room. Yours to download.</span></div>
       </div>
     </div>
   </section>
@@ -289,20 +430,24 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   function boardPlan(D){ var P=(D&&D.plan)||[], W=P.filter(function(e){ return e.k==='wall'&&e.box; }); if(!W.length)return;
     var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; W.forEach(function(e){ var q=e.box; x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[2]); y1=Math.max(y1,q[3]); });
     var pad=Math.max(x1-x0,y1-y0)*.04, b=$('board'); b.textContent='';
-    var s=el('svg',{viewBox:[x0-pad,y0-pad,x1-x0+2*pad,y1-y0+2*pad].join(' '),preserveAspectRatio:(b.clientWidth>620?'xMaxYMid':'xMidYMin')+' meet'},b), H=y1-y0||1;
+    var s=el('svg',{viewBox:[x0-pad,y0-pad,x1-x0+2*pad,y1-y0+2*pad].join(' '),preserveAspectRatio:'xMidYMid meet'},b), H=y1-y0||1;
+    // keep the drawing clear of the steps panel: beside it or above it, whichever shows the plan larger
+    var BW=b.clientWidth, BH=b.clientHeight, pw=x1-x0+2*pad, ph=y1-y0+2*pad, sw=Math.min(380,BW-32)+34, sh=330;
+    var sL=Math.min((BW-sw-18)/pw,(BH-36)/ph), sB=Math.min((BW-36)/pw,(BH-sh-18)/ph);
+    if(BW>620&&sL>=sB){ s.style.left=sw+'px'; s.style.width='calc(100% - '+(sw+18)+'px)'; } else if(sB>0){ s.style.height='calc(100% - '+(sh+18)+'px)'; }
     var g=el('defs',{},s), lg=el('linearGradient',{id:'scanfill',x1:0,y1:0,x2:0,y2:1},g);
     el('stop',{offset:0,'stop-color':'var(--accent)','stop-opacity':0},lg); el('stop',{offset:1,'stop-color':'var(--accent)','stop-opacity':.10},lg);
     W.forEach(function(e){ var q=e.box; el('rect',{class:'w',x:q[0],y:q[1],width:q[2]-q[0],height:q[3]-q[1],style:'animation-delay:'+((q[1]-y0)/H*1.1).toFixed(2)+'s'},s); });
     P.forEach(function(e){ if(e.k==='window'&&e.box){ var q=e.box; el('rect',{class:'win',x:q[0],y:q[1],width:q[2]-q[0],height:q[3]-q[1],style:'animation-delay:1.2s'},s); } });
     P.forEach(function(e){ if(e.k!=='door'||!e.hinge)return; var h=e.hinge,l=e.leaf,t=e.end, r=Math.hypot(l[0]-h[0],l[1]-h[1]), sw=((l[0]-h[0])*(t[1]-h[1])-(l[1]-h[1])*(t[0]-h[0]))>0?1:0;
       el('path',{class:'dr',d:'M'+h+' L'+l+' A'+r+' '+r+' 0 0 '+sw+' '+t,style:'animation-delay:1.3s'},s); });
-    var i=0; P.forEach(function(e){ if(e.k!=='room'||!e.label)return; var q=e.rect, g2=el('g',{class:'rl',style:'animation-delay:'+(1.7+.15*i++).toFixed(2)+'s'},s), fz=Math.max(x1-x0,y1-y0)/38;
+    var i=0; P.forEach(function(e){ if(e.k!=='room'||!e.label)return; var q=e.rect, g2=el('g',{class:'rl',style:'animation-delay:'+(1.7+.15*i++).toFixed(2)+'s'},s), fz=Math.max(x1-x0,y1-y0)/(s.style.left?30:38);
       var t1=el('text',{x:e.label[0],y:e.label[1],'font-size':fz},g2); t1.textContent=((A.rename&&A.rename[e.name])||e.name).toUpperCase();
       if(q){ var t2=el('text',{class:'a',x:e.label[0],y:e.label[1]+fz*1.3,'font-size':fz*.85},g2); t2.textContent=(Math.round((q[2]-q[0])*(q[3]-q[1])/1e3)/10)+' m\u00b2'; } });
     el('rect',{class:'scan',x:x0-pad,y:y0-pad,width:x1-x0+2*pad,height:(y1-y0)*.25},s); }
   // what the reading found, as a few facts
   function boardFacts(D){ var f=$('facts'), I=(D&&D['import'])||{}, c=I.counts||{}; f.textContent=''; tips(false);
-    function add(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; s.appendChild(b); s.appendChild(document.createTextNode(' '+t)); f.appendChild(s); }
+    function add(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; countUp(b); s.appendChild(b); s.appendChild(document.createTextNode(' '+t)); f.appendChild(s); }
     var R=rooms(), area=R.reduce(function(a,r){ return a+r.area; },0);
     if(area)add(Math.round(area)+' m\u00b2','of rooms'); if(c.rooms)add(c.rooms,c.rooms===1?'room':'rooms'); if(c.doors)add(c.doors,'doors'); if(c.windows)add(c.windows,'windows');
     var big=R.slice().sort(function(a,b){ return b.area-a.area; })[0]; if(big&&R.length>1)add(big.name,'largest, '+big.area+' m\u00b2');
@@ -317,6 +462,16 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   async function bytes(u){ var r=await get(u); if(!r.ok)throw new Error(u+': '+r.status); return new Uint8Array(await r.arrayBuffer()); }
   function files(){ if(!filesP){ filesP=get('studio/files.json',{cache:'no-store'}).then(function(r){ if(!r.ok)throw new Error('studio/files.json: '+r.status); return r.json(); }).then(function(j){ return FILES=j; }); filesP.catch(function(){ filesP=null; }); } return filesP; }
   function jget(u){ return get(u).then(function(r){ if(!r.ok)throw new Error(u+': '+r.status); return r.json(); }); }
+  // ---------- motion: sections rise into place as they come into view; numbers count up to their value
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(b){ var m=/^(\D*)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec(b.textContent); if(calm||!m)return; var end=parseFloat(m[2].replace(/,/g,'')), dec=(m[2].split('.')[1]||'').length, t0=null;
+    if(!(end>0))return; function f(t){ if(t0===null)t0=t; var k=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-k,3), v=(end*e).toFixed(dec);
+      b.textContent=m[1]+(m[2].indexOf(',')>=0?Number(v).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v)+m[3]; if(k<1)requestAnimationFrame(f); } requestAnimationFrame(f); }
+  (function(){ [].forEach.call(document.querySelectorAll('.show .copy,.showgrid a,.how>div'),function(x,i){ x.classList.add('rise'); x.style.setProperty('--i',x.matches('.showgrid a')?[].indexOf.call(x.parentNode.children,x):i%3); });
+    var sh=document.querySelector('.showgrid img'), h=$('heroshot'); if(h){ if(sh){ h.src=sh.getAttribute('src'); } else h.parentNode.hidden=true; }
+    var R2=document.querySelectorAll('.rise'); if(!('IntersectionObserver' in window)){ [].forEach.call(R2,function(x){ x.classList.add('in'); }); return; }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -6% 0px'});
+    [].forEach.call(R2,function(x){ io.observe(x); }); })();
   jget('studio/styles.json').then(function(j){ STYLES=j; }).catch(function(){ STYLES=[]; });
   jget('studio/choices.json').then(function(j){ CH=j; }).catch(function(){ CH={}; });
   // ---------- Python in the page, with the studio's own tools
@@ -345,7 +500,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     if(ext==='dwg')dwgLoad().catch(function(){});
     upload=f; $('fname').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';
     var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
-    $('start').hidden=true; $('how').hidden=true; $('work').hidden=false; flow('home'); window.scrollTo(0,0); boardFile(f); readIt(); }
+    $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('home'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); });
   ['dragenter','dragover'].forEach(function(k){ $('drop').addEventListener(k,function(e){ e.preventDefault(); $('drop').classList.add('over'); }); });
   ['dragleave','drop'].forEach(function(k){ $('drop').addEventListener(k,function(e){ e.preventDefault(); $('drop').classList.remove('over'); }); });
@@ -381,7 +536,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       await build(false);          // the first look: furnished, in the house style, before a single question
       startQuestions();
     }catch(e){ fail('Something went wrong: '+(e&&e.message||e)); } }
-  function num(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; s.appendChild(b); s.appendChild(document.createTextNode(t)); $('nums').appendChild(s); }
+  function num(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; countUp(b); s.appendChild(b); s.appendChild(document.createTextNode(t)); $('nums').appendChild(s); }
   function askScale(){ QS=[]; showCard({q:'What scale is the drawing?',why:'The PDF does not say. It is usually written under the plan, or in the title block.',opts:[['1:50','1:50'],['1:100','1:100'],['1:200','1:200']],pick:function(v){ pdfScale=v; readIt(); }}); }
   function rooms(){ var src=A.layout&&A.layout.plan?A.layout.plan.rooms.map(function(q){ return {k:'room',name:q.name,rect:q.rect}; }):((draft&&draft.plan)||[]);   // the layout chosen, if one is
     return src.filter(function(e){ return e.k==='room'&&e.rect; }).map(function(e){ var r=e.rect, nm=(A.rename&&A.rename[e.name])||e.name; return {name:nm,area:Math.round((r[2]-r[0])*(r[3]-r[1])/1e3)/10,w:r[2]-r[0],d:r[3]-r[1],orig:e.name}; }); }
@@ -500,7 +655,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
           if(Q.multi){ var l=(B[Q.key]||[]).slice(), i=l.indexOf(op[0]); if(i>-1)l.splice(i,1); else { if(l.length>=Q.multi)l.shift(); l.push(op[0]); } B[Q.key]=l; showCard(Q); return; }
           B[Q.key]=op[0]; if(Q.key==='household'&&op[0]!=='family'&&op[0]!=='extended'){ delete B.kids; delete B.ages; } next(); }); o.appendChild(b); }); }
     var nav=document.createElement('div'); nav.className='cardnav'; c.appendChild(nav);
-    var back=document.createElement('button'); back.type='button'; back.className='btn ghost'; back.textContent='Back'; back.disabled=!inList||QI===0; back.addEventListener('click',function(){ QI=Math.max(0,QI-1); showQ(); }); nav.appendChild(back);
+    var back=document.createElement('button'); back.type='button'; back.className='btn ghost back'; back.textContent='Back'; back.disabled=!inList||QI===0; back.addEventListener('click',function(){ QI=Math.max(0,QI-1); showQ(); }); nav.appendChild(back);
     var right=document.createElement('div'); right.className='row'; nav.appendChild(right);
     if(inList){ var sk=document.createElement('button'); sk.type='button'; sk.className='btn ghost'; sk.id='qnext'; sk.textContent=Q.multi||Q.kind==='style'||Q.kind==='roles'||Q.kind==='layout'?'Next':'Skip'; sk.addEventListener('click',next); right.appendChild(sk);
       if(QI>=3){ var go=document.createElement('button'); go.type='button'; go.className='btn primary'; go.id='qgo'; go.textContent=QI===QS.length-1?'Design my home':'Design it now'; go.title='Use the answers so far'; go.addEventListener('click',finish); right.appendChild(go); } } }

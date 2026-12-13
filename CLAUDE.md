@@ -109,6 +109,9 @@ When the owner asks for this (or anything like it), go through these steps in or
   `tools/plan_lock.py --accept "why"`. Furniture goes into `furnish.json` with `--furnish --write`, also only once
   approved.
 
+- **Fonts.** Plus Jakarta Sans for text, Sora for numbers (through the digits-only "Num" face at the top of each page's
+  style). No monospace or serif faces.
+
 ## Where things are
 
 | Path | What |

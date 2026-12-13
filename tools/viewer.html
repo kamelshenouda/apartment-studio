@@ -3,12 +3,15 @@
 <meta name="description" content="Walk-through 3D model of the <@v2>apartment</@v2>, built from the <@v3>architect's drawing</@v3> in true <@v4>centimetres</@v4>.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..800;1,300..500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..700&family=Sora:wght@400..700&display=swap">
 <style>
+@font-face{font-family:"Num";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2) format("woff2");
+  unicode-range:U+0030-0039,U+0025,U+002B,U+002E,U+002C,U+003A,U+00B2,U+00B0,U+00D7,U+2212}
 :root{
   --paper:#F2F1ED; --sheet:#FBFAF7; --ink:#1D2125; --ink2:#4A4F54; --muted:#666C71; --line:#D8D5CF;
   --accent:#2E5A74; --accent-ink:#FFFFFF; --oak:#A87A4B;
-  --display:"Montserrat","Helvetica Neue",Arial,sans-serif; --mono:"Montserrat","Helvetica Neue",Arial,sans-serif;
+  --display:"Num","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Num","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --glass:rgba(251,250,247,.6); --glass-line:rgba(255,255,255,.55); --pw:300px;
   --btn:rgba(255,255,255,.55); --btn-line:rgba(29,33,37,.12); --warn:#9A5B12;
 }
@@ -4053,16 +4056,16 @@ function picture(cb){
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H+SH; var g=cv.getContext('2d');
   g.drawImage(src,0,0); g.fillStyle='#FBFAF7'; g.fillRect(0,H,W,SH); g.fillStyle='#D9D6CF'; g.fillRect(0,H,W,Math.max(1,k));
   var place=mode==='eye'?(hudRoom.textContent||'Standing in the rooms'):'From above', when=hhmm(state.hour)+' · '+(SEASON_SHORT[state.season]||'');
-  g.textBaseline='middle'; g.fillStyle='#1D2125'; g.font='600 '+Math.round(16*k)+'px Montserrat,"Helvetica Neue",Arial,sans-serif';
+  g.textBaseline='middle'; g.fillStyle='#1D2125'; g.font='600 '+Math.round(16*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif';
   g.fillText(SCENE.name+' · '+place,pad,H+pad+head/2);
-  g.textAlign='right'; g.fillStyle='#4A4F54'; g.font='500 '+Math.round(13*k)+'px Montserrat,"Helvetica Neue",Arial,sans-serif'; g.fillText(when+' · true size from the plan',W-pad,H+pad+head/2); g.textAlign='left';
+  g.textAlign='right'; g.fillStyle='#4A4F54'; g.font='500 '+Math.round(13*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif'; g.fillText(when+' · true size from the plan',W-pad,H+pad+head/2); g.textAlign='left';
   var cw=(W-pad*2)/cols;
   surf.forEach(function(s,i){ var x=FIN_BY[finCur(finActive(s))], X=pad+(i%cols)*cw, Y=H+pad+head+Math.floor(i/cols)*row, sw=Math.round(row*.78);
     g.drawImage(finSw(x.id,96,96),X,Y+(row-sw)/2-2*k,sw,sw); g.strokeStyle='rgba(0,0,0,.12)'; g.lineWidth=k; g.strokeRect(X+.5,Y+(row-sw)/2-2*k+.5,sw-1,sw-1);
     var tx=X+sw+Math.round(10*k), mw=cw-sw-Math.round(22*k);
-    g.fillStyle='#6A6F74'; g.font='600 '+Math.round(10.5*k)+'px Montserrat,"Helvetica Neue",Arial,sans-serif'; g.fillText(s.n.toUpperCase(),tx,Y+row*.28,mw);
-    g.fillStyle='#1D2125'; g.font='600 '+Math.round(13.5*k)+'px Montserrat,"Helvetica Neue",Arial,sans-serif'; g.fillText(x.n,tx,Y+row*.52,mw);
-    g.fillStyle='#4A4F54'; g.font='400 '+Math.round(11.5*k)+'px Montserrat,"Helvetica Neue",Arial,sans-serif'; g.fillText(x.d?'The design':'On trial · colour from '+finFromShort(x),tx,Y+row*.76,mw); });
+    g.fillStyle='#6A6F74'; g.font='600 '+Math.round(10.5*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif'; g.fillText(s.n.toUpperCase(),tx,Y+row*.28,mw);
+    g.fillStyle='#1D2125'; g.font='600 '+Math.round(13.5*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif'; g.fillText(x.n,tx,Y+row*.52,mw);
+    g.fillStyle='#4A4F54'; g.font='400 '+Math.round(11.5*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif'; g.fillText(x.d?'The design':'On trial · colour from '+finFromShort(x),tx,Y+row*.76,mw); });
   dirty=true;
   cv.toBlob(function(b){ cb(b,cv); },'image/jpeg',.92);
 }
@@ -5723,7 +5726,7 @@ document.getElementById('pesave').addEventListener('click',function(){ document.
   var vb=peSvg.getAttribute('viewBox').split(' ').map(Number), W=2400, H=Math.round(W*vb[3]/vb[2]);
   cl.setAttribute('xmlns','http://www.w3.org/2000/svg'); cl.setAttribute('width',W); cl.setAttribute('height',H);
   var bg=document.createElementNS(SVGNS,'rect'); bg.setAttribute('x',vb[0]); bg.setAttribute('y',vb[1]); bg.setAttribute('width',vb[2]); bg.setAttribute('height',vb[3]); bg.setAttribute('fill','#FBFAF7'); cl.insertBefore(bg,cl.firstChild);
-  var tt=document.createElementNS(SVGNS,'text'); tt.setAttribute('x',x0); tt.setAttribute('y',y0-pad+10); tt.setAttribute('style','font:600 '+Math.round(26*vb[2]/1800)+'px Montserrat,Arial,sans-serif;fill:#1D2125');
+  var tt=document.createElementNS(SVGNS,'text'); tt.setAttribute('x',x0); tt.setAttribute('y',y0-pad+10); tt.setAttribute('style','font:600 '+Math.round(26*vb[2]/1800)+'px "Plus Jakarta Sans",Arial,sans-serif;fill:#1D2125');
   tt.textContent=SCENE.name+(peHas(LAYOUT)?' · your trial':'')+' · '+new Date().toISOString().slice(0,10)+' · not for construction'; cl.appendChild(tt);
   PE.exporting=false; PE.sel=keep.sel; PE.hov=keep.hov; PE.view=keep.view; peDraw();
   var img=new Image(); img.onload=function(){ var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g2=cv.getContext('2d'); g2.drawImage(img,0,0);
