@@ -82,11 +82,44 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .frame{border:1.5px solid var(--ink);background:var(--sheet);min-width:0;position:relative;border-radius:4px;overflow:hidden}
 .frame iframe{display:block;width:100%;height:min(74vh,780px);border:0;background:var(--sheet)}
-.veil{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--sheet) 86%,transparent);padding:20px}
-.log{margin:0;padding:0;list-style:none;display:grid;gap:5px;font:14px var(--mono);color:var(--ink2)}
-.log li::before{content:"·";display:inline-block;width:18px;color:var(--muted)}
-.log li.ok::before{content:"✓";color:var(--ok)} .log li.bad{color:var(--bad);max-width:52ch} .log li.bad::before{content:"!";color:var(--bad)}
-.log li.now::before{content:"…";color:var(--accent)}
+.veil{position:absolute;inset:0;background:color-mix(in srgb,var(--sheet) 90%,transparent);overflow:hidden}
+/* the reading screen: the drawing board (the plan as it is read) with the steps and what was found */
+.board{position:absolute;inset:0;background-color:var(--sheet);
+  background-image:linear-gradient(color-mix(in srgb,var(--accent) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent) 1px,transparent 1px),
+  linear-gradient(color-mix(in srgb,var(--accent) 3.5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 3.5%,transparent) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px}
+.veil.over{background:transparent} .veil.over .board{background-color:var(--sheet)}
+.board svg{position:absolute;inset:18px 18px 18px 18px;width:calc(100% - 36px);height:calc(100% - 36px)}
+.board .w{fill:var(--ink)} .board .ghost{fill:none;stroke:color-mix(in srgb,var(--accent) 35%,transparent);stroke-width:2;stroke-dasharray:6 6}
+.board .dr{fill:none;stroke:var(--accent);stroke-width:1.6} .board .win{fill:var(--sheet);stroke:var(--accent);stroke-width:2}
+.board .rl text{font-family:var(--display);font-weight:600;fill:var(--ink);letter-spacing:.04em;text-anchor:middle;paint-order:stroke;stroke:var(--sheet);stroke-width:5px}
+.board .rl text.a{font-family:var(--mono);font-weight:400;fill:var(--accent);letter-spacing:0}
+.board .scan{fill:url(#scanfill)}
+.filecard{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;display:grid;gap:4px;justify-items:center}
+.filecard .doc{width:64px;height:80px;border:1.5px solid var(--ink);border-radius:3px;background:var(--sheet);position:relative;display:grid;place-items:end center;padding-bottom:8px;font:600 12px var(--mono);letter-spacing:.06em}
+.filecard .doc::before{content:"";position:absolute;right:-1.5px;top:-1.5px;width:16px;height:16px;background:linear-gradient(225deg,var(--paper) 50%,var(--ink) 50%,var(--ink) 56%,var(--line) 56%)}
+.filecard b{font:600 17px var(--display);margin-top:8px;max-width:40ch;overflow-wrap:anywhere} .filecard span{font:13px var(--mono);color:var(--muted)}
+.side{position:absolute;left:16px;bottom:16px;width:min(380px,calc(100% - 32px));background:color-mix(in srgb,var(--sheet) 94%,transparent);border:1px solid var(--line);border-radius:6px;
+  box-shadow:0 8px 28px rgba(0,0,0,.08);padding:14px 16px;display:grid;gap:10px;backdrop-filter:blur(6px)}
+.bar2{height:3px;background:var(--line);border-radius:2px;overflow:hidden} .bar2 i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s ease}
+.log{margin:0;padding:0;list-style:none;display:grid;gap:4px;font:13.5px/1.45 var(--mono);color:var(--ink2)}
+.log li{display:grid;grid-template-columns:18px 1fr auto;gap:2px 6px;align-items:baseline}
+.log li::before{content:"·";color:var(--muted)} .log li .s{color:var(--muted);font-size:12px}
+.log li.ok{color:var(--muted)} .log li.ok::before{content:"✓";color:var(--ok)} .log li.bad{color:var(--bad)} .log li.bad::before{content:"!";color:var(--bad)}
+.log li.now{color:var(--ink)} .log li.now::before{content:"…";color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:6px} .facts:empty{display:none}
+.facts span{font:12.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--paper);color:var(--ink2)} .facts b{color:var(--ink);font-weight:500}
+.tip{font-size:13.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:9px;min-height:2.9em} .tip:empty{display:none}
+.side .again{justify-self:start}
+@media (max-width:620px){ .side{left:8px;right:8px;bottom:8px;width:auto;padding:11px 12px} .log{font-size:12.5px} }
+@media (prefers-reduced-motion:no-preference){
+  .board .w{animation:wallin .5s ease-out both} @keyframes wallin{from{opacity:0}to{opacity:1}}
+  .board .dr{stroke-dasharray:400;animation:drawin 1s ease-out both} @keyframes drawin{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+  .board .win,.board .rl{animation:wallin .6s ease-out both}
+  .board .ghost{animation:march 1.4s linear infinite} @keyframes march{to{stroke-dashoffset:-24}}
+  .board .scan{animation:scan 2.6s ease-in-out infinite} @keyframes scan{from{transform:translateY(-12%)}to{transform:translateY(100%)}}
+  .tip{animation:wallin .5s ease-out both}
+}
 .coach{display:grid;gap:14px;min-width:0}
 .card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:20px 20px 16px;display:grid;gap:14px}
 .card .q{font-size:21px;font-weight:600;font-stretch:88%;line-height:1.2;text-wrap:balance}
@@ -193,7 +226,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
         <div><div class="eyebrow" id="eyeb">Your home</div><h2 id="hname">Reading your plan…</h2><div class="nums" id="nums"></div></div>
         <div class="seg" id="seg" role="group" aria-label="Show" hidden><button type="button" data-p="3d" aria-pressed="true">3D</button><button type="button" data-p="plan" aria-pressed="false">Plan</button><button type="button" data-p="index" aria-pressed="false">Home page</button></div>
       </div>
-      <div class="frame"><iframe id="siteframe" title="Your home" sandbox="allow-scripts allow-popups allow-downloads"></iframe><div class="veil" id="veil"><ol class="log" id="log" role="status" aria-live="polite"></ol></div></div>
+      <div class="frame"><iframe id="siteframe" title="Your home" sandbox="allow-scripts allow-popups allow-downloads"></iframe><div class="veil" id="veil"><div class="board" id="board" aria-hidden="true"></div><div class="side"><div class="bar2" aria-hidden="true"><i id="pbar"></i></div><ol class="log" id="log" role="status" aria-live="polite"></ol><div class="facts" id="facts"></div><div class="tip" id="tip"></div></div></div></div>
       <details id="readlog" hidden><summary>What the tools printed</summary><pre id="readout"></pre></details>
     </div>
     <div class="coach" id="coach">
@@ -224,22 +257,73 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   var CITIES=null, STYLES=null, CH=null, view='3d', building=false, pdfScale=null;
   var A={brief:{style:'warm-minimal'},setup:{},name:''};      // everything the owner told the studio
   // ---------- progress, in plain words
-  function say(t,cls){ var li=document.createElement('li'); li.textContent=t; li.className=cls||'now'; [].forEach.call($('log').children,function(x){ if(x.className==='now')x.className='ok'; }); $('log').appendChild(li); $('veil').hidden=false; return li; }
-  function done(){ [].forEach.call($('log').children,function(x){ if(x.className==='now')x.className='ok'; }); }
-  function fail(t,out){ [].forEach.call($('log').children,function(x){ if(x.className==='now')x.className='bad'; }); say(t,'bad'); $('veil').hidden=false; if(out!==undefined){ $('readlog').hidden=false; $('readout').textContent=out; $('readlog').open=true; } }
+  // each step shows how long it took; the bar moves on with the steps (the ones a read and a build go through)
+  var STEPS=[/tools/i,/PDF reader|Opening the DWG/i,/walls, doors/i,/Building the 3D/i,/Furnishing/i,/Drawing the plan/i,/home page/i];
+  function stepDone(x){ if(x.className!=='now')return; x.className='ok'; var s=x.querySelector('.s'); if(s)s.textContent=((Date.now()-x._t0)/1000).toFixed(1)+' s'; }
+  function say(t,cls){ var li=document.createElement('li'), a=document.createElement('span'), b=document.createElement('span'); a.textContent=t; b.className='s'; li.appendChild(a); li.appendChild(b);
+    li.className=cls||'now'; li._t0=Date.now(); [].forEach.call($('log').children,stepDone); $('log').appendChild(li);
+    while($('log').children.length>5)$('log').removeChild($('log').firstChild);      // the last few steps; the rest is done
+    var k=STEPS.findIndex(function(r){ return r.test(t); }); if(k>=0)$('pbar').style.width=Math.max(parseFloat($('pbar').style.width)||0,(k+.5)/STEPS.length*100)+'%';
+    $('veil').hidden=false; return li; }
+  function done(){ [].forEach.call($('log').children,stepDone); $('pbar').style.width='100%'; }
+  function fail(t,out){ [].forEach.call($('log').children,function(x){ if(x.className==='now')x.className='bad'; });
+    if(/answered (5\d\d|429)|Failed to fetch|NetworkError|could not load/i.test(t)){ if(out===undefined)out=t; t='The studio\u2019s server did not answer just now. It is usually back within seconds: try again.'; }
+    say(t,'bad'); tips(false); $('veil').hidden=false;
+    if(upload){ var b=document.createElement('button'); b.type='button'; b.className='btn ghost again'; b.textContent='Try again'; b.onclick=function(){ b.remove(); readIt(); }; $('log').after(b); }
+    if(out!==undefined){ $('readlog').hidden=false; $('readout').textContent=out; $('readlog').open=true; } }
+  // while the tools load: a few plain lines on what is happening and what comes next
+  var TIPS=['Your drawing stays on this computer: the studio reads it inside this page, nothing is uploaded.','The first visit fetches the tools once (about 35 MB); the next time they open at once.',
+    'Walls, doors and windows keep the drawing\u2019s own measurements, to the centimetre.','Next, the 3D: every room at true size, already furnished, with the real sun of your city.',
+    'Then a few questions, all by taps: who lives here, how you work and cook, and the look you like.'], tipT=null, tipI=0;
+  function tips(on){ clearInterval(tipT); tipT=null; $('tip').textContent=''; if(!on)return; var f=function(){ $('tip').textContent=''; void $('tip').offsetWidth; $('tip').textContent=TIPS[tipI++%TIPS.length]; }; f(); tipT=setInterval(f,6500); }
+  var SVGNS='http://www.w3.org/2000/svg';
+  function el(n,a,p){ var e=document.createElementNS(SVGNS,n); for(var k in a)e.setAttribute(k,a[k]); if(p)p.appendChild(e); return e; }
+  // before anything is read: the file on the drawing board, and a plan being sketched behind it
+  function boardFile(f){ var b=$('board'); b.textContent=''; $('veil').classList.remove('over'); $('facts').textContent=''; $('pbar').style.width='0';
+    var s=el('svg',{viewBox:'0 0 1000 640',preserveAspectRatio:'xMidYMid meet'},b);
+    el('path',{class:'ghost',d:'M140 90h720v460H140z M140 300h250v250 M390 90v210h170v250 M560 300h300 M700 90v210'},s);
+    var c=document.createElement('div'); c.className='filecard'; var d=document.createElement('div'); d.className='doc'; d.textContent=(f.name.split('.').pop()||'').toUpperCase();
+    var n=document.createElement('b'); n.textContent=f.name; var m=document.createElement('span'); m.textContent=(f.size/1024/1024).toFixed(1)+' MB \u00b7 read on this computer';
+    c.appendChild(d); c.appendChild(n); c.appendChild(m); b.appendChild(c); tips(true); }
+  // once it is read: the plan draws itself, walls from the top down, then doors, windows and each room's name and size
+  function boardPlan(D){ var P=(D&&D.plan)||[], W=P.filter(function(e){ return e.k==='wall'&&e.box; }); if(!W.length)return;
+    var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; W.forEach(function(e){ var q=e.box; x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[2]); y1=Math.max(y1,q[3]); });
+    var pad=Math.max(x1-x0,y1-y0)*.04, b=$('board'); b.textContent='';
+    var s=el('svg',{viewBox:[x0-pad,y0-pad,x1-x0+2*pad,y1-y0+2*pad].join(' '),preserveAspectRatio:(b.clientWidth>620?'xMaxYMid':'xMidYMin')+' meet'},b), H=y1-y0||1;
+    var g=el('defs',{},s), lg=el('linearGradient',{id:'scanfill',x1:0,y1:0,x2:0,y2:1},g);
+    el('stop',{offset:0,'stop-color':'var(--accent)','stop-opacity':0},lg); el('stop',{offset:1,'stop-color':'var(--accent)','stop-opacity':.10},lg);
+    W.forEach(function(e){ var q=e.box; el('rect',{class:'w',x:q[0],y:q[1],width:q[2]-q[0],height:q[3]-q[1],style:'animation-delay:'+((q[1]-y0)/H*1.1).toFixed(2)+'s'},s); });
+    P.forEach(function(e){ if(e.k==='window'&&e.box){ var q=e.box; el('rect',{class:'win',x:q[0],y:q[1],width:q[2]-q[0],height:q[3]-q[1],style:'animation-delay:1.2s'},s); } });
+    P.forEach(function(e){ if(e.k!=='door'||!e.hinge)return; var h=e.hinge,l=e.leaf,t=e.end, r=Math.hypot(l[0]-h[0],l[1]-h[1]), sw=((l[0]-h[0])*(t[1]-h[1])-(l[1]-h[1])*(t[0]-h[0]))>0?1:0;
+      el('path',{class:'dr',d:'M'+h+' L'+l+' A'+r+' '+r+' 0 0 '+sw+' '+t,style:'animation-delay:1.3s'},s); });
+    var i=0; P.forEach(function(e){ if(e.k!=='room'||!e.label)return; var q=e.rect, g2=el('g',{class:'rl',style:'animation-delay:'+(1.7+.15*i++).toFixed(2)+'s'},s), fz=Math.max(x1-x0,y1-y0)/38;
+      var t1=el('text',{x:e.label[0],y:e.label[1],'font-size':fz},g2); t1.textContent=((A.rename&&A.rename[e.name])||e.name).toUpperCase();
+      if(q){ var t2=el('text',{class:'a',x:e.label[0],y:e.label[1]+fz*1.3,'font-size':fz*.85},g2); t2.textContent=(Math.round((q[2]-q[0])*(q[3]-q[1])/1e3)/10)+' m\u00b2'; } });
+    el('rect',{class:'scan',x:x0-pad,y:y0-pad,width:x1-x0+2*pad,height:(y1-y0)*.25},s); }
+  // what the reading found, as a few facts
+  function boardFacts(D){ var f=$('facts'), I=(D&&D['import'])||{}, c=I.counts||{}; f.textContent=''; tips(false);
+    function add(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; s.appendChild(b); s.appendChild(document.createTextNode(' '+t)); f.appendChild(s); }
+    var R=rooms(), area=R.reduce(function(a,r){ return a+r.area; },0);
+    if(area)add(Math.round(area)+' m\u00b2','of rooms'); if(c.rooms)add(c.rooms,c.rooms===1?'room':'rooms'); if(c.doors)add(c.doors,'doors'); if(c.windows)add(c.windows,'windows');
+    var big=R.slice().sort(function(a,b){ return b.area-a.area; })[0]; if(big&&R.length>1)add(big.name,'largest, '+big.area+' m\u00b2');
+    var sc=(I.assumed||[]).join(' ').match(/1:(\d+(?:\.\d)?)/); if(sc)add('1:'+sc[1],'scale'); if(c.dimensions)add(c.dimensions,'dimensions checked');
+    $('veil').classList.add('over'); }
+  // the site's files: a server that answers 5xx or not at all is tried again, a few times, before giving up
+  async function get(u,o){ var e; for(var i=0;i<4;i++){ try{ var r=await fetch(u,o); if(r.ok||(r.status<500&&r.status!==429))return r; e=new Error(u.split('?')[0]+': the server answered '+r.status); }catch(x){ e=x; }
+      if(i<3)await new Promise(function(ok){ setTimeout(ok,[600,1500,3500][i]); }); } throw e; }
   function flow(f){ var ord=['plan','home','design'], i=ord.indexOf(f); [].forEach.call($('flow').children,function(x){ var j=ord.indexOf(x.getAttribute('data-f')); x.className=j===i?'on':j<i?'done':''; }); }
   function tick(){ return new Promise(function(r){ setTimeout(r,30); }); }
   function loadScript(src){ return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=function(){ no(new Error('could not load '+src)); }; document.head.appendChild(s); }); }
-  async function bytes(u){ var r=await fetch(u); if(!r.ok)throw new Error(u+': '+r.status); return new Uint8Array(await r.arrayBuffer()); }
-  function files(){ if(!filesP){ filesP=fetch('studio/files.json',{cache:'no-store'}).then(function(r){ if(!r.ok)throw new Error('studio/files.json: '+r.status); return r.json(); }).then(function(j){ return FILES=j; }); filesP.catch(function(){ filesP=null; }); } return filesP; }
-  function jget(u){ return fetch(u).then(function(r){ if(!r.ok)throw new Error(u+': '+r.status); return r.json(); }); }
+  async function bytes(u){ var r=await get(u); if(!r.ok)throw new Error(u+': '+r.status); return new Uint8Array(await r.arrayBuffer()); }
+  function files(){ if(!filesP){ filesP=get('studio/files.json',{cache:'no-store'}).then(function(r){ if(!r.ok)throw new Error('studio/files.json: '+r.status); return r.json(); }).then(function(j){ return FILES=j; }); filesP.catch(function(){ filesP=null; }); } return filesP; }
+  function jget(u){ return get(u).then(function(r){ if(!r.ok)throw new Error(u+': '+r.status); return r.json(); }); }
   jget('studio/styles.json').then(function(j){ STYLES=j; }).catch(function(){ STYLES=[]; });
   jget('studio/choices.json').then(function(j){ CH=j; }).catch(function(){ CH={}; });
   // ---------- Python in the page, with the studio's own tools
   function boot(){ if(booting)return booting; booting=(async function(){
     await files();
     say('Loading the studio\'s tools'+(window.loadPyodide?'':' (about 35 MB the first time, then your browser keeps them)'));
-    if(!window.loadPyodide)await loadScript(PYO+'pyodide.js');
+    if(!window.loadPyodide){ try{ await loadScript(PYO+'pyodide.js'); }catch(e){ await new Promise(function(ok){ setTimeout(ok,1500); }); await loadScript(PYO+'pyodide.js'); } }
     py=await loadPyodide({indexURL:PYO});
     await py.loadPackage(['numpy','scipy','pillow','shapely','micropip','pyparsing','typing-extensions','fonttools']);
     await py.runPythonAsync("import micropip\nawait micropip.install('"+new URL('studio/'+FILES.wheel,location.href).href+"', deps=False)");
@@ -248,7 +332,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   async function loadTools(){ var q='?v='+(FILES.v||'');
     for(var i=0;i<FILES.tools.length;i++)py.FS.writeFile('/app/tools/'+FILES.tools[i],await bytes('studio/tools/'+FILES.tools[i]+q));
     py.runPython(new TextDecoder().decode(await bytes('studio/driver.py'+q))); toolsV=FILES.v; }
-  async function freshTools(){ try{ var j=await (await fetch('studio/files.json',{cache:'no-store'})).json(); if(j.v&&j.v!==toolsV){ FILES=j; await loadTools(); } }catch(e){} }
+  async function freshTools(){ try{ var j=await (await get('studio/files.json',{cache:'no-store'})).json(); if(j.v&&j.v!==toolsV){ FILES=j; await loadTools(); } }catch(e){} }
   function step(script,args,env){ var r=py.globals.get('step')(script,py.toPy(args||[]),py.toPy(env||{})), a=r.toJs(); r.destroy(); return {ok:a[0],out:String(a[1]),s:a[2]}; }
   function dwgLoad(){ if(!dwgP){ dwgP=files().then(function(){ return window.createDwg2Dxf||loadScript('studio/'+FILES.dwg); }); dwgP.catch(function(){ dwgP=null; }); } return dwgP; }
   async function dwgToDxf(buf){ await dwgLoad(); var said=[], keep=function(t){ said.push(t); if(said.length>60)said.shift(); };
@@ -261,13 +345,13 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     if(ext==='dwg')dwgLoad().catch(function(){});
     upload=f; $('fname').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';
     var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
-    $('start').hidden=true; $('how').hidden=true; $('work').hidden=false; flow('home'); window.scrollTo(0,0); readIt(); }
+    $('start').hidden=true; $('how').hidden=true; $('work').hidden=false; flow('home'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); });
   ['dragenter','dragover'].forEach(function(k){ $('drop').addEventListener(k,function(e){ e.preventDefault(); $('drop').classList.add('over'); }); });
   ['dragleave','drop'].forEach(function(k){ $('drop').addEventListener(k,function(e){ e.preventDefault(); $('drop').classList.remove('over'); }); });
   $('drop').addEventListener('drop',function(e){ var f=e.dataTransfer&&e.dataTransfer.files[0]; if(f)pick(f); });
   $('samplebtn').addEventListener('click',async function(){ try{ var b=await bytes('studio/sample.dxf'); pick(new File([b],'Sample apartment.dxf')); }catch(e){ $('fname').textContent='The sample could not be loaded: '+e.message; } });
-  async function readIt(){ $('log').textContent=''; $('readlog').hidden=true; $('qcard').hidden=true; $('donecard').hidden=true; site=null; $('seg').hidden=true; $('hname').textContent='Reading your plan…'; $('nums').textContent='';
+  async function readIt(){ $('log').textContent=''; var ag=document.querySelector('.side .again'); if(ag)ag.remove(); $('readlog').hidden=true; $('qcard').hidden=true; $('donecard').hidden=true; site=null; $('seg').hidden=true; $('hname').textContent='Reading your plan…'; $('nums').textContent='';
     try{
       await boot(); await freshTools();
       var data=new Uint8Array(await upload.arrayBuffer()), stem=upload.name.replace(/\.[^.]+$/,'').replace(/[\/\\\0]+/g,'_')||'plan', conv='', tool='dxf_import.py', ext='.dxf';
@@ -287,7 +371,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
         fail(tool==='pdf_import.py'&&/No walls found/i.test(r.out)?'No walls could be found in this PDF: it neither fills its walls nor hatches them, or it is a scan. Print it from CAD with the walls hatched, or use the DWG.':'The drawing could not be read.',conv+r.out); return; }
       $('readout').textContent=conv+r.out; $('readlog').hidden=false;
       draft=JSON.parse(py.FS.readFile('/app/drawings/import/apartment.json',{encoding:'utf8'}));
-      checkHTML=py.FS.readFile('/app/drawings/import/check.html',{encoding:'utf8'});
+      checkHTML=py.FS.readFile('/app/drawings/import/check.html',{encoding:'utf8'}); boardPlan(draft); boardFacts(draft);
       var c=(draft['import']||{}).counts||{};
       $('hname').textContent=A.name||'Your home';
       $('nums').innerHTML=''; var area=rooms().reduce(function(a,r){ return a+r.area; },0);
