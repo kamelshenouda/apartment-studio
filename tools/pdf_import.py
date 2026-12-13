@@ -6,7 +6,9 @@ A PDF has no layers, so the plan is read from how it is drawn:
   scale        the title block's "1 : 50" (or --scale 1:50), checked against the dimensions' own numbers; a sheet without
                one takes it from the dimensions (in mm, cm or m: whichever gives a usual scale, 1:20 to 1:200)
   walls        solid dark fills (wall hatches), with the pieces of one wall on either side of an opening kept together;
-               a small copy of the plan elsewhere on the sheet (a key plan) is left out
+               a small copy of the plan elsewhere on the sheet (a key plan) is left out. A sheet without solid fills
+               draws its walls as outlines hatched with thin slanted lines (CAD's ANSI31): the outlines are closed
+               into faces, and the faces hatched densely in one direction, as the walls are, are the walls
   columns      compact solid fills at least 18 cm across both ways, or light fills hatched with slanted lines
   openings     the frame CAD draws for each door and window: a jamb line across the wall at each end and the wall's
                faces drawn between them (dashed for a door, a full line for glass); the tag beside it (W03, D06)
@@ -63,6 +65,176 @@ def paths(g):
     if len(cur) > 2:
         out.append(cur)
     return out
+
+
+def hatched_walls(drawings):
+    """Walls drawn as outlines hatched with thin parallel slanted lines, as many offices print them (no solid fill).
+
+    Every stroke that is not hatching is an edge; the edges are closed into faces. Hatching is the slanted strokes of the
+    colours drawn almost all in slanted strokes (hatches, plants, curved furniture), so a wall's outline, drawn square,
+    stays an edge even where it runs on the slant. A face crossed by hatching of one colour in one direction is a wall
+    when it carries the walls' hatching (of the hatchings that cross faces in one direction, the one that covers the most
+    paper) about as closely as the walls do; faces hatched
+    both ways (a bed's quilt, a rug) or loosely (a floor's tiles) are not. Returns (outlines in pt, report lines)."""
+    from collections import Counter
+    from shapely.geometry import LineString, MultiLineString, Polygon
+    from shapely.ops import polygonize, unary_union
+    from shapely.strtree import STRtree
+    strokes = []
+    for g in drawings:
+        if g['type'] not in ('s', 'fs'):
+            continue
+        c = tuple(round(x, 2) for x in (g.get('color') or ()))
+        for it in g['items']:
+            if it[0] == 'l':
+                strokes.append((c, (it[1].x, it[1].y), (it[2].x, it[2].y)))
+            elif it[0] in ('re', 'qu'):
+                if it[0] == 're':
+                    r = it[1]; q = [(r.x0, r.y0), (r.x1, r.y0), (r.x1, r.y1), (r.x0, r.y1)]
+                else:
+                    u = it[1]; q = [(u.ul.x, u.ul.y), (u.ur.x, u.ur.y), (u.lr.x, u.lr.y), (u.ll.x, u.ll.y)]
+                strokes += [(c, q[i], q[(i + 1) % 4]) for i in range(4)]
+            elif it[0] == 'c':
+                strokes.append((c, (it[1].x, it[1].y), (it[-1].x, it[-1].y)))
+    slant = lambda a, b: abs(a[0] - b[0]) > .3 and abs(a[1] - b[1]) > .3
+    n, ns = Counter(), Counter()
+    for c, a, b in strokes:
+        n[c] += 1; ns[c] += slant(a, b)
+    hc = {c for c in n if n[c] > 50 and ns[c] > .6 * n[c]}
+    hat, kind = [], []
+    for c, a, b in strokes:
+        if c in hc and slant(a, b):
+            hat.append(LineString([a, b])); kind.append((c, round(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180)))
+    R = lambda q: (round(q[0], 2), round(q[1], 2))
+    edges = [[R(a), R(b)] for c, a, b in strokes if not (c in hc and slant(a, b)) and R(a) != R(b)]
+    if not hat or not edges:
+        return [], []
+    faces = [f for f in polygonize(unary_union(MultiLineString(edges))) if f.area > 1]
+    tree = STRtree(hat)
+    rows = []                                         # (face, its main hatching, how closely, its share of the face's hatching)
+    for f in faces:
+        per = Counter()
+        for i in tree.query(f):
+            L = hat[i].intersection(f).length
+            if L > 0:
+                per[kind[i]] += L
+        if not per:
+            continue
+        (key, L), tot = per.most_common(1)[0], sum(per.values())
+        rows.append((f, key, L / f.area, L / tot))
+    # the walls' hatching: of the faces hatched closely in one direction, the hatching that covers the most paper
+    cover = Counter()
+    for f, key, d, share in rows:
+        if share >= .85 and d >= .05:
+            cover[key] += f.area
+    if not cover:
+        return [], []
+    key = cover.most_common(1)[0][0]
+    dens = sorted(d for f, k2, d, share in rows if k2 == key and share >= .85 and d >= .05)
+    typical = dens[len(dens) // 2]
+    walls = [f for f, k2, d, share in rows if k2 == key and share >= .7 and d >= .35 * typical]
+    thick = sorted(2 * f.area / f.length for f in walls)[len(walls) // 2]   # the walls' usual thickness
+    # a wall whose outline is not closed (a door, a column or a cupboard breaks a face) shares its face with a room:
+    # there the wall is the band its hatching covers, each pair of neighbouring hatch lines spanning the wall from face
+    # to face, so the band's long edges are the wall's own faces
+    gap = 4 / typical                                 # hatch lines this close are one wall's hatching (a few may be missing)
+    ang = math.radians(key[1]); ux, uy = math.cos(ang), math.sin(ang); nx, ny = -uy, ux
+    bands = 0
+    for f, k2, d, share in rows:
+        if f in walls:
+            continue
+        ls = []
+        for i in tree.query(f):
+            if kind[i] != key:
+                continue
+            g = hat[i].intersection(f)
+            for q in getattr(g, 'geoms', [g]):
+                if q.geom_type == 'LineString' and q.length > .5:
+                    (ax, ay), (bx, by) = q.coords[0], q.coords[-1]
+                    ta, tb = ax * ux + ay * uy, bx * ux + by * uy
+                    if ta > tb:
+                        (ax, ay), (bx, by), ta, tb = (bx, by), (ax, ay), tb, ta
+                    ls.append((ax * nx + ay * ny, ta, tb, (ax, ay), (bx, by)))
+        ls.sort()
+        quads = []
+        for i, a in enumerate(ls):                    # each line with its next neighbour of the same wall (a floor's
+            for b in ls[i + 1:]:                      # hatching of the same slant may lie between them)
+                if b[0] - a[0] > gap:
+                    break
+                if (b[0] - a[0] > 0 and min(a[2], b[2]) - max(a[1], b[1]) > .5
+                        and math.dist(a[3], b[3]) <= 1.5 * gap and math.dist(a[4], b[4]) <= 1.5 * gap):
+                    quads.append(Polygon([a[3], a[4], b[4], b[3]]).buffer(0)); break
+        if len(quads) >= 3:
+            band = unary_union(quads).buffer(.3, join_style=2).buffer(-.3, join_style=2).intersection(f)
+            band = [q for q in getattr(band, 'geoms', [band]) if q.geom_type == 'Polygon' and q.area > 4 / typical ** 2]
+            # hatching stops on the slant at a band's ends, and a door's swing may cut its face: square the band off
+            env = lambda q: min(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1])
+            band = [(q.envelope if env(q) <= 1.5 * thick else q) for q in band]
+            band = [q for b in band for q in getattr(b, 'geoms', [b]) if q.geom_type == 'Polygon' and q.area > 1]
+            walls += band; bands += len(band)
+    # walls drawn as bare outlines beside hatched ones (a partition the office left unhatched): an unhatched face as
+    # thick as the hatched walls, long (a door's frame is shorter), square, that meets the hatched walls only at its
+    # ends (a cupboard stands along a wall) and is not on the plan's outside (a window's frame is)
+    hatched_faces = {id(f) for f, *_ in rows}
+    walled = unary_union(walls)
+    outside = unary_union(faces).exterior if hasattr(unary_union(faces), 'exterior') else unary_union([g.exterior for g in getattr(unary_union(faces), 'geoms', [])])
+    bare = 0
+    for f in faces:
+        if id(f) in hatched_faces or f.interiors:
+            continue
+        r = f.minimum_rotated_rectangle
+        xs, ys = r.exterior.coords.xy
+        sides = sorted(math.hypot(xs[i + 1] - xs[i], ys[i + 1] - ys[i]) for i in range(4))
+        short, long_ = sides[0], sides[-1]
+        if not (.5 * thick <= short <= 1.3 * thick and long_ >= 2.5 * short and f.area >= .9 * r.area):
+            continue
+        touch = f.boundary.intersection(walled.buffer(.3)).length
+        if not .3 * short <= touch <= 2.6 * short + 1 or f.boundary.intersection(outside.buffer(.3)).length > .5:
+            continue
+        if touch > 1.4 * short + .5 and long_ < 8 * thick:
+            continue                                  # walls at both ends, short: a door's frame across its opening
+        walls.append(f); bare += 1
+    merged = unary_union(walls)
+    parts = list(getattr(merged, 'geoms', [merged]))
+    out = []
+    from shapely.geometry import box as sbox
+    for g in parts:
+        if g.area < 2:
+            continue
+        g = g.simplify(.02)
+        pieces = [g]
+        if g.interiors:
+            # a wall that closes on itself (the outer walls all round) has the rooms as holes: cut it in bands at
+            # the holes' top and bottom edges, so every piece is a plain outline
+            x0, y0, x1, y1 = g.bounds
+            cuts = sorted({y0, y1} | {v for h in g.interiors for v in (min(y for _, y in h.coords), max(y for _, y in h.coords))})
+            pieces = []
+            for a, b in zip(cuts, cuts[1:]):
+                band = g.intersection(sbox(x0 - 1, a, x1 + 1, b))
+                pieces += [q for q in getattr(band, 'geoms', [band]) if q.geom_type == 'Polygon' and q.area > .01]
+        for q in pieces:
+            # a straight piece whose end was cut on the slant (by a door's swing, or where its hatching stops) is
+            # squared off: walls run square to the sheet unless they are long and slanted themselves (a bay)
+            e = q.envelope
+            ex0, ey0, ex1, ey1 = e.bounds
+            if min(ex1 - ex0, ey1 - ey0) <= 2 * thick and q.area >= .5 * e.area:
+                # the wall is where the piece runs (nearly) its whole length; a wedge beside it is the cut
+                horiz = ex1 - ex0 >= ey1 - ey0
+                lo, hi = (ey0, ey1) if horiz else (ex0, ex1)
+                full = []
+                for i in range(41):
+                    v = lo + (hi - lo) * (i + .5) / 41
+                    ln = LineString([(ex0 - 1, v), (ex1 + 1, v)] if horiz else [(v, ey0 - 1), (v, ey1 + 1)])
+                    if q.intersection(ln).length >= .7 * ((ex1 - ex0) if horiz else (ey1 - ey0)):
+                        full.append(v)
+                if full:
+                    a, b = min(full) - (hi - lo) / 82, max(full) + (hi - lo) / 82
+                    q = sbox(ex0, max(a, lo), ex1, min(b, hi)) if horiz else sbox(max(a, lo), ey0, min(b, hi), ey1)
+            out.append([(x, y) for x, y in list(q.exterior.coords)[:-1]])
+    report = [f'The walls are drawn as outlines hatched with slanted lines (no solid fill): {len(walls) - bands - bare} hatched '
+              f'face(s) were read as walls' + (f', and {bands} stretch(es) of hatching whose outline is not closed' if bands else '')
+              + (f'; {bare} unhatched outline(s) between them were taken as walls too' if bare else '') + '.']
+    return out, report
 
 
 def framed_openings(drawings, P, k, inreg, M):
@@ -150,9 +322,15 @@ def read_pdf(path, page=1, scale=None):
 
     # walls: dark solid fills. The plan is where they are; the title block and legends lie outside it.
     fills = [g for g in drawings if g['type'] in ('f', 'fs') and g.get('fill') and lum(g['fill']) < .3]
+    hatched_sheet = not fills
     if not fills:
-        raise SystemExit('No solid dark fills found: this PDF does not show its walls filled (or it is a scan). '
-                         'Export the plan from CAD with the walls hatched solid, or use the DWG.')
+        hw, said = hatched_walls(drawings)
+        if not hw:
+            raise SystemExit('No walls found: this PDF neither fills its walls solid nor hatches them (or it is a scan). '
+                             'Export the plan from CAD with the walls hatched, or use the DWG.')
+        report += said
+        fills = [{'rect': pymupdf.Rect(min(x for x, _ in q), min(y for _, y in q), max(x for x, _ in q), max(y for _, y in q)),
+                  'outline': q} for q in hw]
     # a sheet may also show the plan small (a key plan in the title block) or a black north arrow: group the fills
     # that touch or nearly touch and keep the group that spans the most paper
     boxes = [g['rect'] for g in fills]
@@ -177,7 +355,7 @@ def read_pdf(path, page=1, scale=None):
     if len(groups) > 1:
         report.append(f'{len(fills) - len(keep)} dark fill(s) away from the plan (a key plan, a north arrow) were left out.')
     fills = [fills[i] for i in keep]
-    polys = [p for g in fills for p in paths(g)]
+    polys = [p for g in fills for p in ([g['outline']] if 'outline' in g else paths(g))]
     xs = [x for p in polys for x, _ in p]; ys = [y for p in polys for _, y in p]
     region = (min(xs) - 120, min(ys) - 120, max(xs) + 120, max(ys) + 120)
     inreg = lambda x, y: region[0] <= x <= region[2] and region[1] <= y <= region[3]
@@ -207,6 +385,58 @@ def read_pdf(path, page=1, scale=None):
     ticks = [q for g in drawings if g['type'] == 's' for it in g['items'] if it[0] == 'l'
              and abs(it[1].x - it[2].x) > .3 and abs(it[1].y - it[2].y) > .3 and math.hypot(it[1].x - it[2].x, it[1].y - it[2].y) < 15
              for q in ((it[1].x, it[1].y), (it[2].x, it[2].y)) if inreg(*q)]
+    def loose_ratios():
+        """Dimensions as some offices draw them: every number turned (written across its line), the line broken for
+        the number, and arrowheads at its ends."""
+        # arrowheads: small filled shapes; a dimension line runs on to the tip of the arrow at each end
+        arrows = [g['rect'] for g in drawings if g['type'] == 'f' and g.get('rect') and max(g['rect'].width, g['rect'].height) < 15
+                  and inreg(g['rect'].x0, g['rect'].y0)]
+        ratios = []
+        for s in nums:
+            v = float(s['t']); cx, cy = (s['box'][0] + s['box'][2]) / 2, (s['box'][1] + s['box'][3]) / 2
+            if not inreg(cx, cy) or v <= 0:
+                continue
+            best = None
+            for horiz in (True, False):
+                # some offices turn every number on the sheet; a number written across its line is taken too, second best
+                pen = 0 if horiz != s['vertical'] else 3
+                half = (s['box'][3] - s['box'][1] if horiz else s['box'][2] - s['box'][0]) / 2
+                ta, tb = (s['box'][0], s['box'][2]) if horiz else (s['box'][1], s['box'][3])
+                t = cx if horiz else cy
+                for c in sorted({round(y0 if horiz else x0, 2) for x0, y0, x1, y1 in segs if (abs(y0 - y1) < .05) == horiz}):
+                    off = abs((cy if horiz else cx) - c)
+                    if off >= half + 6:                 # the number sits on or just beside its line
+                        continue
+                    # the line's pieces: joined where they touch, and across the gap the number is written in
+                    iv = sorted((min(x0, x1), max(x0, x1)) if horiz else (min(y0, y1), max(y0, y1))
+                                for x0, y0, x1, y1 in segs if (abs(y0 - y1) < .05) == horiz and abs((y0 if horiz else x0) - c) < .15)
+                    runs = []
+                    for lo, hi in iv:
+                        if runs and (lo - runs[-1][1] <= 1 or (runs[-1][1] >= ta - 8 and lo <= tb + 8 and lo - runs[-1][1] <= tb - ta + 16)):
+                            runs[-1][1] = max(runs[-1][1], hi)
+                        else:
+                            runs.append([lo, hi])
+                    run = next((r for r in runs if r[0] < t < r[1]), None)
+                    if not run:
+                        continue
+                    lo, hi = run
+                    for r in arrows:                    # on to the arrows' tips
+                        a0, a1, p0, p1 = (r.x0, r.x1, r.y0, r.y1) if horiz else (r.y0, r.y1, r.x0, r.x1)
+                        if p0 - .2 <= c <= p1 + .2:
+                            if abs(a1 - lo) < 1:
+                                lo = min(lo, a0)
+                            elif abs(a0 - hi) < 1:
+                                hi = max(hi, a1)
+                    # a chain of dimensions is one line: the number measures between the ticks either side of it
+                    on = sorted({round(qx if horiz else qy, 2) for qx, qy in ticks if abs((qy if horiz else qx) - c) < .15 and lo - .1 <= (qx if horiz else qy) <= hi + .1} | {lo, hi})
+                    a_ = max((u for u in on if u <= t), default=lo); b_ = min((u for u in on if u >= t), default=hi)
+                    seg = (a_, c, b_, c) if horiz else (c, a_, c, b_)
+                    if b_ > a_ and (best is None or off + pen < best[0]):
+                        best = (off + pen, seg, b_ - a_)
+            if best and best[2] > 0:
+                ratios.append((v, best[2], best[1]))
+        return ratios
+
     dims, ratios = [], []
     for s in nums:
         v = float(s['t']); cx, cy = (s['box'][0] + s['box'][2]) / 2, (s['box'][1] + s['box'][3]) / 2
@@ -231,6 +461,11 @@ def read_pdf(path, page=1, scale=None):
                 best = (off, seg, b - a)
         if best and best[2] > 0:
             ratios.append((v, best[2], best[1]))
+    agree = lambda rs: rs and sum(1 for v, L, _ in rs if abs(v / L / statistics.median([v2 / L2 for v2, L2, _ in rs]) - 1) < .015) >= 2
+    if not agree(ratios):
+        loose = loose_ratios()
+        if agree(loose):
+            ratios = loose
     k_dims = statistics.median([v / L for v, L, _ in ratios]) if ratios else None
     unit_cm = 1
     if k_dims and k_title:
@@ -247,9 +482,18 @@ def read_pdf(path, page=1, scale=None):
         f, u = min(((f, u) for f, u in ((1, 'cm'), (.1, 'mm'), (100, 'm'))),
                    key=lambda fu: min(abs(k_dims * fu[0] / PT_CM / n - 1) for n in std))
         n = k_dims * f / PT_CM
+        agree = sum(1 for v, L, _ in ratios if abs(v / L / k_dims - 1) < .015)
         if min(abs(n / m - 1) for m in std) < .03:
             unit_cm = f; k_dims *= f
             report.append(f'No scale on the sheet: the dimensions, written in {u}, give 1:{round(n)}.')
+        elif agree >= 2 and 10 <= n <= 500:
+            # a sheet printed to fit the paper is at no usual scale; when the dimensions agree with each other they
+            # give it all the same
+            unit_cm = f; k_dims *= f
+            report.append(f'No usual scale on the sheet (printed to fit the paper?): {agree} dimensions, written in {u}, '
+                          f'agree on about 1:{n:.1f}, and that was used.')
+        else:
+            k_dims = None
     k = k_title or (k_dims * 1 if k_dims else None)
     if not k:
         raise SystemExit('The scale could not be found: give it with --scale 1:50.')
@@ -277,7 +521,13 @@ def read_pdf(path, page=1, scale=None):
     for p in polys:
         q = [P(*a) for a in p]
         w = max(x for x, _ in q) - min(x for x, _ in q); h = max(y for _, y in q) - min(y for _, y in q)
-        (cols if min(w, h) >= 18 and max(w, h) / max(min(w, h), 1) < 6 else walls).append(q)
+        area = abs(sum(q[i - 1][0] * q[i][1] - q[i][0] * q[i - 1][1] for i in range(len(q)))) / 2
+        # a column is compact and solid; a wall's outline that turns corners can span a wide box but fills little of it
+        col = min(w, h) >= 18 and max(w, h) / max(min(w, h), 1) < 6 and area >= .6 * w * h
+        if col and hatched_sheet:                     # a hatched sheet's wall pieces meet; a column stands alone
+            bx = (min(x for x, _ in q) - 2, min(y for _, y in q) - 2, max(x for x, _ in q) + 2, max(y for _, y in q) + 2)
+            col = not any(o is not p and any(bx[0] <= P(*a)[0] <= bx[2] and bx[1] <= P(*a)[1] <= bx[3] for a in o) for o in polys)
+        (cols if col else walls).append(q)
     if cols:
         report.append(f'{len(cols)} fill(s) at least 18 cm across both ways were read as columns.')
     # columns drawn hatched rather than solid: a light fill crossed by at least three parallel slanted strokes
@@ -316,21 +566,60 @@ def read_pdf(path, page=1, scale=None):
                 continue
             # along x: b starts after a ends, same band
             ov = min(a[3], b[3]) - max(a[1], b[1]); thick = min(a[3] - a[1], b[3] - b[1])
-            if thick <= 45 and ov >= .8 * thick and 40 <= b[0] - a[2] <= 400 and a[3] - a[1] <= 45 and b[3] - b[1] <= 45:
+            # (on a hatched sheet a wall is 5 cm thick at least: thinner pieces are the steps of a slanted edge)
+            if (5 if hatched_sheet else 0) <= thick <= 45 and ov >= .8 * thick and 40 <= b[0] - a[2] <= 400 and a[3] - a[1] <= 45 and b[3] - b[1] <= 45:
                 y0, y1 = max(a[1], b[1]), min(a[3], b[3])
                 if not M[y0:y1, a[2]:b[0]].any():
                     gaps.append((a[2], y0, b[0], y1))
             ov = min(a[2], b[2]) - max(a[0], b[0]); thick = min(a[2] - a[0], b[2] - b[0])
-            if thick <= 45 and ov >= .8 * thick and 40 <= b[1] - a[3] <= 400 and a[2] - a[0] <= 45 and b[2] - b[0] <= 45:
+            if (5 if hatched_sheet else 0) <= thick <= 45 and ov >= .8 * thick and 40 <= b[1] - a[3] <= 400 and a[2] - a[0] <= 45 and b[2] - b[0] <= 45:
                 x0, x1 = max(a[0], b[0]), min(a[2], b[2])
                 if not M[a[3]:b[1], x0:x1].any():
                     gaps.append((x0, a[3], x1, b[1]))
+    # a wall that stops short of the wall across its end, 40 cm to 1.3 m before it: the opening between is a door
+    # (the second wall runs the other way, so the pairs above do not find it)
+    Hm, Wm = M.shape
+    for a in (R if hatched_sheet else []):
+        x0, y0, x1, y1 = a
+        for horiz in (True, False):
+            t = (y1 - y0) if horiz else (x1 - x0)
+            if not 5 <= t <= 45 or ((x1 - x0) if horiz else (y1 - y0)) < .5 * t:
+                continue
+            for step in (1, -1):
+                start = (x1 if step > 0 else x0 - 1) if horiz else (y1 if step > 0 else y0 - 1)
+                for d in range(0, 131):
+                    u = start + step * d
+                    if not (0 <= u < (Wm if horiz else Hm)):
+                        break
+                    strip = M[y0:y1, u] if horiz else M[u, x0:x1]
+                    if strip.any():                   # the wall across may start on the slant: look a little deeper
+                        near = [M[y0:y1, v] if horiz else M[v, x0:x1] for v in range(u, u + 12 * step, step)
+                                if 0 <= v < (Wm if horiz else Hm)]
+                        cover = max(q.mean() for q in near)
+                    else:
+                        cover = 0
+                    if cover >= .8:
+                        if d >= 40:
+                            lo, hi = sorted((start, u - step))
+                            g = (lo, y0, hi + 1, y1) if horiz else (x0, lo, x1, hi + 1)
+                            gaps.append(g)
+                        break
+                    if strip.any():
+                        break
     gaps = sorted(set(gaps))
+    # one opening read twice (from two pairs of wall pieces around it): keep the first
+    keep = [] if hatched_sheet else gaps
+    for g in (gaps if hatched_sheet else []):
+        if not any(g[0] < h[2] and h[0] < g[2] and g[1] < h[3] and h[1] < g[3] for h in keep):
+            keep.append(g)
+    gaps = keep
     framed = framed_openings(drawings, P, k, inreg, M)
     if framed:
         report.append(f'{len(framed)} opening(s) were read from their frames (jamb lines across the wall with the wall '
                       'faces drawn between them); a full line along a face marks glass.')
-        gaps = []
+        # on a hatched sheet, gaps the frames do not already cover are openings too (a door drawn without a frame)
+        ov = lambda g, h: g[0] < h[2] and h[0] < g[2] and g[1] < h[3] and h[1] < g[3]
+        gaps = [g for g in gaps if not any(ov(g, h) for h, _ in framed)] if hatched_sheet else []
     # a gap is an opening when a tag stands beside it; untagged gaps up to 1.3 m are taken as doors
     openings, used, open_passages = [], set(), 0
     for g, glass in framed:

@@ -284,7 +284,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       var r=step(tool,args);
       if(!r.ok){ $('readout').textContent=conv+r.out; $('readlog').hidden=false;
         if(tool==='pdf_import.py'&&/scale could not be found|scale is wrong/i.test(r.out)){ done(); $('veil').hidden=true; askScale(); return; }
-        fail(tool==='pdf_import.py'&&/No solid dark fills/i.test(r.out)?'This PDF does not show its walls filled in. Print it from CAD with the walls solid, or use the DWG.':'The drawing could not be read.',conv+r.out); return; }
+        fail(tool==='pdf_import.py'&&/No walls found/i.test(r.out)?'No walls could be found in this PDF: it neither fills its walls nor hatches them, or it is a scan. Print it from CAD with the walls hatched, or use the DWG.':'The drawing could not be read.',conv+r.out); return; }
       $('readout').textContent=conv+r.out; $('readlog').hidden=false;
       draft=JSON.parse(py.FS.readFile('/app/drawings/import/apartment.json',{encoding:'utf8'}));
       checkHTML=py.FS.readFile('/app/drawings/import/check.html',{encoding:'utf8'});

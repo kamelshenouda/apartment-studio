@@ -23,6 +23,9 @@ When the owner asks for this (or anything like it), go through these steps in or
      are read by their own name. A sheet with several plans (ground floor, first floor, roof) reads the one with room
      names, else the ground floor; `--plan "First floor"` (its title, or its number) reads another.
    - PDF: `python3 tools/pdf_import.py drawings/PLAN.pdf drawings/import --lat .. --lon .. --facing ..`
+     Walls may be filled solid or drawn as outlines hatched with thin slanted lines (ANSI31). A sheet printed to fit
+     the paper (no usual scale, e.g. 1:52.4) takes its scale from its dimensions when they agree with each other;
+     numbers turned across their lines, lines broken for the number and arrowheads are read too.
    It writes `drawings/import/apartment.json` (a draft) and `drawings/import/check.html`.
 4. **Check it with the owner.** Open `check.html` (take a screenshot with Playwright if you cannot show the file) and
    go through it with them:
