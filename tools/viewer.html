@@ -4783,14 +4783,21 @@ function pfKitchen(X,v){ var sides0=pfRank(X,{len:200}), fits=[];
   if(!run)return null;
   run.items.forEach(function(e){ var t=e.p.t, W=FDEF[t].w, wt=t==='hob60'?'hood60':t==='fridge60'?null:W>=80?'wall80':W>=60?'wall60':W>=40?'wall40':null; if(wt)pfPut(X,wt,run.s,e.p.u,null,true); });
   var R=X.R, deep=X.S[run.s].h?R[3]-R[1]:R[2]-R[0], kst=X.st||'run';
-  if(kst==='L'){ if(!pfLeg(X,run))X.miss='The run does not end in a free corner here, so it cannot turn into an L'; return run.items[0].p; }
-  if(kst==='table'){ if(!pfGroup(X,[['btable',0,0,0],['dchair',0,-56,0],['dchair',0,56,180]],[(R[0]+R[2])/2,(R[1]+R[3])/2],[0,90]))X.miss='No room for a breakfast table clear of the 100 cm in front of the units'; return run.items[0].p; }
+  if(kst==='L'){ if(!pfLeg(X,run))X.miss='The run does not end in a free corner here, so it cannot turn into an L'; pfFridge(X,run); return run.items[0].p; }
+  if(kst==='table'){ pfFridge(X,run); if(!pfGroup(X,[['btable',0,0,0],['dchair',0,-56,0],['dchair',0,56,180]],[(R[0]+R[2])/2,(R[1]+R[3])/2],[0,90]))X.miss='No room for a breakfast table clear of the 100 cm in front of the units'; return run.items[0].p; }
   // an island when there is room for it and a 120 cm aisle on its working side
   if(deep>=60+120+90+90){ var first=run.items[0].p, last=run.items[run.items.length-1].p, mu=(first.u+last.u)/2, it=null;
     ['island','island180'].forEach(function(t){ if(it)return; var off=60+120+FDEF[t].d/2, c=pfLocal({x:first.x,y:first.y,r:first.r},0,0), q=X.S[run.s];
       var x=q.h?mu:(run.s==='left'?q.c+off:q.c-off), y=q.h?(run.s==='top'?q.c+off:q.c-off):mu; it=pfAt(X,t,x,y,first.r,{front:60}); });
     if(it){ var IW=FDEF[it.t]; X.ign=it; for(var k=0;k<3;k++){ var sx=-IW.w/2+IW.w/3*(k+.5), sp=pfLocal(it,sx,IW.d/2+5); pfAt(X,'stool',sp[0],sp[1],0,null); } X.ign=null; } }
-  return run.items[0].p; }
+  pfFridge(X,run); return run.items[0].p; }
+function pfFridge(X,run){ if(run.items.some(function(e){ return /^fridge/.test(e.p.t); })||pfHas(X,/fridge/i))return null;   // a run too short for the fridge: the fridge stands on the nearest free wall, close to the sink
+  var ref=(run.items.filter(function(e){ return /^sink/.test(e.p.t); })[0]||run.items[0]).p, best=null, bd=1e9;
+  var RR=X.rm.r, out=fList().filter(function(e){ return fBlocks(e)&&!(e.x>=RR[0]&&e.x<=RR[2]&&e.y>=RR[1]&&e.y<=RR[3]); }).map(fFoot);   // an open plan: what the next room has stands in front too
+  pfRank(X,{}).forEach(function(s){ var q=X.S[s], D=FDEF.fridge60; for(var u=q.lo+D.w/2;u<=q.hi-D.w/2+.01;u+=5){ var m=X.placed.length, p=pfPut(X,'fridge60',s,u,{front:100},true); X.placed.splice(m); if(!p)continue;
+      var z=pfLR(p,-D.w/2,D.d/2,D.w/2,D.d/2+100); if(out.some(function(f){ return pfOv(z,[f[0],f[1],f[3],f[4]],.5); }))continue;
+      var d=Math.hypot(p.x-ref.x,p.y-ref.y); if(d<bd){ bd=d; best=[s,u]; } } });
+  return best?pfPut(X,'fridge60',best[0],best[1],{front:100},true):null; }
 function pfLeg(X,run){ var s=run.s, q=X.S[s], it=run.items, f0=it[0].p, fl=it[it.length-1].p, ends=[];     // the run turns the corner: base units, and wall units over them, along the next wall
   if(Math.abs(f0.u-FDEF[f0.t].w/2-q.lo)<3)ends.push(['lo',it[0]]); if(Math.abs(fl.u+FDEF[fl.t].w/2-q.hi)<3)ends.push(['hi',it[it.length-1]]);
   for(var i=0;i<ends.length;i++){ var e=ends[i][0], cu=ends[i][1], s2=q.h?(e==='lo'?'left':'right'):(e==='lo'?'top':'bottom'); if(X.open[s2])continue;
@@ -5503,6 +5510,11 @@ function studioRenders(o){
         p.y=(o.eye||(v.k==='garden'?150:130))*S; d.y=-Math.tan((o.tilt!=null?o.tilt:5)*Math.PI/180); d.normalize();
         controls.target.copy(p).addScaledVector(d,.05);
         var rr=(roomAt(p.x/S,p.z/S)||{}).r, small=rr&&Math.min(rr[2]-rr[0],rr[3]-rr[1])<300;   // a small room needs a wider lens to be seen at all
+        if(rr&&v.k!=='garden'){   // and, as a photographer would, the camera backs up to the wall behind it: more of the room in the frame, less of the nearest piece
+          var px=p.x/S, py=p.z/S, bx=-d.x, by=-d.z, bl=Math.hypot(bx,by)||1, back=0, tall=fList().filter(function(e){ return fBlocks(e)&&fFoot(e)[5]>100; }).map(fFoot); bx/=bl; by/=bl;
+          for(var st=5;st<=400;st+=5){ var qx=px+bx*st, qy=py+by*st; if(qx<rr[0]+25||qx>rr[2]-25||qy<rr[1]+25||qy>rr[3]-25)break;
+            if(tall.some(function(f){ return qx>f[0]-20&&qx<f[3]+20&&qy>f[1]-20&&qy<f[4]+20; }))break; back=st; }
+          if(back>0){ p.x+=bx*back*S; p.z+=by*back*S; } }
         PHOTO={hf:(o.lens||(small||v.t==='bath'||v.t==='entry'?84:76))*Math.PI/180,ar:W/H}; setEyeFov(); } else PHOTO=null;
       controls.update(); setHour(v.h); }catch(e){}
     renderer.shadowMap.needsUpdate=true; dirty=true;
