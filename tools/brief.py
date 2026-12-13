@@ -41,6 +41,9 @@ def kind(name):
     n = name.lower()
     if re.search(r'(corridor|passage|landing|hallway|gallery)', n):
         return None if 'stair' in n else 'corridor'
+    uses = [bool(re.search(r'kitchen', n)), bool(re.search(r'dining', n)), bool(re.search(r'(living|lounge|family room|sitting)', n))]
+    if sum(uses) >= 2:      # one room, several uses: kitchen, dining and living
+        return 'open'
     for pat, k in [(r'kitchen', 'kitchen'), (r'dining', 'dining'), (r'(reception|salon|sitting)', 'reception'),
                    (r'(living|lounge|family room|\btv\b|den)', 'living'), (r'(office|study|work)', 'office'),
                    (r'(nursery|baby)', 'nursery'), (r'(kid|child|boy|girl)', 'kids'), (r'(nanny|maid|staff|helper)', 'nanny'),
@@ -107,7 +110,7 @@ def plan(rooms, brief):
         if not k:
             continue
         s = None
-        if k in ('living', 'reception', 'recdin'):
+        if k in ('living', 'reception', 'recdin', 'open'):
             s = 'facing' if guests in ('friends', 'stay') or 'host' in pri else 'corner' if kids or 'play' in pri else 'sofa'
             why.setdefault(n, {'facing': 'two sofas facing, for conversation', 'corner': 'a corner sofa: room for everyone, floor left free',
                                'sofa': 'a sofa and armchairs'}[s])
@@ -146,7 +149,7 @@ def plan(rooms, brief):
     garden = 'both' if guests in ('friends', 'stay') or 'host' in pri else 'dine' if kids or hh == 'family' else 'lounge'
     summary = []
     for n, k in roles.items():
-        if n in why and k in BEDROOMISH + ('living', 'reception', 'recdin'):
+        if n in why and k in BEDROOMISH + ('living', 'reception', 'recdin', 'open'):
             summary.append(f'{n}: {why[n]}')
     return {'roles': roles, 'sets': sets, 'why': why, 'garden': garden, 'summary': summary}
 

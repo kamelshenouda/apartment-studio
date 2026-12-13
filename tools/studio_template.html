@@ -163,7 +163,7 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .styles .sw i{display:block}
 .styles b{font-size:15px;padding:8px 10px 0} .styles small{font-size:12.5px;color:var(--muted);padding:2px 10px 10px;line-height:1.35}
 .cardnav{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.city{display:grid;gap:6px}
+.city{display:grid;gap:6px} .rtype{margin-top:14px} .rtype .useit{justify-self:start;margin-bottom:4px} .rtype .hint{margin:0 0 4px}
 .city input{font:17px var(--display);padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
 .city input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .sug{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
@@ -189,6 +189,11 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .shotsay{font:13px var(--mono);color:var(--muted)}
 @keyframes shotin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.shots img{animation:none}}
+/* the 2D editor: the whole screen */
+.stage:has(.frame.full),.work:not([hidden]) .stage:has(.frame.full){animation:none!important;transform:none!important;filter:none!important}
+.ed2d body>header,.ed2d .bar,.ed2d .coach,.ed2d footer,.ed2d .stagehead,.ed2d #readlog{display:none!important} .ed2d .stage{position:static!important}
+.frame.full{position:fixed;inset:0;z-index:100;border-radius:0;border:0;height:auto!important;aspect-ratio:auto!important}
+.frame.full iframe{height:100vh!important;height:100dvh!important}
 dialog{border:0;border-radius:14px;padding:0;width:min(1100px,96vw);background:var(--sheet);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(15,18,20,.5)}
 dialog .dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -367,7 +372,7 @@ footer a{color:var(--ink2)}
         <div><div class="eyebrow" id="eyeb">Your home</div><h2 id="hname">Reading your plan…</h2><div class="nums" id="nums"></div></div>
         <div class="seg" id="seg" role="group" aria-label="Show" hidden><button type="button" data-p="3d" aria-pressed="true">3D</button><button type="button" data-p="plan" aria-pressed="false">Plan</button><button type="button" data-p="index" aria-pressed="false">Home page</button></div>
       </div>
-      <div class="frame"><iframe id="siteframe" title="Your home" sandbox="allow-scripts allow-popups allow-downloads"></iframe><div class="veil" id="veil"><div class="board" id="board" aria-hidden="true"></div><div class="side"><div class="bar2" aria-hidden="true"><i id="pbar"></i></div><ol class="log" id="log" role="status" aria-live="polite"></ol><div class="facts" id="facts"></div><div class="tip" id="tip"></div></div></div></div>
+      <div class="frame"><iframe id="siteframe" title="Your home" allow="fullscreen" sandbox="allow-scripts allow-popups allow-downloads"></iframe><div class="veil" id="veil"><div class="board" id="board" aria-hidden="true"></div><div class="side"><div class="bar2" aria-hidden="true"><i id="pbar"></i></div><ol class="log" id="log" role="status" aria-live="polite"></ol><div class="facts" id="facts"></div><div class="tip" id="tip"></div></div></div></div>
       <details id="readlog" hidden><summary>What the tools printed</summary><pre id="readout"></pre></details>
     </div>
     <div class="coach" id="coach">
@@ -568,22 +573,27 @@ footer a{color:var(--ink2)}
       window.addEventListener('message',h); fr.srcdoc=page('3d',true); }); }
   var LIB=new URL('lib/',location.href).href;
   function page(name,ready){ var h=site[name].replace(/(["'(])\.\/lib\//g,'$1'+LIB), at=h.lastIndexOf('</body>'); if(at<0)at=h.length;     // the page's own last </body> (its code may hold the words earlier)
-    return h.slice(0,at)+'<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var m=/^(index|plan|3d)\\.html/.exec(a.getAttribute("href"));if(m){e.preventDefault();parent.postMessage({studioGo:m[1]},"*");}},true);'+(ready?'(function w(){ if(window.APT_READY||window.AZAD_READY)parent.postMessage({studioReady:1},"*"); else setTimeout(w,300); })();':'')+'<\/script>'+h.slice(at); }
+    return h.slice(0,at)+'<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var m=/^(index|plan|3d)\\.html/.exec(a.getAttribute("href"));if(m){e.preventDefault();parent.postMessage({studioGo:m[1]},"*");}},true);'+'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".pted,.ptch button");if(b){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({studioEdit:1},"*");}},true);'+(ready?'(function w(){ if(window.APT_READY||window.AZAD_READY)parent.postMessage({studioReady:1},"*"); else setTimeout(w,300); })();':'')+'<\/script>'+h.slice(at); }
   var furnishing=false, frameReady=false;
   window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioReady)frameReady=true; });
   function preview(name){ if(!site||!site[name])return; view=name; frameReady=false; [].forEach.call(document.querySelectorAll('#seg button'),function(x){ x.setAttribute('aria-pressed',x.getAttribute('data-p')===name?'true':'false'); }); $('siteframe').srcdoc=page(name,name==='3d'); }
   window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioReady&&!furnishing)$('siteframe').contentWindow.postMessage({studio:'view',v:'overview'},'*'); });   // the 3D opens on the whole home
   [].forEach.call(document.querySelectorAll('#seg button'),function(x){ x.addEventListener('click',function(){ preview(x.getAttribute('data-p')); }); });
   window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioGo)preview(e.data.studioGo); });
+  // the plan page's Edit opens the 2D editor of this home (the 3D's own), and the editor takes the whole screen
+  window.addEventListener('message',function(e){ if(e.source!==$('siteframe').contentWindow||!e.data)return;
+    if(e.data.studioEdit)tell3d({studio:'edit2d'});
+    if('studioFull' in e.data){ document.querySelector('.frame').classList.toggle('full',!!e.data.studioFull); document.documentElement.classList.toggle('ed2d',!!e.data.studioFull); document.documentElement.style.overflow=e.data.studioFull?'hidden':''; } });
   // ---------- 3 · the questions: one at a time, by choices, asked only when they matter
   var QI=0, QS=[];
   function brief(){ return A.brief; }
   function questions(){ var B=brief(), R=rooms(), list=[];
     list.push({id:'where',q:'Where is your apartment?',why:'For the real sun through your windows, at every hour of the year.',kind:'city'});
-    list.push({id:'facing',q:'Which way does the top of your plan face?',why:'Look at the street or garden side of the building on a map. Not sure? Skip it: it can change later.',kind:'compass'});
-    R.filter(function(r){ return !kindOf(r.orig); }).slice(0,4).forEach(function(r){ list.push({id:'name:'+r.orig,q:'What is the room called “'+r.orig+'”?',why:r.area.toFixed(1)+' m², '+(r.w/100).toFixed(2)+' × '+(r.d/100).toFixed(2)+' m. The drawing does not say what it is.',
-      opts:[['Bedroom','Bedroom'],['Living','Living room'],['Kitchen','Kitchen'],['Dining','Dining'],['Bathroom','Bathroom'],['WC','WC'],['Office','Office'],['Storage','Storage'],['Laundry','Laundry'],['Dressing','Dressing']],
+    R.filter(function(r){ return !kindOf(r.orig); }).slice(0,4).forEach(function(r){ list.push({id:'name:'+r.orig,q:'What is the room called “'+r.orig+'”?',why:r.area.toFixed(1)+' m², '+(r.w/100).toFixed(2)+' × '+(r.d/100).toFixed(2)+' m. The drawing does not say what it is: the likeliest come first, or type it.',
+      opts:roomGuess(r.area), roomType:true,
       pick:function(v){ A.rename=A.rename||{}; var same=rooms().filter(function(q){ return q.orig!==r.orig&&kindOf(q.name)===kindOf(v); }).length; A.rename[r.orig]=v+(same?' '+(same+1):''); }}); });
+    var LV=sunRoom(); list.push(LV?{id:'facing',q:'When does the sun come into '+(LV.r.name===LV.r.orig||/^room [a-z]$/i.test(LV.r.name)?'your main living space':'the '+LV.r.name.toLowerCase())+'?',why:'From its windows'+(LV.r.name!==LV.r.orig?'':' (\u201c'+LV.r.orig+'\u201d on your plan)')+'. Your answer tells the studio which way your home faces, for the real sun at every hour. Not sure? Skip it.',kind:'sun',lv:LV}
+      :{id:'facing',q:'Which way does the top of your plan face?',why:'Look at the street or garden side of the building on a map. Not sure? Skip it: it can change later.',kind:'compass'});
     list.push({id:'household',q:'Who lives here?',why:'It decides who sleeps where, and how each room is furnished.',big:1,opts:ch('household'),key:'household'});
     if(B.household==='family'||B.household==='extended'){ list.push({id:'kids',q:'How many children?',opts:ch('kids'),key:'kids'}); list.push({id:'ages',q:'How old are they?',why:'Pick every age that applies.',multi:9,opts:ch('ages'),key:'ages'}); }
     list.push({id:'work',q:'Does anyone work from home?',opts:ch('work'),key:'work'});
@@ -595,8 +605,32 @@ footer a{color:var(--ink2)}
     if(R.filter(function(r){ return /^(master|bed|kids|nursery|office)$/.test(kindOf(r.name)||''); }).length>1)list.push({id:'roles',q:'Who sleeps where?',why:'This is what your answers suggest. Change any room.',kind:'roles'});
     var im=(draft&&draft['import'])||{}; if((im.assumed||[]).length||(im.warnings||[]).length)list.push({id:'check',q:'A few things the drawing doesn\'t say',why:'Door swings, window sills and heights are assumed. Look if you know the real ones; skip if not.',kind:'check'});
     return list; }
+  // what an unnamed room may be: every type the studio furnishes, with the words people use for it
+  var ROOMT=[['Master bedroom','main bedroom, parents, master suite'],['Bedroom','sleeping room'],['Kids’ room','children, child, boys, girls, kids bedroom'],['Nursery','baby room'],
+    ['Guest room','guest bedroom, visitors'],['Nanny’s room','maid, helper, staff'],['Living room','lounge, sitting, salon'],['Reception','salon, majlis, formal living'],['Family room','tv room, den, hangout'],
+    ['Kitchen','cooking'],['Dining','dining room, eating'],['Office','study, work, home office, library'],['Bathroom','bath, shower'],['Ensuite bathroom','master bath'],['WC','toilet, powder room, guest toilet'],
+    ['Dressing','walk-in closet, wardrobe'],['Storage','store, pantry, closet'],['Laundry','utility, washing'],['Entrance','foyer, lobby, entry hall'],['Corridor','passage, hallway'],['Balcony','terrace, patio']];
+  function roomGuess(a){ var L=a<3?['WC','Storage','Laundry','Dressing','Bathroom','Corridor']:a<7?['Bathroom','WC','Dressing','Laundry','Storage','Office','Nanny’s room','Ensuite bathroom','Entrance']:
+      a<16?['Bedroom','Kids’ room','Office','Nanny’s room','Guest room','Nursery','Dressing','Kitchen','Dining']:a<25?['Master bedroom','Bedroom','Kids’ room','Living room','Kitchen','Dining','Office','Guest room','Family room']:
+      ['Living room','Dining','Kitchen','Reception','Master bedroom','Family room','Kids’ room','Office'];
+    return L.map(function(n){ return [n,n]; }); }
+  function roomJoin(l){ var s=l.map(function(x,i){ return i?x.charAt(0).toLowerCase()+x.slice(1):x; }); if(s.length>1)s=s.map(function(x,i){ return i<s.length-1?x.replace(/ room$/,''):x; });   // Kitchen, dining and living room
+    return s.length<2?s[0]:s.slice(0,-1).join(', ')+' and '+s[s.length-1]; }
+  function roomTypeUI(body,Q){ var w=document.createElement('div'); w.className='city rtype'; w.innerHTML='<input type="search" autocomplete="off" placeholder="Or type it: kids’ room, prayer room…" aria-label="Type what the room is"><div class="sug" hidden></div>'; body.appendChild(w);
+    var inp=w.querySelector('input'), sug=w.querySelector('.sug'), first=null;
+    var sel=Q.sel||[]; if(sel.length){ var nm=roomJoin(sel), u=document.createElement('button'); u.type='button'; u.className='btn primary useit'; u.textContent=sel.length>1?'One room: '+nm:'Use “'+nm+'”'; u.addEventListener('click',function(){ use(nm); }); w.insertBefore(u,w.firstChild);
+      if(sel.length===1){ var hn=document.createElement('p'); hn.className='hint'; hn.textContent='More than one use? Tap the others too, like kitchen, dining and living.'; w.insertBefore(hn,u.nextSibling); } }
+    function norm(s){ return s.toLowerCase().replace(/[’']/g,'').trim(); }
+    function use(v){ v=v.trim(); if(!v)return; Q.pick(v.charAt(0).toUpperCase()+v.slice(1)); next(); }
+    function add(label,sub,v){ var b=document.createElement('button'); b.type='button'; b.innerHTML='<span></span><small></small>'; b.firstChild.textContent=label; b.lastChild.textContent=sub; b.addEventListener('click',function(){ use(v); }); sug.appendChild(b); if(!first)first=v; }
+    function show(){ var q=norm(inp.value); sug.innerHTML=''; first=null; if(!q){ sug.hidden=true; return; }
+      var hits=ROOMT.filter(function(r){ var n=norm(r[0]), s=norm(r[1]); return n.indexOf(q)===0||n.indexOf(' '+q)>-1||s.split(/,\s*/).some(function(x){ return x.indexOf(q)===0||x.indexOf(' '+q)>-1; }); }).slice(0,6);
+      hits.forEach(function(r){ var syn=r[1].split(/,\s*/).filter(function(x){ return norm(x).indexOf(q)>-1; })[0]; add(r[0],syn&&norm(r[0]).indexOf(q)<0?'for “'+syn+'”':'',r[0]); });
+      if(!hits.some(function(r){ return norm(r[0])===q; })){ var k=kindOf(inp.value); add('Use “'+inp.value.trim()+'”',k?'furnished as '+({master:'the main bedroom',bed:'a bedroom',kids:'a kids’ room',nursery:'a nursery',nanny:'a nanny’s room',living:'a living room',reception:'a reception',office:'an office',bath:'a bathroom',wc:'a WC',dressing:'a dressing room',store:'storage',laundry:'a laundry',entry:'an entrance',corridor:'a corridor',outdoor:'outdoors',kitchen:'a kitchen',dining:'a dining room',open:'one open space'}[k]||k):'kept as its name',inp.value); }
+      sug.hidden=false; }
+    inp.addEventListener('input',show); inp.addEventListener('keydown',function(e){ if(e.key==='Enter'&&first){ e.preventDefault(); use(first); } }); }
   function ch(k){ return ((CH&&CH[k])||[]).map(function(o){ return [o[0],o[1]]; }); }
-  function kindOf(n){ n=String(n||'').toLowerCase(); var T=[[/(corridor|passage|landing|hallway|gallery)/,'corridor'],[/kitchen/,'kitchen'],[/dining/,'dining'],[/(reception|salon|sitting)/,'reception'],[/(living|lounge|family room|\btv\b|den)/,'living'],[/(office|study|work)/,'office'],[/(nursery|baby)/,'nursery'],[/(kid|child|boy|girl)/,'kids'],[/(nanny|maid|staff|helper)/,'nanny'],[/master/,'master'],[/(bed|guest room)/,'bed'],[/(dressing|walk-in|closet|wardrobe)/,'dressing'],[/(bath|shower|ensuite)/,'bath'],[/(\bwc\b|toilet|powder)/,'wc'],[/(laundry|utility)/,'laundry'],[/(lobby|entrance|entry|foyer|\bhall\b)/,'entry'],[/(store|storage|pantry)/,'store'],[/(terrace|garden|balcony|patio)/,'outdoor']];
+  function kindOf(n){ n=String(n||'').toLowerCase(); if([/kitchen/,/dining/,/(living|lounge|family room|sitting)/].filter(function(r){ return r.test(n); }).length>1)return 'open'; var T=[[/(corridor|passage|landing|hallway|gallery)/,'corridor'],[/kitchen/,'kitchen'],[/dining/,'dining'],[/(reception|salon|sitting)/,'reception'],[/(living|lounge|family room|\btv\b|den)/,'living'],[/(office|study|work)/,'office'],[/(nursery|baby)/,'nursery'],[/(kid|child|boy|girl)/,'kids'],[/(nanny|maid|staff|helper)/,'nanny'],[/master/,'master'],[/(bed|guest room)/,'bed'],[/(dressing|walk-in|closet|wardrobe)/,'dressing'],[/(bath|shower|ensuite)/,'bath'],[/(\bwc\b|toilet|powder)/,'wc'],[/(laundry|utility)/,'laundry'],[/(lobby|entrance|entry|foyer|\bhall\b)/,'entry'],[/(store|storage|pantry)/,'store'],[/(terrace|garden|balcony|patio)/,'outdoor']];
     for(var i=0;i<T.length;i++)if(T[i][0].test(n))return T[i][1]; return null; }
   function startQuestions(){ QI=0; flow('home'); showQ(); }
   function showQ(){ QS=questions(); if(QI>=QS.length){ finish(); return; } showCard(QS[QI]); }
@@ -648,12 +682,15 @@ footer a{color:var(--ink2)}
     if(inList){ var pg=document.createElement('div'); pg.className='prog'; pg.innerHTML='<span>'+(QI+1)+' of '+QS.length+'</span><span class="dots">'+QS.map(function(q,i){ return '<i class="'+(i<=QI?'on':'')+'"></i>'; }).join('')+'</span>'; c.appendChild(pg); }
     var h=document.createElement('div'); h.className='q'; h.textContent=Q.q; c.appendChild(h); if(Q.why){ var w=document.createElement('div'); w.className='why'; w.textContent=Q.why; c.appendChild(w); }
     var B=brief(), body=document.createElement('div'); c.appendChild(body);
-    if(Q.kind==='city')cityUI(body); else if(Q.kind==='compass')compassUI(body); else if(Q.kind==='style')styleUI(body); else if(Q.kind==='roles')rolesUI(body); else if(Q.kind==='check')checkUI(body); else if(Q.kind==='layout')layoutUI(body);
+    if(Q.kind==='city')cityUI(body); else if(Q.kind==='compass')compassUI(body); else if(Q.kind==='sun')sunUI(body,Q); else if(Q.kind==='style')styleUI(body); else if(Q.kind==='roles')rolesUI(body); else if(Q.kind==='check')checkUI(body); else if(Q.kind==='layout')layoutUI(body);
     else { var o=document.createElement('div'); o.className='opts'+(Q.big?' big':''); body.appendChild(o); var cur=Q.key?B[Q.key]:null;
       (Q.opts||[]).forEach(function(op){ var b=document.createElement('button'); b.type='button'; b.textContent=op[1]; b.setAttribute('aria-pressed',String(!!(Q.multi?(cur||[]).indexOf(op[0])>-1:cur===op[0])));
-        b.addEventListener('click',function(){ if(Q.pick){ Q.pick(op[0]); next(); return; }
+        if(Q.roomType)b.setAttribute('aria-pressed',String((Q.sel||[]).indexOf(op[0])>-1));
+        b.addEventListener('click',function(){ if(Q.roomType){ var l=(Q.sel||[]).slice(), i=l.indexOf(op[0]); if(i>-1)l.splice(i,1); else { if(l.length>=3)l.shift(); l.push(op[0]); } Q.sel=l; showCard(Q); return; }
+          if(Q.pick){ Q.pick(op[0]); next(); return; }
           if(Q.multi){ var l=(B[Q.key]||[]).slice(), i=l.indexOf(op[0]); if(i>-1)l.splice(i,1); else { if(l.length>=Q.multi)l.shift(); l.push(op[0]); } B[Q.key]=l; showCard(Q); return; }
-          B[Q.key]=op[0]; if(Q.key==='household'&&op[0]!=='family'&&op[0]!=='extended'){ delete B.kids; delete B.ages; } next(); }); o.appendChild(b); }); }
+          B[Q.key]=op[0]; if(Q.key==='household'&&op[0]!=='family'&&op[0]!=='extended'){ delete B.kids; delete B.ages; } next(); }); o.appendChild(b); }); 
+      if(Q.roomType)roomTypeUI(body,Q); }
     var nav=document.createElement('div'); nav.className='cardnav'; c.appendChild(nav);
     var back=document.createElement('button'); back.type='button'; back.className='btn ghost back'; back.textContent='Back'; back.disabled=!inList||QI===0; back.addEventListener('click',function(){ QI=Math.max(0,QI-1); showQ(); }); nav.appendChild(back);
     var right=document.createElement('div'); right.className='row'; nav.appendChild(right);
@@ -672,6 +709,22 @@ footer a{color:var(--ink2)}
     inp.addEventListener('input',function(){ if(!CITIES){ jget('studio/cities.json').then(function(j){ CITIES=j; show(); }).catch(function(){}); return; } show(); });
     inp.addEventListener('keydown',function(e){ var b=sug.querySelector('button'); if(!b)return; if(e.key==='Enter'){ e.preventDefault(); b.click(); } if(e.key==='ArrowDown'){ e.preventDefault(); b.focus(); } });
     if(!CITIES)jget('studio/cities.json').then(function(j){ CITIES=j; if(inp.value&&!A.setup.place)show(); }).catch(function(){}); setTimeout(function(){ inp.focus({preventScroll:true}); },60); }
+  // which way the home faces, from a question anyone can answer: when the sun comes into the living space.
+  // Its windows face one way on the plan; the sun's hour gives that way on the compass, so the plan's top follows.
+  function sunRoom(){ var O=(draft&&draft.openings)||[], R=rooms(); if(!O.length)return null;
+    var withWin=R.filter(function(r){ return O.some(function(o){ return o.room===r.orig&&o.normal; }); }); if(!withWin.length)return null;
+    var liv=withWin.filter(function(r){ return /^(living|open|reception|recdin|dining)$/.test(kindOf(r.name)||''); });
+    var r=(liv.length?liv:withWin).slice().sort(function(a,b){ return b.area-a.area; })[0], tot={};
+    O.forEach(function(o){ if(o.room!==r.orig||!o.normal)return; var b=o.box||[0,0,100,0], len=Math.max(b[2]-b[0],b[3]-b[1]), k=Math.round(o.normal[0])+','+Math.round(o.normal[1]); tot[k]=(tot[k]||0)+len; });
+    var best=Object.keys(tot).sort(function(a,b){ return tot[b]-tot[a]; })[0]; if(!best)return null; var n=best.split(',').map(Number);
+    return {r:r,rel:n[1]<0?0:n[0]>0?90:n[1]>0?180:270}; }
+  function sunUI(body,Q){ var south=(A.setup.lat||30)>=0, o=document.createElement('div'); o.className='opts'; body.appendChild(o);
+    [['Morning',90,'east'],['Around midday',south?180:0,south?'south':'north'],['Afternoon and sunset',270,'west'],['Hardly ever',south?0:180,south?'north':'south']].forEach(function(s){
+      var b=document.createElement('button'); b.type='button'; b.textContent=s[0]; b.title='Its windows look '+s[2];
+      var f=((s[1]-Q.lv.rel)%360+360)%360; b.setAttribute('aria-pressed',String(A.setup.facing===f&&A.setup.sunAns===s[0]));
+      b.addEventListener('click',function(){ A.setup.facing=f; A.setup.sunAns=s[0]; next(); }); o.appendChild(b); });
+    var m=document.createElement('button'); m.type='button'; m.className='btn ghost'; m.style.marginTop='10px'; m.textContent='I know the compass direction';
+    m.addEventListener('click',function(){ body.innerHTML=''; var h=document.createElement('p'); h.className='hint'; h.textContent='Which way does the top of your plan face?'; body.appendChild(h); compassUI(body); }); body.appendChild(m); }
   function compassUI(body){ var D=[['NW',315],['N',0],['NE',45],['W',270],null,['E',90],['SW',225],['S',180],['SE',135]], g=document.createElement('div'); g.className='compass'; body.appendChild(g);
     D.forEach(function(d){ if(!d){ var m=document.createElement('div'); m.className='mid'; m.innerHTML=planThumb(); g.appendChild(m); return; }
       var b=document.createElement('button'); b.type='button'; b.textContent=d[0]; b.title='The top of the plan faces '+d[0]; b.setAttribute('aria-pressed',String(A.setup.facing===d[1]));
@@ -695,7 +748,7 @@ footer a{color:var(--ink2)}
       L.appendChild(row); }); }
   function checkUI(body){ var im=(draft&&draft['import'])||{}, n=document.createElement('div'); n.className='notes'; body.appendChild(n);
     (im.assumed||[]).slice(0,4).forEach(function(x){ var p=document.createElement('div'); p.textContent='Assumed: '+x; n.appendChild(p); }); (im.warnings||[]).slice(0,3).forEach(function(x){ var p=document.createElement('div'); p.className='w'; p.textContent='Not read: '+x; n.appendChild(p); });
-    var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Look at the doors and windows'; b.style.marginTop='10px'; b.addEventListener('click',function(){ $('checkframe').srcdoc=checkHTML; $('checkdlg').showModal(); }); body.appendChild(b); }
+    var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Look at the doors and windows'; b.style.marginTop='10px'; b.addEventListener('click',function(){ var f=$('checkframe'); $('checkdlg').showModal(); f.removeAttribute('srcdoc'); requestAnimationFrame(function(){ f.srcdoc=checkHTML||''; }); });   /* Safari: fill the frame once its dialog is open */ body.appendChild(b); }
   $('checkclose').addEventListener('click',function(){ $('checkdlg').close(); });
   window.addEventListener('message',function(e){ if(e.source!==$('checkframe').contentWindow||!e.data||!e.data.checkDraft)return; draft=e.data.checkDraft; });
   // ---------- 4 · the design, built from the answers

@@ -4241,9 +4241,10 @@ function peToPlan(cx,cy){ var r=peSvg.getBoundingClientRect(); return [PE.view.x
 function peOpen(on){
   if(on===PE.on)return;
   if(on&&!cpIs(LAYOUT)&&PE_ORIG[LAYOUT]){ if(document.getElementById('cpch'))return; var cw=ALL.layouts[LAYOUT].name; cpChoose(LAYOUT,function(id,nw){ setLayout(id); toast('',cw+' stays as designed: you are '+(nw?'working on a new copy, ':'carrying on with ')+ALL.layouts[id].name); peOpen(true); }); return; }   // the designs are locked: changes go into a copy
-  PE.on=on; peEl.hidden=!on; appEl.classList.toggle('pefull',!!on);   // the plan editor takes the whole screen; the panel comes back with the 3D document.getElementById('z2d').setAttribute('aria-pressed',String(on));
+  PE.on=on; peEl.hidden=!on; appEl.classList.toggle('pefull',!!on); try{ if(window.parent!==window)window.parent.postMessage({studioFull:!!on},'*'); }catch(e){}   // the studio gives the editor the whole screen   // the plan editor takes the whole screen; the panel comes back with the 3D document.getElementById('z2d').setAttribute('aria-pressed',String(on));
   if(on){ if(!PE_ORIG[LAYOUT]){ toast('','This plan has no editable walls'); PE.on=false; peEl.hidden=true; return; }
-    peEl.style.left=(panelCover()||0)+'px'; PE.sel=null; PE.fr=null; PE.place=null; PE.placeAt=null; PE.undo=[]; PE.redo=[]; peFit(); peDraw(); peTool('sel'); }
+    if(!PE.told){ PE.told=1; toast('','Change the plan as you like: drag a wall to move it, tap + Door or + Window to add one, then 3D to see it. Your drawing stays as it was.'); }
+    peEl.style.left=(panelCover()||0)+'px'; PE.sel=null; PE.fr=null; PE.place=null; PE.placeAt=null; PE.undo=[]; PE.redo=[]; peFit(); peDraw(); peTool('sel'); if(window.parent!==window)setTimeout(function(){ if(PE.on){ peFit(); peDraw(); } },400); }
   else peApply(); }
 function peSync(k){ var T=peHas(k)?PE_T[k]:null, s=T?JSON.stringify(T):'';     // the plan's 3D scene follows its trial
   if((PE.built[k]||'')===s)return false; PE.built[k]=s; ALL.layouts[k]=T?pe3dScene(k,T):PE_ORIG[k]; return true; }
@@ -4566,7 +4567,9 @@ window.addEventListener('pointerup',function(e){ var R=PE.tray; if(!R)return; PE
 // Each room gets a context: its four sides (the wall faces), what is on each (door openings, glazing, windows), the
 // floor kept clear (door swings, a strip in front of every opening, columns, the design's own pieces that stay), and
 // what has been put so far with the clear floor each piece needs in front of it.
+function pfUses(n){ n=n.toLowerCase(); return [/kitchen/.test(n)&&'kitchen',/dining/.test(n)&&'dining',/(living|lounge|family room|sitting)/.test(n)&&'living'].filter(Boolean); }
 function pfType(n){ n=n.toLowerCase(); if(/(corridor|passage|landing|hallway|gallery)/.test(n))return /stair/.test(n)?null:'corridor';
+  if(pfUses(n).length>1)return 'open';     // one room, several uses: kitchen, dining and living
   if(/kitchen/.test(n))return 'kitchen'; if(/(reception|salon)/.test(n)&&/dining/.test(n))return 'recdin';
   if(/dining/.test(n))return 'dining'; if(/(reception|salon|sitting)/.test(n))return 'reception'; if(/(living|lounge|family room|\btv\b|den)/.test(n))return 'living';
   if(/(office|study|work)/.test(n))return 'office'; if(/(nursery|baby)/.test(n))return 'nursery'; if(/(kid|child|boy|girl)/.test(n))return 'kids';
@@ -4893,7 +4896,7 @@ var PF_STY={living:[['sofa','Sofa and armchairs'],['corner','Corner sofa'],['fac
   bath:[['bath','Bath'],['shower','Shower']], laundry:[['side','Side by side'],['stack','Stacked']], dressing:[['built','Built-in wardrobes'],['open','Open units and island']],
   entry:[['shoe','Shoe cabinet and mirror'],['bench','Bench and coat stand']], corridor:[['art','Pictures'],['console','Console and pictures']],
   garden:[['dine','Dining and loungers'],['lounge','Lounge set'],['both','Dining and lounge']]};
-PF_STY.reception=PF_STY.recdin=PF_STY.living;
+PF_STY.reception=PF_STY.recdin=PF_STY.open=PF_STY.living;
 function pfTy(T,ri){ if(ri==='g')return pfGardenRect()?'garden':null; var nm=T.rooms[ri].n, B=ALL.brief, t=(B&&B.roles&&B.roles[nm])||pfType(nm); return t==='outdoor'?'garden':t; }   // the brief says what each room is used as
 // a proposal for room ri (or 'g', the garden) in set st: the pieces, in the room's own terms. A set that does not fit says why
 // (miss); before saying so, the other arrangements are tried
@@ -4907,6 +4910,14 @@ function pfPropose1(T,ri,mode,v,st){ var rm=pfRm(T,ri), ty=pfTy(T,ri), X=pfCtx(T
     var cut=w>=d?(R[0]+R[2])/2:(R[1]+R[3])/2, A=w>=d?[R[0],R[1],cut,R[3]]:[R[0],R[1],R[2],cut], B=w>=d?[cut,R[1],R[2],R[3]]:[R[0],cut,R[2],R[3]];
     sw=v%2===1; if(sw){ var tmp=A; A=B; B=tmp; } var oa={}, ob={}; if(w>=d){ oa[A[0]===R[0]?'right':'left']=1; ob[B[0]===R[0]?'right':'left']=1; } else { oa[A[1]===R[1]?'bottom':'top']=1; ob[B[1]===R[1]?'bottom':'top']=1; }
     var XA=pfCtx(T,ri,mode,A,oa), XB=pfCtx(T,ri,mode,B,ob); XA.st=X.st; XA.def=X.def; XB.placed=XA.placed; main=pfSeating(XA,v>>1,false); var dn=pfDining(XB,0); main=main&&dn?main:(main||dn); XA.alts=2*(XA.alts||1); X=XA; }
+  else if(ty==='open'){ var Z=pfUses(rm.n), w2=R[2]-R[0], d2=R[3]-R[1], hz=w2>=d2, WT={kitchen:.3,dining:.3,living:.4}, tot=0, at=hz?R[0]:R[1], shared=null, XL=null;     // strips across its long side, one per use
+    Z.forEach(function(z){ tot+=WT[z]; }); if(v%2===1)Z=Z.slice().reverse();
+    Z.forEach(function(z,i){ var b=i===Z.length-1?(hz?R[2]:R[3]):at+(hz?w2:d2)*WT[z]/tot, Rz=hz?[at,R[1],b,R[3]]:[R[0],at,R[2],b], op={}; at=b;
+      if(i>0)op[hz?'left':'top']=1; if(i<Z.length-1)op[hz?'right':'bottom']=1;
+      var Xz=pfCtx(T,ri,mode,Rz,op); if(shared)Xz.placed=shared; else shared=Xz.placed;
+      if(z==='living'){ Xz.st=X.st; Xz.def=X.def; XL=Xz; } else Xz.def=true;
+      var m=z==='kitchen'?pfKitchen(Xz,0):z==='dining'?pfDining(Xz,0):pfSeating(Xz,v>>1,true); if(m&&(z==='living'||!main))main=m; if(!XL&&i===Z.length-1)XL=Xz; });
+    XL.alts=2*(XL.alts||1); X=XL; }
   else if(ty==='living')main=pfSeating(X,v,true); else if(ty==='reception')main=pfSeating(X,v,false);
   else if(ty==='dining')main=pfDining(X,v); else if(ty==='kitchen')main=pfKitchen(X,v); else if(ty==='garden')main=pfGarden(X);
   else if(ty==='master'||ty==='bed'||ty==='nanny')main=pfBedroom(X,v,ty); else if(ty==='kids')main=pfKids(X,v); else if(ty==='nursery')main=pfNursery(X,v);
@@ -5483,7 +5494,7 @@ document.getElementById('pekeyb').addEventListener('click',function(){ var l=doc
 // one by one as JPEG; it keeps them with the site. Everything is put back as it was afterwards.
 function studioRenders(o){
   o=o||{}; var W=o.w||1500, H=o.h||1000, roles=(ALL.brief&&ALL.brief.roles)||{}, list=[{k:'overview',n:'The whole home',h:15.5}];
-  var HOURS={living:16,reception:16,recdin:16,dining:13,kitchen:11,master:9.5,bed:9.5,kids:10,nursery:10,office:10.5,bath:11,dressing:11,entry:12};
+  var HOURS={living:16,reception:16,recdin:16,open:16,dining:13,kitchen:11,master:9.5,bed:9.5,kids:10,nursery:10,office:10.5,bath:11,dressing:11,entry:12};
   (SCENE.rooms||[]).forEach(function(r,i){ if(!r.r||!VIEWS['room'+i])return; var a=(r.r[2]-r.r[0])*(r.r[3]-r.r[1])/1e4, t=roles[r.n]||pfType(r.n);
     if(a<(t==='bath'?4:6)||/^(corridor|store|wc|laundry|nanny|outdoor)$/.test(t||'')||!t&&a<9)return;
     list.push({k:'room'+i,n:r.n,t:t,h:HOURS[t]||11,a:a}); });
@@ -5542,7 +5553,7 @@ function optOps(T,b,re,need){   // openings of the kinds re on the outline of re
     L.ops.forEach(function(op){ var ov=Math.min(op[1],s1)-Math.max(op[0],s0); if(re.test(op[2])&&ov>=(need||1))n++; }); }); return n; }
 function optOpen(T,all){   // the kitchen open to the living or dining room (all: to every living room it meets): the walls between them taken out
   var K=T.rooms.filter(function(r){ return optKind(r.n)==='kitchen'; })[0], cand=[]; if(!K)return null;
-  T.rooms.forEach(function(X){ if(!/^(living|dining|reception|recdin)$/.test(optKind(X.n)||''))return;
+  T.rooms.forEach(function(X){ if(!/^(living|dining|reception|recdin|open)$/.test(optKind(X.n)||''))return;
     var cut=T.lines.filter(function(L){ return !L.lock&&!L.ops.some(function(op){ return op[2]==='win'||op[2]==='gl'; })&&optSep(L,K,X); }), len=0;
     cut.forEach(function(L){ len+=L.a[1]-L.a[0]; }); if(len>=150)cand.push({X:X,cut:cut,len:len}); });
   cand.sort(function(p,q){ return q.len-p.len; }); if(!cand.length||(all&&cand.length<2))return null; if(!all)cand=cand.slice(0,1);
@@ -5685,7 +5696,7 @@ window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio|
   if(d.studio==='renders'){ studioRenders(d); return; }   // the studio's photographs
   if(d.studio==='options'){ var ol=[]; try{ ol=studioOptions(d); }catch(e){ ol=[]; } window.parent.postMessage({studio:'options',list:ol},'*'); return; }   // the layout options
   if(d.studio==='layout'){ if(ALL.layouts[d.id]){ setLayout(d.id); goto('overview'); } return; }   // show one of them
-  if(d.studio==='edit2d'){ if(ALL.layouts[d.id]){ setLayout(d.id); peOpen(true); } return; }   // change it further, in the 2D editor
+  if(d.studio==='edit2d'){ if(!d.id){ peOpen(true); return; } if(ALL.layouts[d.id]){ setLayout(d.id); peOpen(true); } return; }   // change it further, in the 2D editor
   if(d.studio==='optplan'){ var oc=cpIs(d.id), oT=oc?(PE_T[d.id]||peFromPlan(d.id)):null; if(PE.on&&LAYOUT===d.id){ peOpen(false); }   // the copy as it stands now, edits and all
     window.parent.postMessage({studio:'optplan',id:d.id,plan:oT?optPlan(oT):null,warn:oT?peWarnings(oT).filter(function(q){ return !q.base; }).map(function(q){ return q.t; }).slice(0,6):[]},'*'); return; }
   if(d.studio==='furnish'){ var r=pfAutoAll(); fSync(); window.parent.postMessage({studio:'furnished',rooms:r.rooms,notes:r.notes,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0,w:q.w,d:q.d}; })))},'*'); } });
