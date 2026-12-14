@@ -333,9 +333,49 @@ footer a{color:var(--ink2)}
 .acct{margin-left:12px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:600 13.5px var(--font);cursor:pointer}
 .bar nav+.acct{margin-left:12px} .acct.in{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 @media (max-width:640px){ .acct{margin-left:auto} }
-.acctdlg{width:min(460px,94vw)} .acctdlg .acin{padding:18px;display:grid;gap:14px} .acctdlg .dh{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.acmail{display:grid;gap:6px} .acmail label{font-size:13px;color:var(--ink2)} .acmail .row{display:flex;gap:8px} .acmail input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--sheet);color:var(--ink);font:500 15px var(--font)}
-.aclist{display:grid;gap:8px} .aclist button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:600 15px var(--font);cursor:pointer} .aclist small{color:var(--ink2);font-weight:500}
+.acctdlg{width:min(440px,94vw);border:1px solid var(--line2);border-radius:20px;background:var(--solid);padding:0;overflow:hidden;box-shadow:0 40px 120px -20px rgba(10,20,50,.45)}
+.acctdlg::backdrop{background:rgba(10,14,24,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.acctdlg .acin{position:relative;padding:0 28px 24px}
+.acctdlg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.acx{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;border:1px solid var(--line);background:var(--glass);color:var(--ink2);cursor:pointer;transition:background .2s,color .2s}
+.acx:hover{color:var(--ink);background:var(--sheet)} .acx svg{width:16px;height:16px}
+.achero{position:relative;height:132px;margin:0 -28px 6px;background:radial-gradient(60% 90% at 50% 100%,rgba(61,108,242,.28),transparent 70%),radial-gradient(40% 70% at 70% 90%,rgba(122,245,230,.25),transparent 70%);overflow:hidden}
+.achero span{position:absolute;border-radius:8px;border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.achero .p1{width:120px;height:78px;left:calc(50% - 110px);top:34px;transform:rotate(-8deg)}
+.achero .p2{width:130px;height:86px;left:calc(50% - 50px);top:26px;transform:rotate(5deg);display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:5px;padding:9px}
+.achero .p2 i{border:1.5px solid var(--ink2);border-radius:3px;opacity:.55} .achero .p2 i:first-child{grid-row:span 2}
+.achero .p3{width:40px;height:40px;border-radius:999px;left:calc(50% + 58px);top:22px;display:grid;place-items:center;background:var(--btn);color:var(--btn-ink);border:0;box-shadow:0 10px 24px -8px rgba(61,108,242,.6)}
+.achero .p3 svg{width:20px;height:20px;stroke-width:2}
+.aceye{margin:0 0 6px;font:600 11px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.acctdlg h2{margin:0 0 18px;font:600 26px/1.15 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.acpts{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px}
+.acpts li{display:flex;gap:12px;align-items:flex-start} .acpts li>svg{width:34px;height:34px;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--glass);color:var(--ink2)}
+.acpts span{display:grid;font-size:14px;line-height:1.45;color:var(--ink2)} .acpts b{font-weight:600;color:var(--ink);font-size:14.5px}
+.acgo{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:999px;border:0;background:var(--btn);color:var(--btn-ink);font:600 15.5px var(--font);cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s}
+.acgo:hover{transform:translateY(-1px);box-shadow:0 14px 34px -12px var(--glow1)}
+.acgo .gw{width:28px;height:28px;border-radius:999px;background:#fff;display:grid;place-items:center} .acgo .g{width:16px;height:16px}
+.acor{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:13px} .acor::before,.acor::after{content:"";flex:1;height:1px;background:var(--line2)}
+.acmail{display:grid;gap:10px}
+.acmail input{min-height:50px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:400 15px var(--font);outline:none;transition:border-color .2s,box-shadow .2s}
+.acmail input:focus{border-color:var(--ink2);box-shadow:0 0 0 4px var(--accent-soft)}
+.acsend{min-height:50px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:600 15px var(--font);cursor:pointer;transition:background .2s,border-color .2s} .acsend:hover{border-color:var(--ink2);background:var(--glass)}
+.acsent{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--glass)} .acsent>svg{width:28px;height:28px;color:var(--ink2)}
+.acsent>span{display:grid;flex:1;font-size:14px;color:var(--ink2)} .acsent b{color:var(--ink);font-weight:600}
+.aclink{border:0;background:none;padding:4px 0;color:var(--ink2);font:500 14px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer} .aclink:hover{color:var(--ink)}
+.acsay:empty{display:none} .acsay{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:rgba(232,18,27,.07);color:var(--bad);font-size:13.5px}
+.acfine{margin:16px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:center} .acfine a{color:var(--ink2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.acme{display:flex;align-items:center;gap:14px;margin:0 0 22px} .acme>span:last-child{display:grid;min-width:0} .acme b{font-weight:600;font-size:17px} #acwho{font-size:14px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acav{width:48px;height:48px;border-radius:999px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#7AF5E6,#3D6CF2);color:#fff;font:600 19px "Sora",var(--font);background-size:cover;background-position:center}
+.aclist{display:grid;gap:8px;max-height:min(46vh,340px);overflow:auto;font-size:14px;color:var(--ink2)}
+.aclist button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 15px var(--font);cursor:pointer;transition:border-color .2s,transform .3s var(--ease)}
+.aclist button:hover{border-color:var(--ink2);transform:translateY(-1px)} .aclist button>svg{width:36px;height:36px;padding:7px;border-radius:8px;background:var(--sheet);border:1px solid var(--line);color:var(--ink2)}
+.aclist button span{display:grid;flex:1;min-width:0} .aclist small{color:var(--muted);font:400 13px var(--font)} .aclist .go{width:18px;height:18px;padding:0;border:0;background:none}
+.acempty{padding:18px;border:1px dashed var(--line2);border-radius:12px;text-align:center}
+.acfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width:560px){ .acctdlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0} .acctdlg .acin{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))} }
+@media (prefers-reduced-motion:no-preference){ .acctdlg[open]{animation:acup .45s cubic-bezier(.22,1,.36,1)} .acctdlg[open] .achero span{animation:acfl 6s ease-in-out infinite alternate} .acctdlg[open] .achero .p2{animation-delay:-2s} .acctdlg[open] .achero .p3{animation:acpop .6s .2s cubic-bezier(.22,1,.36,1) both}
+  @keyframes acup{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}} @keyframes acfl{to{translate:0 -5px}} @keyframes acpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}} }
 </style>
 </head>
 <body>
@@ -405,13 +445,32 @@ footer a{color:var(--ink2)}
   <footer><span>Apartment studio: your drawing in, your home out. The drawing tools run in your browser through Pyodide; three.js draws the 3D. DWG files are opened by <a href="studio/libredwg/README.md">LibreDWG</a>, free software under the <a href="studio/libredwg/COPYING">GNU GPL v3</a>; PDFs by <a href="https://pymupdf.readthedocs.io/">PyMuPDF</a>, under the GNU AGPL v3, as Pyodide packages it. Places from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></footer>
 </div>
 
-<dialog id="acctdlg" class="acctdlg" aria-label="Your account"><div class="acin">
-  <div class="dh"><b id="acttl">Keep your designs</b><button type="button" class="btn" id="acclose">Close</button></div>
-  <div id="acout"><p class="why">Sign in and every design you make, with all your changes, is kept in your account: open it again on your phone, another computer, any time. Your drawing file itself stays on this device. <a href="privacy.html" target="_blank">Privacy</a> · <a href="terms.html" target="_blank">Terms</a></p>
-    <button type="button" class="btn primary" id="acgoogle">Continue with Google</button>
-    <form id="acmail" class="acmail"><label for="acemail">Or get a sign-in link by email</label><div class="row"><input type="email" id="acemail" required placeholder="you@example.com" autocomplete="email"><button type="submit" class="btn">Email me a link</button></div></form>
-    <p class="hint" id="acsay" role="status"></p></div>
-  <div id="acin" hidden><p class="why" id="acwho"></p><div id="aclist" class="aclist"></div><button type="button" class="btn" id="acout2">Sign out</button></div>
+<dialog id="acctdlg" class="acctdlg" aria-labelledby="acttl"><div class="acin">
+  <button type="button" class="acx" id="acclose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="achero" aria-hidden="true"><span class="p1"></span><span class="p2"><i></i><i></i><i></i></span><span class="p3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+  <div id="acout">
+    <p class="aceye">Your account</p>
+    <h2 id="acttl">Keep every design,<br>on every device.</h2>
+    <ul class="acpts">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span><b>Saves as you work</b>Every change, copy and piece of furniture.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="13" height="10" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M7 18h6"/></svg><span><b>Open it anywhere</b>Your phone, another computer, any time.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Your drawing stays with you</b>The file never leaves this device.</span></li>
+    </ul>
+    <button type="button" class="acgo" id="acgoogle"><span class="gw"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg></span>Continue with Google</button>
+    <div class="acor"><span>or with your email</span></div>
+    <form id="acmail" class="acmail"><label for="acemail" class="sr">Email</label>
+      <input type="email" id="acemail" required placeholder="you@example.com" autocomplete="email">
+      <button type="submit" class="acsend">Email me a sign-in link</button></form>
+    <div id="acsent" class="acsent" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg><span><b>Check your email</b><span id="acsentto"></span></span><button type="button" class="aclink" id="acagain">Use another email</button></div>
+    <p class="hint acsay" id="acsay" role="status"></p>
+    <p class="acfine">By continuing you agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy policy</a>.</p>
+  </div>
+  <div id="acin" hidden>
+    <div class="acme"><span class="acav" id="acav"></span><span><b id="acname">Your designs</b><span id="acwho"></span></span></div>
+    <p class="aceye">Your designs</p>
+    <div id="aclist" class="aclist"></div>
+    <div class="acfoot"><span>Each design saves itself as you work.</span><button type="button" class="aclink" id="acout2">Sign out</button></div>
+  </div>
 </div></dialog>
 <dialog id="checkdlg" aria-label="What the drawing doesn't say"><div class="dh"><b>Doors, windows and heights</b><button type="button" class="btn" id="checkclose">Done</button></div><iframe id="checkframe" title="The check page" sandbox="allow-scripts"></iframe></dialog>
 
@@ -880,24 +939,33 @@ footer a{color:var(--ink2)}
   async function cloudSave(){ if(!ME||!sb||!STKEY)return; var D=await cloudPayload(); if(!D)return; var key=cloudKey||STKEY;
     var r=await sb.from('designs').upsert({user_id:ME.id,key:key,name:A.name||(D.apartment&&D.apartment.name)||'My apartment',data:D,updated_at:new Date().toISOString()},{onConflict:'user_id,key'});
     if(r.error)console.warn('cloud save',r.error.message); }
+  var PLANI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M11 4v9H3M11 13h4v7"/></svg>', GOI='<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   async function acctList(){ var box=$('aclist'); box.textContent='Loading your designs…'; var r=await sb.from('designs').select('key,name,updated_at').order('updated_at',{ascending:false});
     box.textContent=''; if(r.error){ box.textContent='Your designs could not be loaded: '+r.error.message; return; }
-    if(!r.data.length){ box.textContent='No designs yet: drop a drawing, and the design you make is kept here as you work.'; return; }
-    r.data.forEach(function(d){ var b=document.createElement('button'), n=document.createElement('span'), w=document.createElement('small'); n.textContent=d.name||'My apartment';
-      w.textContent=new Date(d.updated_at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); b.appendChild(n); b.appendChild(w); b.type='button';
+    if(!r.data.length){ box.innerHTML='<div class="acempty">No designs yet. Drop a drawing and the design you make is kept here as you work.</div>'; return; }
+    r.data.forEach(function(d){ var b=document.createElement('button'), t=document.createElement('span'), n=document.createElement('span'), w=document.createElement('small'); n.textContent=d.name||'My apartment';
+      w.textContent='Saved '+new Date(d.updated_at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); t.appendChild(n); t.appendChild(w); b.type='button';
+      b.insertAdjacentHTML('beforeend',PLANI); b.appendChild(t); b.insertAdjacentHTML('beforeend',GOI);
       b.addEventListener('click',function(){ $('acctdlg').close(); cloudOpen(d.key); }); box.appendChild(b); }); }
   async function cloudOpen(key){ var r=await sb.from('designs').select('data,name').eq('key',key).single(); if(r.error||!r.data){ alert('That design could not be opened.'); return; }
     cloudKey=key; await openDesign(r.data.data,true); }
-  function acctUI(){ $('acout').hidden=!!ME; $('acin').hidden=!ME; $('acttl').textContent=ME?'Your designs':'Keep your designs';
-    if(ME){ $('acwho').textContent='Signed in as '+(ME.email||'you')+'. Each design saves itself here as you work.'; acctList(); } }
+  function acctUI(){ $('acout').hidden=!!ME; $('acin').hidden=!ME; 
+    if(ME){ var md=ME.user_metadata||{}, nm=md.full_name||md.name||'', av=$('acav'); $('acname').textContent=nm||'Signed in'; $('acwho').textContent=ME.email||'';
+      av.textContent=(nm||ME.email||'?').trim().charAt(0).toUpperCase(); av.style.backgroundImage=''; if(md.avatar_url){ var im=new Image(); im.onload=function(){ av.textContent=''; av.style.backgroundImage='url("'+md.avatar_url.replace(/"/g,'')+'")'; }; im.src=md.avatar_url; }
+      acctList(); } else { $('acsent').hidden=true; $('acmail').hidden=false; $('acsay').textContent=''; } }
   if(SB_ON){ acctShow();
     $('acct').addEventListener('click',async function(){ try{ await sbInit(); }catch(e){ alert('Sign-in is not available right now: '+e.message); return; } acctUI(); $('acctdlg').showModal(); });
     $('acclose').addEventListener('click',function(){ $('acctdlg').close(); });
+    (function(){ var q=new URLSearchParams(location.search), h=new URLSearchParams(location.hash.slice(1)), err=q.get('error_description')||h.get('error_description');   // a sign-in that failed comes back with its reason in the address
+      if(!err)return; history.replaceState(null,'',location.pathname); acctUI();
+      $('acsay').textContent='Sign-in did not finish ('+err.replace(/:.*$/,'')+'). Please try again; if it keeps happening, the Google setup needs a look.'; $('acctdlg').showModal(); })();
     var back=location.origin+location.pathname;
     async function keepForReturn(){ if(site&&site.index){ var D=await cloudPayload(); if(D)try{ sessionStorage.setItem('apt-return',JSON.stringify({key:STKEY,name:A.name,d:D})); }catch(e){} } }   // the sign-in page takes her away: what she made comes back with her
     $('acgoogle').addEventListener('click',async function(){ await keepForReturn(); var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}); if(r.error)$('acsay').textContent=r.error.message; });
     $('acmail').addEventListener('submit',async function(e){ e.preventDefault(); await keepForReturn(); var r=await sb.auth.signInWithOtp({email:$('acemail').value.trim(),options:{emailRedirectTo:back}});
-      $('acsay').textContent=r.error?r.error.message:'Sent. Open the link in that email on this device to sign in.'; });
+      if(r.error){ $('acsay').textContent=r.error.message; return; } $('acsay').textContent=''; $('acmail').hidden=true; $('acsent').hidden=false;
+      $('acsentto').textContent='We sent a sign-in link to '+$('acemail').value.trim()+'. Open it on this device.'; });
+    $('acagain').addEventListener('click',function(){ $('acsent').hidden=true; $('acmail').hidden=false; $('acemail').focus(); });
     $('acout2').addEventListener('click',async function(){ await sb.auth.signOut(); ME=null; acctShow(); acctUI(); });
     var sbP=null; function sbInit(){ return sbP||(sbP=sbLoad().then(function(){ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});
       sb.auth.onAuthStateChange(function(ev,ses){ ME=ses&&ses.user||null; acctShow(); if(ME){ var ret=null; try{ ret=JSON.parse(sessionStorage.getItem('apt-return')||'null'); sessionStorage.removeItem('apt-return'); }catch(e){}
