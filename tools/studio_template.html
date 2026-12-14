@@ -330,6 +330,12 @@ footer a{color:var(--ink2)}
 }
 @media (max-width:980px){ .dropwrap .p1{width:40%;right:0} .dropwrap .p2{left:0} .hero::before{width:100%;right:-30%} }
 @media (max-width:640px){ .dropwrap .pane{display:none} .drop{min-height:220px} }
+.acct{margin-left:12px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:600 13.5px var(--font);cursor:pointer}
+.bar nav+.acct{margin-left:12px} .acct.in{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+@media (max-width:640px){ .acct{margin-left:auto} }
+.acctdlg{width:min(460px,94vw)} .acctdlg .acin{padding:18px;display:grid;gap:14px} .acctdlg .dh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.acmail{display:grid;gap:6px} .acmail label{font-size:13px;color:var(--ink2)} .acmail .row{display:flex;gap:8px} .acmail input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--sheet);color:var(--ink);font:500 15px var(--font)}
+.aclist{display:grid;gap:8px} .aclist button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:600 15px var(--font);cursor:pointer} .aclist small{color:var(--ink2);font-weight:500}
 </style>
 </head>
 <body>
@@ -337,6 +343,7 @@ footer a{color:var(--ink2)}
   <a class="brand" href="studio.html"><i aria-hidden="true"></i>Apartment studio</a>
   <div class="flow" id="flow" aria-label="Where you are"><span data-f="plan" class="on">Your plan</span><span data-f="home">Your home</span><span data-f="design">Your design</span></div>
   <nav><a href="example/index.html">See an example</a><a href="#how">How it works</a></nav>
+  <button type="button" class="acct" id="acct" hidden>Sign in</button>
 </header>
 <div class="wrap">
 
@@ -378,8 +385,8 @@ footer a{color:var(--ink2)}
     <div class="coach" id="coach">
       <div class="card" id="qcard" hidden></div>
       <div class="card done" id="sharedcard" hidden>
-        <div class="q">A design shared with you</div>
-        <p class="why">Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect's drawing.</p>
+        <div class="q" id="sharedq">A design shared with you</div>
+        <p class="why" id="sharedwhy">Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect's drawing.</p>
         <div class="row"><a class="btn primary" href="studio.html">Make your own</a><button type="button" class="btn" id="sharedzip">Download it (.zip)</button></div>
       </div>
       <div class="card done" id="donecard" hidden>
@@ -398,6 +405,14 @@ footer a{color:var(--ink2)}
   <footer><span>Apartment studio: your drawing in, your home out. The drawing tools run in your browser through Pyodide; three.js draws the 3D. DWG files are opened by <a href="studio/libredwg/README.md">LibreDWG</a>, free software under the <a href="studio/libredwg/COPYING">GNU GPL v3</a>; PDFs by <a href="https://pymupdf.readthedocs.io/">PyMuPDF</a>, under the GNU AGPL v3, as Pyodide packages it. Places from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</span></footer>
 </div>
 
+<dialog id="acctdlg" class="acctdlg" aria-label="Your account"><div class="acin">
+  <div class="dh"><b id="acttl">Keep your designs</b><button type="button" class="btn" id="acclose">Close</button></div>
+  <div id="acout"><p class="why">Sign in and every design you make, with all your changes, is kept in your account: open it again on your phone, another computer, any time. Your drawing file itself stays on this device.</p>
+    <button type="button" class="btn primary" id="acgoogle">Continue with Google</button>
+    <form id="acmail" class="acmail"><label for="acemail">Or get a sign-in link by email</label><div class="row"><input type="email" id="acemail" required placeholder="you@example.com" autocomplete="email"><button type="submit" class="btn">Email me a link</button></div></form>
+    <p class="hint" id="acsay" role="status"></p></div>
+  <div id="acin" hidden><p class="why" id="acwho"></p><div id="aclist" class="aclist"></div><button type="button" class="btn" id="acout2">Sign out</button></div>
+</div></dialog>
 <dialog id="checkdlg" aria-label="What the drawing doesn't say"><div class="dh"><b>Doors, windows and heights</b><button type="button" class="btn" id="checkclose">Done</button></div><iframe id="checkframe" title="The check page" sandbox="allow-scripts"></iframe></dialog>
 
 <script>
@@ -568,7 +583,7 @@ footer a{color:var(--ink2)}
         py.globals.get('write_text')('/app/furnish.json',JSON.stringify({existing:{pieces:pcs}},null,1)); A.furnished=got; }
       await runBuild(['build_plans.py','build_3d.py','build_site.py']);
       site={}; ['index','plan','3d'].forEach(function(n){ site[n]=py.FS.readFile('/app/site/'+n+'.html',{encoding:'utf8'}); });
-      done(); $('seg').hidden=false; preview(view); $('veil').hidden=true;
+      done(); $('seg').hidden=false; preview(view); $('veil').hidden=true; cloudSoon();
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('Something went wrong: '+(e&&e.message||e)); }
     building=false; }
   async function runBuild(list){ var names={'build_plans.py':'Drawing the plan','build_3d.py':'Building the 3D','build_site.py':'Making your home page'}, out='';
@@ -584,7 +599,7 @@ footer a{color:var(--ink2)}
   var STORE={}, STKEY=null, stT=null;
   function storeOpen(plan){ var s=JSON.stringify(plan||(draft&&draft.plan)||[]), h=0; for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
     STKEY='apt-studio-saves-'+(h>>>0).toString(36); try{ STORE=JSON.parse(localStorage.getItem(STKEY)||'{}')||{}; }catch(e){ STORE={}; } }
-  function storeSave(){ clearTimeout(stT); stT=setTimeout(function(){ if(!STKEY)return; try{ localStorage.setItem(STKEY,JSON.stringify(STORE)); }catch(e){} },250); }
+  function storeSave(){ clearTimeout(stT); stT=setTimeout(function(){ if(!STKEY)return; try{ localStorage.setItem(STKEY,JSON.stringify(STORE)); }catch(e){} },250); cloudSoon(); }
   window.addEventListener('message',function(e){ var d=e.data; if(e.source!==$('siteframe').contentWindow||!d||!d.studioStore)return; if(d.v==null)delete STORE[d.k]; else STORE[d.k]=String(d.v); storeSave(); });
   window.addEventListener('pagehide',function(){ if(STKEY)try{ localStorage.setItem(STKEY,JSON.stringify(STORE)); }catch(e){} });
   function shim(){ return '<script>(function(){var D='+JSON.stringify(STORE).replace(/</g,'\\u003c')+',K=function(){return Object.keys(D);},S={getItem:function(k){return Object.prototype.hasOwnProperty.call(D,k)?D[k]:null;},setItem:function(k,v){v=String(v);if(D[k]===v)return;D[k]=v;parent.postMessage({studioStore:1,k:String(k),v:v},"*");},removeItem:function(k){if(!(k in D))return;delete D[k];parent.postMessage({studioStore:1,k:String(k),v:null},"*");},key:function(i){return K()[i]||null;},clear:function(){K().forEach(function(k){S.removeItem(k);});}};Object.defineProperty(S,"length",{get:function(){return K().length;}});try{Object.defineProperty(window,"localStorage",{value:S,configurable:true});}catch(e){}})();<\/script>'; }
@@ -833,11 +848,12 @@ footer a{color:var(--ink2)}
     }catch(e){ h.textContent='The link could not be made in this browser: '+(e&&e.message||e); } b.disabled=false; });
   $('sharecopy').addEventListener('click',async function(){ var i=$('shareurl'); i.select(); try{ await navigator.clipboard.writeText(i.value); this.textContent='Copied'; }catch(e){ document.execCommand&&document.execCommand('copy'); } });
   function shareSaves(){ var o={}, n=0; Object.keys(STORE).forEach(function(k){ if(/^apt3d-(copies|trials|plan|furnish|fin)$|^apt3d-trial2-/.test(k)){ o[k]=STORE[k]; n++; } }); return n?o:null; }   // her copies and changes go with the link
-  async function openShared(code){ var D; try{ D=await unpack(code); }catch(e){ D=null; }
+  async function openShared(code){ var D; try{ D=await unpack(code); }catch(e){ D=null; } return openDesign(D,false); }
+  async function openDesign(D,mine){ $('sharedcard').hidden=true;
     $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('design'); window.scrollTo(0,0);
-    $('eyeb').textContent='A shared design'; $('hname').textContent='Opening the design…'; $('veil').hidden=false;
+    $('eyeb').textContent=mine?'Your design':'A shared design'; $('hname').textContent='Opening the design…'; $('veil').hidden=false;
     if(!D||D.v!==1||!D.apartment||!Array.isArray(D.apartment.plan)){ fail('This link is not complete: ask for it again, and copy all of it.'); return; }
-    var X=D.apartment; A.name=X.name||'A shared design'; tips(true); storeOpen(X.plan); if(D.saves&&typeof D.saves==='object'){ Object.keys(D.saves).forEach(function(k){ if(!(k in STORE)&&typeof D.saves[k]==='string')STORE[k]=D.saves[k]; }); storeSave(); }
+    var X=D.apartment; A.name=X.name||'A shared design'; tips(true); storeOpen(X.plan); if(mine&&cloudKey)STKEY=cloudKey; if(D.saves&&typeof D.saves==='object'){ Object.keys(D.saves).forEach(function(k){ if((mine||!(k in STORE))&&typeof D.saves[k]==='string')STORE[k]=D.saves[k]; }); storeSave(); }   // from her account, its saves are hers; from a link, hers on this device stay
     try{ await boot(); await freshTools(); building=true;
       py.globals.get('write_text')('/app/apartment.json',JSON.stringify(X,null,1));
       py.runPython("import os, shutil\nos.path.exists('/app/furnish.json') and os.remove('/app/furnish.json')\nshutil.rmtree('/app/site/renders', ignore_errors=True)");
@@ -847,10 +863,48 @@ footer a{color:var(--ink2)}
       done(); tips(false); $('hname').textContent=A.name; var R=(X.plan||[]).filter(function(e){ return e.k==='room'&&e.rect; });
       $('nums').textContent=''; num(R.length,' rooms'); num(Math.round(R.reduce(function(s,e){ var r=e.rect; return s+(r[2]-r[0])*(r[3]-r[1]); },0)/1e4),' m² of rooms');
       $('seg').hidden=false; preview('3d'); $('veil').hidden=true; $('sharedcard').hidden=false;
+      $('sharedq').textContent=mine?'Your design':'A shared design for you'; $('sharedwhy').textContent=mine?'From your account, with all your changes. Keep working: every change saves itself.':'Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect\'s drawing.';
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('The design could not be opened: '+(e&&e.message||e)); }
     building=false; }
   $('sharedzip').addEventListener('click',function(){ $('zipbtn').click(); });
   if(/^#d=/.test(location.hash))openShared(location.hash.slice(3));
+  // ---------- accounts (Supabase: Google or an email link). Each design, with all her changes, is kept in her account
+  // and comes back on any device. Only on when the site is built with APT_SUPABASE_URL and APT_SUPABASE_KEY.
+  var SB_URL='{{SUPABASE_URL}}', SB_KEY='{{SUPABASE_KEY}}', sb=null, ME=null, cloudT=null, cloudKey=null;
+  var SB_ON=!!SB_URL&&SB_URL.indexOf('{{')!==0&&!!SB_KEY&&SB_KEY.indexOf('{{')!==0;
+  function sbLoad(){ return new Promise(function(ok,no){ if(window.supabase)return ok(); var t=document.createElement('script'); t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'; t.onload=function(){ ok(); }; t.onerror=function(){ no(new Error('the sign-in service could not be reached')); }; document.head.appendChild(t); }); }
+  function acctShow(){ var b=$('acct'); b.hidden=false; b.classList.toggle('in',!!ME); b.textContent=ME?'Your designs':'Sign in'; }
+  async function cloudPayload(){ var X=null, F=null; try{ X=JSON.parse(py.FS.readFile('/app/apartment.json',{encoding:'utf8'})); delete X['import']; }catch(e){ return null; } try{ F=JSON.parse(py.FS.readFile('/app/furnish.json',{encoding:'utf8'})); }catch(e){}
+    return {v:1,apartment:X,furnish:F,saves:STORE}; }
+  function cloudSoon(){ if(!ME||!sb||!site||!site.index||!STKEY)return; clearTimeout(cloudT); cloudT=setTimeout(cloudSave,2000); }
+  async function cloudSave(){ if(!ME||!sb||!STKEY)return; var D=await cloudPayload(); if(!D)return; var key=cloudKey||STKEY;
+    var r=await sb.from('designs').upsert({user_id:ME.id,key:key,name:A.name||(D.apartment&&D.apartment.name)||'My apartment',data:D,updated_at:new Date().toISOString()},{onConflict:'user_id,key'});
+    if(r.error)console.warn('cloud save',r.error.message); }
+  async function acctList(){ var box=$('aclist'); box.textContent='Loading your designs…'; var r=await sb.from('designs').select('key,name,updated_at').order('updated_at',{ascending:false});
+    box.textContent=''; if(r.error){ box.textContent='Your designs could not be loaded: '+r.error.message; return; }
+    if(!r.data.length){ box.textContent='No designs yet: drop a drawing, and the design you make is kept here as you work.'; return; }
+    r.data.forEach(function(d){ var b=document.createElement('button'), n=document.createElement('span'), w=document.createElement('small'); n.textContent=d.name||'My apartment';
+      w.textContent=new Date(d.updated_at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); b.appendChild(n); b.appendChild(w); b.type='button';
+      b.addEventListener('click',function(){ $('acctdlg').close(); cloudOpen(d.key); }); box.appendChild(b); }); }
+  async function cloudOpen(key){ var r=await sb.from('designs').select('data,name').eq('key',key).single(); if(r.error||!r.data){ alert('That design could not be opened.'); return; }
+    cloudKey=key; await openDesign(r.data.data,true); }
+  function acctUI(){ $('acout').hidden=!!ME; $('acin').hidden=!ME; $('acttl').textContent=ME?'Your designs':'Keep your designs';
+    if(ME){ $('acwho').textContent='Signed in as '+(ME.email||'you')+'. Each design saves itself here as you work.'; acctList(); } }
+  if(SB_ON){ acctShow();
+    $('acct').addEventListener('click',async function(){ try{ await sbInit(); }catch(e){ alert('Sign-in is not available right now: '+e.message); return; } acctUI(); $('acctdlg').showModal(); });
+    $('acclose').addEventListener('click',function(){ $('acctdlg').close(); });
+    var back=location.origin+location.pathname;
+    async function keepForReturn(){ if(site&&site.index){ var D=await cloudPayload(); if(D)try{ sessionStorage.setItem('apt-return',JSON.stringify({key:STKEY,name:A.name,d:D})); }catch(e){} } }   // the sign-in page takes her away: what she made comes back with her
+    $('acgoogle').addEventListener('click',async function(){ await keepForReturn(); var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}}); if(r.error)$('acsay').textContent=r.error.message; });
+    $('acmail').addEventListener('submit',async function(e){ e.preventDefault(); await keepForReturn(); var r=await sb.auth.signInWithOtp({email:$('acemail').value.trim(),options:{emailRedirectTo:back}});
+      $('acsay').textContent=r.error?r.error.message:'Sent. Open the link in that email on this device to sign in.'; });
+    $('acout2').addEventListener('click',async function(){ await sb.auth.signOut(); ME=null; acctShow(); acctUI(); });
+    var sbP=null; function sbInit(){ return sbP||(sbP=sbLoad().then(function(){ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});
+      sb.auth.onAuthStateChange(function(ev,ses){ ME=ses&&ses.user||null; acctShow(); if(ME){ var ret=null; try{ ret=JSON.parse(sessionStorage.getItem('apt-return')||'null'); sessionStorage.removeItem('apt-return'); }catch(e){}
+          if(ret&&ret.d&&!(site&&site.index)){ cloudKey=ret.key; openDesign(ret.d,true).then(cloudSave); } else cloudSoon(); } });
+      return sb.auth.getSession().then(function(r){ ME=r.data&&r.data.session&&r.data.session.user||null; acctShow(); }); })); }
+    if(/[?&]code=|access_token=|apt-return/.test(location.href)||Object.keys(localStorage).some(function(k){ return /^sb-.*-auth-token$/.test(k); })||sessionStorage.getItem('apt-return'))sbInit().catch(function(){});   // signed in before: quietly back
+  }
   window.STUDIO={ready:function(){ return !!(site&&site.index)&&!building&&!furnishing; },photos:function(){ return A.photos||0; },A:A,qid:function(){ return QS[QI]&&QS[QI].id; }};
 })();
 </script>

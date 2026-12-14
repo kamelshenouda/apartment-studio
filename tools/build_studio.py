@@ -86,6 +86,9 @@ def main():
     json.dump({k: v for k, v in brief.CHOICES.items()}, open(os.path.join(out, 'choices.json'), 'w'))
     page = open(os.path.join(HERE, 'studio_template.html'), encoding='utf-8').read().replace('{{SHOWCASE}}', showcase())
     page = page.replace('{{STORY_URL}}', json.dumps(os.environ.get('APT_STORY_URL', '').strip())[1:-1])
+    # accounts (Supabase): the project's address and its publishable key, both public by design; empty leaves sign-in out
+    page = page.replace('{{SUPABASE_URL}}', json.dumps(os.environ.get('APT_SUPABASE_URL', '').strip())[1:-1])
+    page = page.replace('{{SUPABASE_KEY}}', json.dumps(os.environ.get('APT_SUPABASE_KEY', '').strip())[1:-1])
     open(os.path.join(SITE, 'studio.html'), 'w', encoding='utf-8').write(page)
     open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8').write(page)   # the template's own site opens on the studio; its example is the finished home
     print('wrote site/studio.html and site/studio/:', len(TOOLS), 'tools,', len(lib), 'library files')
