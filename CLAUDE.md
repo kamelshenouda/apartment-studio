@@ -89,6 +89,10 @@ When the owner asks for this (or anything like it), go through these steps in or
     `<prefix>-copies` in the browser (`cpReg` builds it from its plan, with `copyOf`). `peOpen` and `setFurnish` on a plan
     start a new copy (`cpNew`); `cpDrop` deletes one, `cpBar` is its Rename · Delete bar in the panel. The plan page's part is in `plan_trial.js` (tabs, Edit, Rename, New copy, Delete). Never
     let an edit reach a plan itself.
+  - **Walls at an angle.** A plan record `{'k': 'wall', 'poly', 'line', 't', 'openings'}` is a slanted wall: the
+    plan draws it with `slant_wall`, the 3D with `slant3d` (prisms), `plan2d` lists it under `sl`, and the editor keeps
+    it in the trial's `sl` (`peSl`): picked whole, taken out (`gone`), or given a window (`slAddWin`, `slWinEdit`). Its
+    openings run along the centre line from its start. `optPlan` writes it back as the same record.
   - **Doors and windows.** A door's `kind` is empty (hinged), `slide` (pocket), `slide2` (two parting leaves), `wall`
     (on the face), `screen` (oak slats on the face) or `open`. `peSlides`, `peNoSwing` and `peDoorOk` say how one behaves;
     `peBuildPocket` builds the wall a pocket needs. A window is an opening `[a0,a1,'win',src,{s,h}]` in its wall:

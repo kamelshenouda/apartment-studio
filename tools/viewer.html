@@ -714,7 +714,7 @@ h3{font-weight:600}
       <div class="pebar" role="toolbar" aria-label="Plan tools"><b class="pet" id="petitle"></b>
         <div class="pegrp"><button type="button" data-tool="sel" title="Move walls and doors (V)">Move</button><button type="button" data-tool="wall" title="Draw a wall (W)">+ Wall</button><button type="button" data-tool="door" title="Put a door in a wall (D)">+ Door</button><span class="pedk" id="pedk" hidden role="group" aria-label="Kind of door"><button type="button" data-dk="hinged" aria-pressed="true">Hinged</button><button type="button" data-dk="slide">Pocket</button><button type="button" data-dk="slide2">Pocket ×2</button><button type="button" data-dk="wall">On the wall</button><button type="button" data-dk="screen">Oak screen</button><button type="button" data-dk="open">Open</button></span><button type="button" data-tool="win" title="Put a window in a wall (N)">+ Window</button><button type="button" data-tool="meas" title="Measure between two points (M)" aria-label="Measure">↔</button><button type="button" id="pecatb" aria-pressed="false" aria-controls="pecat" title="The catalogue: furniture, kitchen, bathroom and more, at standard sizes (F)">+ Furniture</button></div>
         <div class="pegrp"><button type="button" id="peundo" title="Undo (Ctrl+Z, ⌘Z)" aria-label="Undo">↶</button><button type="button" id="peredo" title="Redo (Shift+Ctrl+Z)" aria-label="Redo">↷</button></div>
-        <div class="pegrp"><button type="button" id="pedims" aria-pressed="true" title="Overall dimensions, scale bar and north">Dims</button><button type="button" id="pefurn" aria-pressed="true" title="Show the furniture on the plan">Furniture</button><button type="button" id="peareas" aria-pressed="false" title="The area of every room, and the total">Areas</button><button type="button" id="pesave" title="Save this plan as a picture">Save</button><button type="button" id="pesend" title="Send your trial to Claude: what changed, in an architect's terms, with the exact data">Send to Claude</button></div>
+        <div class="pegrp"><button type="button" id="pedims" aria-pressed="true" title="Overall dimensions, scale bar and north">Dims</button><button type="button" id="pefurn" aria-pressed="true" title="Show the furniture on the plan">Furniture</button><button type="button" id="peareas" aria-pressed="false" title="The area of every room, and the total">Areas</button><button type="button" id="pesave" title="Export this plan as a picture or a CAD file (DXF). Your changes save themselves as you go.">Export</button><button type="button" id="pesend" title="Send your trial to Claude: what changed, in an architect's terms, with the exact data">Send to Claude</button></div>
         <button type="button" id="pereset" title="Clear every change in this copy (it asks first)">Clear my changes</button>
         <button type="button" id="pe3dx" hidden>See it in 3D</button>
         <button type="button" class="pri" id="pe3d">See it in 3D</button></div>
@@ -867,6 +867,7 @@ function peFromPlan(k){ var O=PE_ORIG[k]||ALL.layouts[k], P=O.plan2d;
   P.doors.forEach(function(d){ if(d.line==null)return; var L=T.lines[d.line], h=L.o==='h';
     var hA=h?d.hinge[0]:d.hinge[1], sA=h?d.shut[0]:d.shut[1], lC=h?d.leaf[1]:d.leaf[0], hC=h?d.hinge[1]:d.hinge[0];
     T.doors.push({line:L.id,at:hA,sa:sA>hA?1:-1,ss:lC>hC?1:-1,w:Math.round(Math.abs(sA-hA)*10)/10,cls:d.cls,src:d.src}); });
+  T.sl=peClone(P.sl||[]);
   T.lines.forEach(function(L){ L.ops.forEach(function(op){ if(op[2]!=='door')return;          // an opening with no door: a passage
     var has=T.doors.some(function(d){ var o=peDoorOp(d); return d.line===L.id&&o[0]<op[1]-1&&o[1]>op[0]+1; }); if(!has)op[2]='gap'; }); });
   peSyncOps(T); peSplitAll(T); return T; }
@@ -906,12 +907,13 @@ function peSyncOps(T){ T.lines.forEach(function(L){ L.ops=L.ops.filter(function(
 // each room measured from the walls themselves: the floor inside its walls, doors shut, on a 5 cm grid, so a room
 // that a moved wall has made L-shaped, or a new wall has cut, has its true area. Open passages join rooms; where two
 // rooms share one open space (or the walls don't close), each keeps its drawn size.
-function peRoomInfo(T){ var key=JSON.stringify([T.lines,T.rooms]); if(PE.riKey===key)return PE.ri;
+function peRoomInfo(T){ var key=JSON.stringify([T.lines,T.rooms,T.sl]); if(PE.riKey===key)return PE.ri;
   // a grid whose lines are the walls' own edges, so every cell is all floor or all wall and the sums are exact
   var bd=(PE_ORIG[LAYOUT]||SCENE).bounds||[0,0,1800,1650], rects=[];
   T.lines.forEach(function(L){ var a=L.a[0]; L.ops.forEach(function(op){ if(op[2]==='gap'){ if(op[0]>a)rects.push(L.o==='h'?[a,L.c[0],op[0],L.c[1]]:[L.c[0],a,L.c[1],op[0]]); a=Math.max(a,op[1]); } });
     if(L.a[1]>a)rects.push(L.o==='h'?[a,L.c[0],L.a[1],L.c[1]]:[L.c[0],a,L.c[1],L.a[1]]); });
   ((PE_ORIG[LAYOUT]||SCENE).plan2d.cols||[]).forEach(function(c){ rects.push(c); });
+  slRects(T).forEach(function(c){ rects.push(c); });
   rects=rects.map(function(r){ return r.map(Math.round); });               // whole centimetres: a hairline gap neither joins nor splits rooms
   function axis(i0,i1,lo,hi){ var v={}; v[lo]=1; v[hi]=1; rects.forEach(function(r){ v[r[i0]]=1; v[r[i1]]=1; }); return Object.keys(v).map(Number).sort(function(p,q){ return p-q; }); }
   var xs=axis(0,2,bd[0]-30,bd[2]+30), ys=axis(1,3,bd[1]-30,bd[3]+30), nx=xs.length-1, ny=ys.length-1, g=new Int16Array(nx*ny);
@@ -946,6 +948,7 @@ function pe3dScene(k,T){
   P.lines.forEach(function(L){ L.src.forEach(function(ri){ kill[ri]=1; }); L.ops.forEach(function(op){ if(op[2]!=='door'&&op[3]!=null)keep[op[3]]=1; }); });
   P.doors.forEach(function(d){ if(d.line!=null)kill[d.src]=1; });
   P.zones.forEach(function(z){ kill[z[5]]=1; });
+  (P.sl||[]).forEach(function(S){ S.src.forEach(function(ri){ kill[ri]=1; }); });
   var wkill={}, tws={}; T.lines.forEach(function(L){ L.ops.forEach(function(op){ if(op[2]==='win'&&op[3]!=null){ tws[op[3]]=1; if(op[4])wkill[op[3]]=1; } }); });   // a window changed or taken out: its design pieces go
   P.lines.forEach(function(L){ L.ops.forEach(function(op){ if(op[2]==='win'&&op[3]!=null&&!tws[op[3]])wkill[op[3]]=1; }); });
   function gone(o){ return o.s!=null&&((kill[o.s]&&!keep[o.s])||wkill[o.s]); }
@@ -975,6 +978,7 @@ function pe3dScene(k,T){
         along(L,op[0]+4,op[1]-4,mc-1,mc+1,z0+4,z1-4,'glass'); if(z0>2)along(L,op[0]-3,op[1]+3,L.c[0]-3,L.c[1]+3,z0-3,z0,'stone');
         var wb=add.slice(n0).map(function(it){ return it.b; }); if(wb.length)winPcs.push({n:'Window',mt:Math.round(op[1]-op[0])+' × '+Math.round(wm.h)+' cm, sill '+Math.round(wm.s)+' cm · aluminium frame, clear glass',b:[Math.min.apply(0,wb.map(function(b){return b[0];})),Math.min.apply(0,wb.map(function(b){return b[1];})),z0,Math.max.apply(0,wb.map(function(b){return b[3];})),Math.max.apply(0,wb.map(function(b){return b[4];})),z1]}); } });
     if(L.a[1]>a)along(L,a,L.a[1],L.c[0],L.c[1],0,CEIL,'wall',null,'wall'); });
+  sl3d(T,box,function(q,z0,z1,m,g){ if(q.length<3||z1-z0<.5)return; var it={t:'p',p:q.map(function(p){ return [Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]; }),z:[z0,z1],m:m}; if(g)it.g=g; add.push(it); },CEIL,HEAD);
   (T.zones||peZones(P)).forEach(function(z){ var r=z.r, f=box(r[0],r[1],r[2],r[3],0,1,{pri:'oakfloor',wetz:'stone'}[z.k]||'porcelain',z.v,'floor'); if(f)f.zn=z.k;
     box(r[0],r[1],r[2],r[3],CEIL-1,CEIL,'ceiling',z.v,'ceiling'); });
   var pieces=O.pieces.map(function(p){ if(gone(p))return {n:'',b:[0,0,-99,0,0,-98]}; var d=p.s!=null&&T.shift[p.s];
@@ -1177,6 +1181,50 @@ function peAddWin(T,L,a){ var hd=PE_ORIG[LAYOUT].plan2d.head, w=120, op=[Math.ro
   if(op[0]<L.a[0]+5||op[1]>L.a[1]-5||L.ops.some(function(o){ return o[0]<op[1]+5&&o[1]>op[0]-5; }))return 'There is no room for a window there (120 cm, clear of the ends and other openings).';
   L.ops.push(op); L.ops.sort(function(p,q){ return p[0]-q[0]; }); PE.sel={t:'win',line:L.id,a:op[0]}; return ''; }
 function peDelWin(T,line,a){ var w=peWinAt(T,line,a); if(!w)return 'That window is gone.'; w.L.ops.splice(w.L.ops.indexOf(w.op),1); return ''; }
+// walls at their own angle (a slanted bay): kept whole, picked, taken out, or given a window; their openings run along
+// the centre line from its start, [a0,a1,'win',src,{s,h}]
+function peSl(T){ if(!T.sl)T.sl=peClone(((PE_ORIG[LAYOUT]||ALL.layouts[LAYOUT]||{}).plan2d||{}).sl||[]); return T.sl; }
+function slById(T,id){ return peSl(T).filter(function(S){ return S.id===id; })[0]||null; }
+function slGeo(S){ var x0=S.line[0][0], y0=S.line[0][1], dx=S.line[1][0]-x0, dy=S.line[1][1]-y0, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len;
+  var pr=S.poly.map(function(p){ return (p[0]-x0)*ux+(p[1]-y0)*uy; });
+  return {x0:x0,y0:y0,ux:ux,uy:uy,nx:-uy,ny:ux,len:len,lo:Math.min.apply(0,pr),hi:Math.max.apply(0,pr),
+    P:function(a,o){ return [x0+ux*a-uy*o,y0+uy*a+ux*o]; }, pr:function(p){ return (p[0]-x0)*ux+(p[1]-y0)*uy; }}; }
+function slClip(poly,G,s0,s1){ var pts=poly.map(function(p){ return [p[0],p[1]]; });
+  [[s0,1],[s1,-1]].forEach(function(c){ if(!pts.length)return; var lim=c[0], sg=c[1], out=[];
+    function keep(p){ return (G.pr(p)-lim)*sg>=0; } function cross(a,b){ var pa=G.pr(a), pb=G.pr(b), t=(lim-pa)/(pb-pa); return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]; }
+    for(var i=0;i<pts.length;i++){ var a=pts[(i+pts.length-1)%pts.length], b=pts[i], ka=keep(a), kb=keep(b); if(kb){ if(!ka)out.push(cross(a,b)); out.push(b); } else if(ka)out.push(cross(a,b)); }
+    pts=out; }); return pts.length>2?pts:[]; }
+function slQuad(G,a0,a1,o0,o1){ return [G.P(a0,o0),G.P(a1,o0),G.P(a1,o1),G.P(a0,o1)]; }
+function slSegs(S,G){ var cur=G.lo-1, out=[]; S.ops.slice().sort(function(p,q){ return p[0]-q[0]; }).forEach(function(o){ if(o[0]>cur)out.push([cur,o[0]]); cur=Math.max(cur,o[1]); }); if(cur<G.hi+1)out.push([cur,G.hi+1]); return out; }
+function slWinAt(T,id,a){ var S=slById(T,id); if(!S)return null; var op=S.ops.filter(function(o){ return o[2]==='win'&&Math.abs(o[0]-a)<.6; })[0]; return op?{S:S,op:op}:null; }
+function slInner(S){ var G=slGeo(S), a=Math.max(G.lo,0), b=Math.min(G.hi,G.len); return [a+S.t/2+5,b-S.t/2-5]; }   // where a window can go: clear of the walls at its ends
+function slAddWin(T,S,at){ var hd=PE_ORIG[LAYOUT].plan2d.head, r=slInner(S), w=Math.min(120,Math.floor((r[1]-r[0])/5)*5); if(w<30)return 'This wall is too short for a window.';
+  var a0=Math.min(Math.max(at-w/2,r[0]),r[1]-w), op=[Math.round(a0*10)/10,Math.round((a0+w)*10)/10,'win',null,{s:90,h:hd-90}];
+  if(S.ops.some(function(o){ return o[0]<op[1]+5&&o[1]>op[0]-5; }))return 'There is no room for another window there.';
+  S.ops.push(op); S.ops.sort(function(p,q){ return p[0]-q[0]; }); PE.sel={t:'slw',id:S.id,a:op[0]}; return ''; }
+function slWinEdit(T,id,a,f){ var w=slWinAt(T,id,a); if(!w)return 'That window is gone.'; var S=w.S, op=w.op, was=op.slice(0,2), m=JSON.parse(JSON.stringify(op[4]||{s:90,h:120})), CE=PE_ORIG[LAYOUT].plan2d.ceil, r=slInner(S);
+  f(op,m); var err=op[1]-op[0]<30?'A window is at least 30 cm wide.':op[0]<r[0]-.5||op[1]>r[1]+.5?'It would reach the end of the wall.':S.ops.some(function(o){ return o!==op&&o[0]<op[1]+5&&o[1]>op[0]-5; })?'It would run into another opening in this wall.':
+    m.s<0?'The sill can\'t go below the floor.':m.h<30?'A window is at least 30 cm tall.':m.s+m.h>CE-10?'It would reach the ceiling ('+CE+' cm): keep its head 10 cm below.':'';
+  if(err){ op[0]=was[0]; op[1]=was[1]; return err; } op[4]=m; if(PE.sel&&PE.sel.t==='slw'&&PE.sel.id===id)PE.sel.a=op[0]; return ''; }
+function slDraw(g,T,k){ var selId=PE.sel&&(PE.sel.t==='sl'||PE.sel.t==='slw')?PE.sel.id:null;
+  peSl(T).forEach(function(S){ if(S.gone)return; var G=slGeo(S), sel=selId===S.id&&PE.sel.t==='sl', cls='pe-wall'+(S.lock?' lock':'')+(sel?' on':'')+(!sel&&PE.hovSl===S.id?' hov':'');
+    var pth=function(q){ return 'M'+q.map(function(p){ return p[0]+' '+p[1]; }).join('L')+'Z'; };
+    slSegs(S,G).forEach(function(sg){ var q=slClip(S.poly,G,sg[0],sg[1]); if(q.length)el('path',{d:pth(q),class:cls,fill:S.lock?'url(#pehatch)':null,'data-sl':S.id},g); });
+    S.ops.forEach(function(op){ if(op[2]!=='win')return; var wsl=PE.sel&&PE.sel.t==='slw'&&PE.sel.id===S.id&&Math.abs(PE.sel.a-op[0])<.6;
+      el('path',{d:pth(slQuad(G,op[0],op[1],-S.t/2,S.t/2)),class:'pe-win ed'+(wsl?' on':''),'data-slw':S.id+':'+op[0]},g);
+      var a=G.P(op[0],0), b=G.P(op[1],0); el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'pe-glass'},g);
+      var hp=Math.max(6,(PE.coarse?14:8)*k); el('path',{d:pth(slQuad(G,op[0],op[1],-S.t/2-hp,S.t/2+hp)),class:'pe-hit','data-slw':S.id+':'+op[0]},PE._wtop||(PE._wtop=el('g',{}))); });
+    var pad=Math.max(S.t/2,(PE.coarse?16:8)*k); el('path',{d:pth(slQuad(G,G.lo,G.hi,-pad,pad)),class:'pe-hit','data-sl':S.id},g);
+    if(sel){ var fs=Math.max(11,13*k), m=G.P((G.lo+G.hi)/2,-S.t/2-Math.max(18,fs*1.3)); peTag(g,m[0],m[1],Math.round(G.hi-G.lo)+'',fs,false,''); } }); }
+function slRects(T){ var out=[]; peSl(T).forEach(function(S){ if(S.gone)return; var G=slGeo(S), st=Math.max(3,S.t/3), h=S.t/2;   // for measuring rooms: the slanted wall as small squares along it
+  for(var a=G.lo;a<=G.hi;a+=st){ if(S.ops.some(function(o){ return o[2]==='gap'&&a>o[0]&&a<o[1]; }))continue; var c=G.P(a,0); out.push([c[0]-h,c[1]-h,c[0]+h,c[1]+h]); } }); return out; }
+function sl3d(T,box3,poly3,CEIL,HEAD){ peSl(T).forEach(function(S){ if(S.gone)return; var G=slGeo(S), t=S.t;
+  slSegs(S,G).forEach(function(sg){ poly3(slClip(S.poly,G,sg[0],sg[1]),0,CEIL,'wall','wall'); });
+  S.ops.forEach(function(o){ var part=slClip(S.poly,G,o[0],o[1]), w=o[2]==='win'&&o[4];
+    if(!w){ poly3(part,HEAD,CEIL,'wall','wall'); return; }
+    var z0=w.s, z1=w.s+w.h; poly3(part,0,z0,'wall','wall'); poly3(part,z1,CEIL,'wall','wall');
+    poly3(slQuad(G,o[0],o[1],-3,3),z0,z0+4,'frame'); poly3(slQuad(G,o[0],o[1],-3,3),z1-4,z1,'frame'); poly3(slQuad(G,o[0],o[0]+4,-3,3),z0,z1,'frame'); poly3(slQuad(G,o[1]-4,o[1],-3,3),z0,z1,'frame');
+    poly3(slQuad(G,o[0]+4,o[1]-4,-1,1),z0+4,z1-4,'glass'); if(z0>2)poly3(slQuad(G,o[0]-3,o[1]+3,-t/2-3,t/2+3),z0-3,z0,'stone'); }); }); }
 function peInSide(T,L){ var r=T.rooms.some(function(q){ var b=q.r; return L.o==='h'?Math.abs(b[1]-L.c[1])<20:Math.abs(b[0]-L.c[1])<20; }); return r?1:-1; }   // the face of a wall that looks into a room
 function peGapsAt(T,L,o,side){ var lo=L.a[0], hi=L.a[1];
   T.lines.forEach(function(M){ if(M.o===L.o||M.a[0]>L.c[1]+2||M.a[1]<L.c[0]-2)return; if(side<0&&!(M.a[0]<L.c[0]-1))return; if(side>0&&!(M.a[1]>L.c[1]+1))return;
@@ -4241,7 +4289,7 @@ function peToPlan(cx,cy){ var r=peSvg.getBoundingClientRect(); return [PE.view.x
 function peOpen(on){
   if(on===PE.on)return;
   if(on&&!cpIs(LAYOUT)&&PE_ORIG[LAYOUT]){ if(document.getElementById('cpch'))return; var cw=ALL.layouts[LAYOUT].name; cpChoose(LAYOUT,function(id,nw){ setLayout(id); toast('',cw+' stays as designed: you are '+(nw?'working on a new copy, ':'carrying on with ')+ALL.layouts[id].name); peOpen(true); }); return; }   // the designs are locked: changes go into a copy
-  PE.on=on; peEl.hidden=!on; appEl.classList.toggle('pefull',!!on); try{ if(window.parent!==window)window.parent.postMessage({studioFull:!!on},'*'); }catch(e){}   // the studio gives the editor the whole screen   // the plan editor takes the whole screen; the panel comes back with the 3D document.getElementById('z2d').setAttribute('aria-pressed',String(on));
+  PE.on=on; peEl.hidden=!on; appEl.classList.toggle('pefull',!!on); try{ if(window.parent!==window)window.parent.postMessage({studioFull:!!on,id:LAYOUT,edited:!on&&cpIs(LAYOUT)&&peHas(LAYOUT)},'*'); }catch(e){}   // the studio gives the editor the whole screen   // the plan editor takes the whole screen; the panel comes back with the 3D document.getElementById('z2d').setAttribute('aria-pressed',String(on));
   if(on){ if(!PE_ORIG[LAYOUT]){ toast('','This plan has no editable walls'); PE.on=false; peEl.hidden=true; return; }
     if(!PE.told){ PE.told=1; toast('','Change the plan as you like: drag a wall to move it, tap + Door or + Window to add one, then 3D to see it. Your drawing stays as it was.'); }
     peEl.style.left=(panelCover()||0)+'px'; PE.sel=null; PE.fr=null; PE.place=null; PE.placeAt=null; PE.undo=[]; PE.redo=[]; peFit(); peDraw(); peTool('sel'); if(window.parent!==window)setTimeout(function(){ if(PE.on){ peFit(); peDraw(); } },400); }
@@ -4343,6 +4391,7 @@ function peDraw(){ if(!PE.on)return; var T=peT(), r=peSvg.getBoundingClientRect(
     if(L.a[1]>a)seg(a,L.a[1]);
     var hit=peLineBox(L), pad=Math.max(4,(PE.coarse?16:8)*k)-(L.c[1]-L.c[0])/2; pad=Math.max(0,pad);   // an easier target than the wall itself (more so for a finger)
     el('rect',{x:hit[0]-(L.o==='v'?pad:0),y:hit[1]-(L.o==='h'?pad:0),width:hit[2]-hit[0]+(L.o==='v'?pad*2:0),height:hit[3]-hit[1]+(L.o==='h'?pad*2:0),class:'pe-hit','data-wall':L.id},g); });
+  slDraw(g,T,k);
   T.doors.forEach(function(d,i){ var p=peDoorPts(T,d), L=peLine(T,d.line), sel=PE.sel&&PE.sel.t==='door'&&PE.sel.i===i, sw=d.sa*d.ss*(L.o==='h'?1:-1)>0?1:0;
     var dg=el('g',{class:'pe-door'+(sel?' on':'')+(L.lock?' lock':''),'data-door':i},g);
     if(d.kind==='slide'||d.kind==='slide2'){ var mc=(L.c[0]+L.c[1])/2, op1=peDoorOp(d);     // a pocket door: the leaf in the wall, its pocket dashed (two leaves: both pockets)
@@ -4421,6 +4470,8 @@ function peHintText(T){ var D=PE.drag;
   if(D&&D.t==='wall'&&D.stop)return 'Stopped: '+D.stop.why+' · release keeps it here · Esc cancels';
   if(D&&D.t==='wall'&&D.moved)return 'Moving the wall · '+(D.done>0?'+':D.done<0?'−':'')+Math.abs(D.done)+' cm · walls joined to it follow · Esc cancels';
   if(D&&(D.t==='wn'||D.t==='wnr'))return D.err?'Stopped: '+D.err+' · Esc cancels':D.t==='wn'?'Moving the window along its wall (5 cm steps; Alt 1 cm) · Esc cancels':'Window width · the other end stays · Esc cancels';
+  if(PE.sel&&PE.sel.t==='sl'&&!D)return 'Wall at an angle · put a window in it, or Delete takes it out';
+  if(PE.sel&&PE.sel.t==='slw'&&!D)return 'Window · type its width, sill and height below · Delete takes it out';
   if(PE.sel&&PE.sel.t==='win'&&!D)return 'Window · drag it along its wall · drag a dot to change its width · type its width, sill and height below · Delete takes it out';
   if(D&&D.t==='dw')return D.stopw?'Stopped at '+Math.round(T.doors[D.i].w)+' cm: '+D.stopw+' · Esc cancels':'Door width · '+Math.round(T.doors[D.i].w)+' cm · the other end stays · Esc cancels';
   if(D&&D.t==='door'&&D.moved)return (D.err?'Not there: '+D.err+' · ':D.free?'Bring it onto a wall · ':'')+'Moving the door along its wall · drag it onto another wall to move it there · Esc cancels';
@@ -5270,6 +5321,25 @@ function peSelUI(){ var T=peT(), s=PE.sel; peSel.innerHTML=''; peSel.hidden=!s||
     var run=peRun(T,L); if(ids.length===1&&run.length>1)btn('⟷ Whole run',function(){ PE.sel={t:'wall',id:L.id,ids:run.map(function(q){ return q.id; })}; peDraw(); },false,'Pick every wall in this straight line (or double-click)');
     if(ids.length>1)btn('Just this one',function(){ PE.sel={t:'wall',id:L.id,ids:[L.id]}; peDraw(); },false,'Back to the one wall');
     if(!any)btn('Delete',function(){ peDo(function(T){ var e=''; ids.forEach(function(id){ var q=peLine(T,id); if(q)e=e||peDelWall(T,q); }); return e; }) && (PE.sel=null, peDraw()); }).className='danger'; }
+  if(s.t==='sl'){ var S=slById(T,s.id); if(!S||S.gone){ peSel.hidden=true; return; } var G=slGeo(S);
+    lab((S.lock?'Façade wall':'Wall')+' at an angle · '+Math.round(S.t)+' cm · '+((G.hi-G.lo)/100).toFixed(2)+' m long');
+    btn('Put a window in it',function(){ var r=slInner(S); peDo(function(T){ return slAddWin(T,slById(T,s.id),(r[0]+r[1])/2); }); },false,'A window in the middle of this wall; then set its size');
+    var w=S.ops.filter(function(o){ return o[2]==='win'; }).length, r0=slInner(S);
+    if(!w&&r0[1]-r0[0]>=60)btn('Make it all window',function(){ var hd=PE_ORIG[LAYOUT].plan2d.head; peDo(function(T){ var q=slById(T,s.id), r=slInner(q); q.ops=q.ops.filter(function(o){ return o[2]!=='win'; }); q.ops.push([Math.round(r[0]*10)/10,Math.round(r[1]*10)/10,'win',null,{s:90,h:hd-90}]); PE.sel={t:'slw',id:q.id,a:q.ops[q.ops.length-1][0]}; return ''; }); },false,'A window across the whole wall, clear of the walls at its ends');
+    btn('Delete',function(){ peDo(function(T){ var q=slById(T,s.id); if(q)q.gone=1; return ''; }) && (PE.sel=null, peDraw()); },false,S.lock?'Take this wall out: the room opens to the outside here':'Take this wall out').className='danger';
+    if(S.lock){ var nt0=document.createElement('small'); nt0.className='penote'; nt0.textContent='A change to the façade: it needs the building\'s approval before it is built.'; peSel.appendChild(nt0); }
+    return; }
+  if(s.t==='slw'){ var SW=slWinAt(T,s.id,s.a); if(!SW){ peSel.hidden=true; return; } var so=SW.op, sm=so[4]||{s:90,h:120}, sw0=Math.round(so[1]-so[0]), shd=PE_ORIG[LAYOUT].plan2d.head;
+    var swd=function(f){ peDo(function(T){ return slWinEdit(T,s.id,PE.sel.a,f); }); };
+    lab('Window · '+sw0+' × '+Math.round(sm.h)+' cm · sill '+Math.round(sm.s)+' cm'+(SW.S.lock?' · façade':''));
+    num('W',sw0,function(v){ swd(function(op){ var c=(op[0]+op[1])/2; op[0]=Math.round((c-v/2)*10)/10; op[1]=op[0]+v; }); },'Width, cm (it stays centred)');
+    num('Sill',Math.round(sm.s),function(v){ swd(function(op,m){ m.s=v; }); },'Sill height above the floor, cm');
+    num('H',Math.round(sm.h),function(v){ swd(function(op,m){ m.h=v; }); },'Height of the window, cm (the sill stays)');
+    [[90,shd-90,'Standard','Sill at 90 cm, head in line with the doors'],[0,shd,'Floor to head','Full height, from the floor to the door head'],[165,shd-165,'High strip','Sill at 165 cm: light and privacy']].forEach(function(o){
+      btn(o[2],function(){ swd(function(op,m){ m.s=o[0]; m.h=o[1]; }); },Math.round(sm.s)===o[0]&&Math.round(sm.h)===o[1],o[3]); });
+    btn('Full width',function(){ swd(function(op){ var r=slInner(SW.S); op[0]=Math.round(r[0]*10)/10; op[1]=Math.round(r[1]*10)/10; }); },false,'Across the whole wall, clear of the walls at its ends');
+    btn('Delete',function(){ peDo(function(T){ var q=slWinAt(T,s.id,s.a); if(!q)return 'That window is gone.'; q.S.ops.splice(q.S.ops.indexOf(q.op),1); return ''; }) && (PE.sel=null, peDraw()); },false,'Take the window out: the wall is built up').className='danger';
+    return; }
   if(s.t==='win'){ var WSp=peWinAt(T,s.line,s.a); if(!WSp){ peSel.hidden=true; return; } var Lp=WSp.L, opp=WSp.op, mp=peWinSH(LAYOUT,opp), hzp=Lp.o==='h', gpw=peGapsAt(T,Lp,[opp[0],opp[1]],peInSide(T,Lp)), wd0=Math.round(opp[1]-opp[0]), hd0=PE_ORIG[LAYOUT].plan2d.head;   // a window: its sizes, where it sits, and the usual choices
     var wed=function(f){ peDo(function(T){ return peWinEdit(T,s.line,PE.sel.a,f); }); };
     lab('Window · '+wd0+' × '+Math.round(mp.h)+' cm · sill '+Math.round(mp.s)+' cm'+(Lp.lock?' · façade':''));
@@ -5340,6 +5410,12 @@ peSvg.addEventListener('pointerdown',function(e){ if(e.button>0)return; peSvg.se
       PE.drag={t:'rs',id:rq.id,ids:[rq.id],h:rh,x0:rq.x,y0:rq.y,w0:RD0.w,d0:RD0.d,r:rq.r||0,base:JSON.stringify(fList()),moved:false,wk:wk}; return; } }
   var wt=tg.getAttribute&&tg.getAttribute('data-w'), ww=wt&&(PE.W||[]).filter(function(q){ return q.t===wt; })[0]; if(wt&&!(ww&&ww.pc&&pfGet(ww.pc)&&PE.tool==='sel')){ PE.drag=null; peWarnShow(wt); return; }      // a warning's mark: its card (on a piece, a click opens it and a drag moves the piece)
   if(PE.tool==='meas'){ var mp=peMeasPt(T,p,PE.mA); if(!PE.mA){ PE.mA=mp; PE.mLive=mp; } else { PE.measures=(PE.measures||[]).concat([[PE.mA,mp]]).slice(-4); PE.mA=null; } peDraw(); return; }
+  var slw=tg.getAttribute&&tg.getAttribute('data-slw'), slid=tg.getAttribute&&tg.getAttribute('data-sl');     // a wall at its own angle, or a window in one
+  if(slw&&PE.tool==='sel'){ var sp2=slw.split(':'); PE.sel={t:'slw',id:sp2[0],a:+sp2[1]}; PE.drag=null; peDraw(); return; }
+  if((slid||slw)&&(PE.tool==='win'||PE.tool==='door')){ var S0=slById(T,slid||slw.split(':')[0]);
+    if(PE.tool==='door'){ toast('','A door goes in a straight wall: this one is at an angle'); return; }
+    if(S0&&peDo(function(T){ return slAddWin(T,slById(T,S0.id),slGeo(S0).pr(p)); })){ peTool('sel'); peDraw(); } return; }
+  if(slid&&PE.tool==='sel'){ var S1=slById(T,slid); PE.sel={t:'sl',id:slid}; PE.drag=null; if(S1&&S1.lock)toast('','The façade: it stays where it is. You can put a window in it'); peDraw(); return; }
   var pcEl=PE.tool==='sel'&&tg.closest&&tg.closest('[data-pc]'), und=PE.tool==='sel'&&!pcEl&&tg.getAttribute('data-dh')==null&&!/pe-r[nd]/.test(tg.getAttribute('class')||'')?(wt?pfGet(ww.pc):pfUnder(T,p[0],p[1],wid)):null;
   if(pcEl||und){ var pid=pcEl?pcEl.getAttribute('data-pc'):und.id, pq=pfGet(pid); if(pq){
     if(e.shiftKey||PE.multi){ var cur=pfSelIds().slice(), ix=cur.indexOf(pid); if(ix>-1)cur.splice(ix,1); else cur.push(pid); PE.sel=cur.length?{t:'pc',id:cur[cur.length-1],ids:cur}:null; PE.drag=null; peDraw(); return; }   // Shift+click adds or takes away
@@ -5581,6 +5657,7 @@ function optCarve(T,nm){   // a room taken from the end of the living room: its 
 function optPlan(T){   // the copy as plan records (apartment.json): each wall line with its openings, the doors, the rooms
   var walls=[], doors=[], rooms=[];
   T.lines.forEach(function(L){ var b=peLineRect(L), w={box:b,openings:L.ops.map(function(op){ return [op[0],op[1]]; })}; if(L.nw)w.cls='wall neww'; walls.push(w); });
+  peSl(T).forEach(function(S){ if(S.gone)return; walls.push({poly:S.poly,line:S.line,t:S.t,openings:S.ops.map(function(op){ return op[2]==='win'&&op[4]?[op[0],op[1],{s:op[4].s,h:op[4].h}]:[op[0],op[1]]; })}); });
   T.doors.forEach(function(d){ var p=peDoorPts(T,d); doors.push({hinge:p.hinge,leaf:p.leaf,end:p.shut,cls:d.cls||'door'}); });
   T.rooms.forEach(function(q){ rooms.push({name:q.n,rect:q.r.slice()}); });
   return {walls:walls,doors:doors,rooms:rooms,zones:(T.zones||[]).map(function(z){ return {use:z.k,box:z.r.slice()}; })}; }   // the floors, closed over where a wall came out
@@ -5780,7 +5857,7 @@ window.addEventListener('keydown',function(e){ if(!PE.on||/input|textarea|select
     PE.sel=nx.t==='wall'?{t:'wall',id:nx.id,ids:[nx.id]}:nx.t==='pc'?{t:'pc',id:nx.id}:{t:'door',i:nx.i}; PE.selAt=null; peDraw(); }
   else if((k==='delete'||k==='backspace')&&PE.sel&&PE.sel.t==='pc'){ var sp=pfSelIds(); pfDo(function(){ furn[LAYOUT]=fList().filter(function(q){ return sp.indexOf(q.id)<0; }); }); PE.sel=null; peDraw(); }
   else if(/^arrow/.test(k)&&PE.sel&&PE.sel.t==='pc'){ var sa=e.shiftKey?10:1, sp2=pfSelIds(); pfDo(function(){ sp2.forEach(function(i){ var q=pfGet(i); if(!q)return; if(k==='arrowleft')q.x-=sa; if(k==='arrowright')q.x+=sa; if(k==='arrowup')q.y-=sa; if(k==='arrowdown')q.y+=sa; }); }); }
-  else if((k==='delete'||k==='backspace')&&PE.sel){ var s=PE.sel, T=peT(); if(s.t==='wall')peDo(function(T){ var e2=''; (s.ids||[s.id]).forEach(function(id){ var q=peLine(T,id); if(q)e2=e2||peDelWall(T,q); }); return e2; }); if(s.t==='door')peDo(function(T){ return peDelDoor(T,T.doors[s.i]); }); if(s.t==='win')peDo(function(T){ return peDelWin(T,s.line,s.a); }); PE.sel=null; peDraw(); }
+  else if((k==='delete'||k==='backspace')&&PE.sel){ var s=PE.sel, T=peT(); if(s.t==='wall')peDo(function(T){ var e2=''; (s.ids||[s.id]).forEach(function(id){ var q=peLine(T,id); if(q)e2=e2||peDelWall(T,q); }); return e2; }); if(s.t==='door')peDo(function(T){ return peDelDoor(T,T.doors[s.i]); }); if(s.t==='win')peDo(function(T){ return peDelWin(T,s.line,s.a); }); if(s.t==='sl')peDo(function(T){ var q=slById(T,s.id); if(q)q.gone=1; return ''; }); if(s.t==='slw')peDo(function(T){ var q=slWinAt(T,s.id,s.a); if(!q)return ''; q.S.ops.splice(q.S.ops.indexOf(q.op),1); return ''; }); PE.sel=null; peDraw(); }
   else if(/^arrow/.test(k)&&PE.sel&&(PE.sel.t==='wall'||PE.sel.t==='door')){ var st=e.shiftKey?10:1, sg=(k==='arrowright'||k==='arrowdown')?1:-1, s2=PE.sel, TT=peT();
     if(s2.t==='wall'){ var Lk=peLine(TT,s2.id); if((Lk.o==='h')===(k==='arrowup'||k==='arrowdown'))peDo(function(T){ return peMoveMany(T,s2.ids||[s2.id],sg*st); }); }
     else { var dk=TT.doors[s2.i], Ld2=peLine(TT,dk.line); if((Ld2.o==='h')===(k==='arrowleft'||k==='arrowright'))peDo(function(T){ return peDoorEdit(T,T.doors[s2.i],function(q){ q.at+=sg*st; }); }); } }

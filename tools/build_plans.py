@@ -70,6 +70,62 @@ def wall(x0, y0, x1, y1, openings=(), cls='wall'):
         out.append(rect(a, y0, b, y1, cls) if horiz else rect(x0, a, x1, b, cls))
     return ''.join(out)
 
+def clip_along(poly, ox, oy, ux, uy, s0, s1):
+    """The part of a polygon between s0 and s1 along the direction (ux, uy) from (ox, oy) (Sutherland-Hodgman)."""
+    def cut(pts, keep):
+        out = []
+        for i in range(len(pts)):
+            a, b = pts[i - 1], pts[i]
+            ka, kb = keep(a), keep(b)
+            if kb:
+                if not ka:
+                    out.append(cross(a, b))
+                out.append(b)
+            elif ka:
+                out.append(cross(a, b))
+        return out
+    pr = lambda p: (p[0] - ox) * ux + (p[1] - oy) * uy
+    for lim, sg in ((s0, 1), (s1, -1)):
+        def cross(a, b, lim=lim):
+            pa, pb = pr(a), pr(b); t = (lim - pa) / (pb - pa)
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        poly = cut(poly, lambda p, lim=lim, sg=sg: (pr(p) - lim) * sg >= 0)
+        if not poly:
+            return []
+    return poly
+
+
+def slant_wall(poly, ln, t, openings=(), cls='wall'):
+    """A wall at its own angle: its outline, cut around its openings ([a0, a1] along its centre line from the line's
+    start; a window carries {'s': sill, 'h': height} as a third item)."""
+    (x0, y0), (x1, y1) = ln
+    L = math.hypot(x1 - x0, y1 - y0) or 1; ux, uy = (x1 - x0) / L, (y1 - y0) / L; nx, ny = -uy, ux
+    rec('slant', poly=[list(p) for p in poly], line=[list(ln[0]), list(ln[1])], t=t, cls=cls,
+        openings=[list(o) for o in openings])
+    pr = [(p[0] - x0) * ux + (p[1] - y0) * uy for p in poly]
+    lo, hi = min(pr) - 1, max(pr) + 1
+    cur, segs = lo, []
+    for o in sorted(openings, key=lambda o: o[0]):
+        if o[0] > cur:
+            segs.append((cur, o[0]))
+        cur = max(cur, o[1])
+    if cur < hi:
+        segs.append((cur, hi))
+    P = lambda s, o: (x0 + ux * s + nx * o, y0 + uy * s + ny * o)
+    out = ''
+    for a, b in segs:
+        q = clip_along([tuple(p) for p in poly], x0, y0, ux, uy, a, b)
+        if len(q) > 2:
+            out += '<path d="M' + ' L'.join(f'{f(x)} {f(y)}' for x, y in q) + f' Z" class="{cls}"/>'
+    for o in openings:
+        if len(o) > 2 and o[2]:                       # a window: its frame across the wall and the glass line
+            q = [P(o[0], -t / 2), P(o[1], -t / 2), P(o[1], t / 2), P(o[0], t / 2)]
+            out += '<path d="M' + ' L'.join(f'{f(x)} {f(y)}' for x, y in q) + ' Z" class="win"/>'
+            a, b = P(o[0], 0), P(o[1], 0)
+            out += line(a[0], a[1], b[0], b[1], 'winl')
+    return out
+
+
 def window(x0, y0, x1, y1):
     rec('window', box=(x0, y0, x1, y1))
     horiz = (x1 - x0) >= (y1 - y0)
@@ -250,6 +306,8 @@ def draw(e):
         return '</g>'
     if k == 'zone':
         return rect(*e['box'], 'z ' + e['use'])
+    if k == 'wall' and 'poly' in e:
+        return slant_wall(e['poly'], e['line'], e.get('t', 20), e.get('openings', ()), e.get('cls', 'wall'))
     if k == 'wall':
         return wall(*e['box'], e.get('openings', ()), e.get('cls', 'wall'))
     if k == 'column':

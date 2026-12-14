@@ -163,7 +163,7 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .styles .sw i{display:block}
 .styles b{font-size:15px;padding:8px 10px 0} .styles small{font-size:12.5px;color:var(--muted);padding:2px 10px 10px;line-height:1.35}
 .cardnav{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.city{display:grid;gap:6px} .rtype{margin-top:14px} .rtype .useit{justify-self:start;margin-bottom:4px} .rtype .hint{margin:0 0 4px}
+.city{display:grid;gap:6px} .share{display:grid;gap:8px;margin:14px 0 6px} .share #sharebtn{justify-self:start} .share .hint{margin:0} .sharelink{display:flex;gap:8px} .sharelink input{flex:1;min-width:0;font:400 13px var(--font);padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink)} .rtype{margin-top:14px} .rtype .useit{justify-self:start;margin-bottom:4px} .rtype .hint{margin:0 0 4px}
 .city input{font:17px var(--display);padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
 .city input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .sug{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
@@ -377,13 +377,19 @@ footer a{color:var(--ink2)}
     </div>
     <div class="coach" id="coach">
       <div class="card" id="qcard" hidden></div>
+      <div class="card done" id="sharedcard" hidden>
+        <div class="q">A design shared with you</div>
+        <p class="why">Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect's drawing.</p>
+        <div class="row"><a class="btn primary" href="studio.html">Make your own</a><button type="button" class="btn" id="sharedzip">Download it (.zip)</button></div>
+      </div>
       <div class="card done" id="donecard" hidden>
         <div class="q">Your design is ready</div>
         <div class="story" id="story"></div>
         <div class="storyai" id="storyai" hidden><button type="button" class="btn" id="storybtn">Tell it as a short story</button><p class="hint" id="storyhint">Claude writes about 100 words from the lines above, for your home page. Only these lines are sent; your drawing stays here.</p><p class="storytext" id="storytext" hidden></p></div>
         <div class="shotsay" id="shotsay" role="status" aria-live="polite" hidden></div>
         <div class="shots" id="shots" hidden></div>
-        <div class="row"><button type="button" class="btn primary" id="zipbtn">Download your site (.zip)</button><button type="button" class="btn" id="jsonbtn">apartment.json</button></div>
+        <div class="share" id="sharebox"><button type="button" class="btn primary" id="sharebtn">Share link</button><p class="hint" id="sharehint">A link to this design, for anyone: the 3D, the plan and the home page. The design travels inside the link itself; nothing is stored anywhere and your drawing stays here.</p><div class="sharelink" id="sharelink" hidden><input type="text" readonly id="shareurl" aria-label="Your link"><button type="button" class="btn" id="sharecopy">Copy</button></div></div>
+        <div class="row"><button type="button" class="btn" id="zipbtn">Download your site (.zip)</button><button type="button" class="btn" id="jsonbtn">apartment.json</button></div>
         <p class="hint">The zip is the whole website: open its index.html, or put the folder on any web host or GitHub Pages. <button type="button" class="btn ghost" id="againbtn">Change an answer</button></p>
       </div>
     </div>
@@ -530,7 +536,7 @@ footer a{color:var(--ink2)}
         if(tool==='pdf_import.py'&&/scale could not be found|scale is wrong/i.test(r.out)){ done(); $('veil').hidden=true; askScale(); return; }
         fail(tool==='pdf_import.py'&&/No walls found/i.test(r.out)?'No walls could be found in this PDF: it neither fills its walls nor hatches them, or it is a scan. Print it from CAD with the walls hatched, or use the DWG.':'The drawing could not be read.',conv+r.out); return; }
       $('readout').textContent=conv+r.out; $('readlog').hidden=false;
-      draft=JSON.parse(py.FS.readFile('/app/drawings/import/apartment.json',{encoding:'utf8'}));
+      draft=JSON.parse(py.FS.readFile('/app/drawings/import/apartment.json',{encoding:'utf8'})); storeOpen();
       checkHTML=py.FS.readFile('/app/drawings/import/check.html',{encoding:'utf8'}); boardPlan(draft); boardFacts(draft);
       var c=(draft['import']||{}).counts||{};
       $('hname').textContent=A.name||'Your home';
@@ -572,7 +578,18 @@ footer a{color:var(--ink2)}
       function h(e){ if(e.source!==fr.contentWindow||!e.data)return; if(e.data.studioReady)fr.contentWindow.postMessage({studio:'furnish'},'*'); if(e.data.studio==='furnished'){ clearTimeout(t); window.removeEventListener('message',h); ok(e.data); } }
       window.addEventListener('message',h); fr.srcdoc=page('3d',true); }); }
   var LIB=new URL('lib/',location.href).href;
+  // what the 3D and the editor save (copies, changes, furniture) is kept by the studio for this drawing, in this
+  // browser: the frame has no storage of its own, so it is handed in each time the frame opens and every change comes
+  // back here (studioStore). Leaving the 3D, opening the plan or closing the page loses nothing.
+  var STORE={}, STKEY=null, stT=null;
+  function storeOpen(plan){ var s=JSON.stringify(plan||(draft&&draft.plan)||[]), h=0; for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+    STKEY='apt-studio-saves-'+(h>>>0).toString(36); try{ STORE=JSON.parse(localStorage.getItem(STKEY)||'{}')||{}; }catch(e){ STORE={}; } }
+  function storeSave(){ clearTimeout(stT); stT=setTimeout(function(){ if(!STKEY)return; try{ localStorage.setItem(STKEY,JSON.stringify(STORE)); }catch(e){} },250); }
+  window.addEventListener('message',function(e){ var d=e.data; if(e.source!==$('siteframe').contentWindow||!d||!d.studioStore)return; if(d.v==null)delete STORE[d.k]; else STORE[d.k]=String(d.v); storeSave(); });
+  window.addEventListener('pagehide',function(){ if(STKEY)try{ localStorage.setItem(STKEY,JSON.stringify(STORE)); }catch(e){} });
+  function shim(){ return '<script>(function(){var D='+JSON.stringify(STORE).replace(/</g,'\\u003c')+',K=function(){return Object.keys(D);},S={getItem:function(k){return Object.prototype.hasOwnProperty.call(D,k)?D[k]:null;},setItem:function(k,v){v=String(v);if(D[k]===v)return;D[k]=v;parent.postMessage({studioStore:1,k:String(k),v:v},"*");},removeItem:function(k){if(!(k in D))return;delete D[k];parent.postMessage({studioStore:1,k:String(k),v:null},"*");},key:function(i){return K()[i]||null;},clear:function(){K().forEach(function(k){S.removeItem(k);});}};Object.defineProperty(S,"length",{get:function(){return K().length;}});try{Object.defineProperty(window,"localStorage",{value:S,configurable:true});}catch(e){}})();<\/script>'; }
   function page(name,ready){ var h=site[name].replace(/(["'(])\.\/lib\//g,'$1'+LIB), at=h.lastIndexOf('</body>'); if(at<0)at=h.length;     // the page's own last </body> (its code may hold the words earlier)
+    var hd=h.search(/<head[^>]*>/i); if(hd>-1){ hd=h.indexOf('>',hd)+1; h=h.slice(0,hd)+shim()+h.slice(hd); at=h.lastIndexOf('</body>'); if(at<0)at=h.length; }
     return h.slice(0,at)+'<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var m=/^(index|plan|3d)\\.html/.exec(a.getAttribute("href"));if(m){e.preventDefault();parent.postMessage({studioGo:m[1]},"*");}},true);'+'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".pted,.ptch button");if(b){e.preventDefault();e.stopImmediatePropagation();parent.postMessage({studioEdit:1},"*");}},true);'+(ready?'(function w(){ if(window.APT_READY||window.AZAD_READY)parent.postMessage({studioReady:1},"*"); else setTimeout(w,300); })();':'')+'<\/script>'+h.slice(at); }
   var furnishing=false, frameReady=false;
   window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioReady)frameReady=true; });
@@ -583,7 +600,9 @@ footer a{color:var(--ink2)}
   // the plan page's Edit opens the 2D editor of this home (the 3D's own), and the editor takes the whole screen
   window.addEventListener('message',function(e){ if(e.source!==$('siteframe').contentWindow||!e.data)return;
     if(e.data.studioEdit)tell3d({studio:'edit2d'});
-    if('studioFull' in e.data){ document.querySelector('.frame').classList.toggle('full',!!e.data.studioFull); document.documentElement.classList.toggle('ed2d',!!e.data.studioFull); document.documentElement.style.overflow=e.data.studioFull?'hidden':''; } });
+    if('studioFull' in e.data){ document.querySelector('.frame').classList.toggle('full',!!e.data.studioFull); document.documentElement.classList.toggle('ed2d',!!e.data.studioFull); document.documentElement.style.overflow=e.data.studioFull?'hidden':'';
+      if(!e.data.studioFull&&e.data.edited&&e.data.id){ A.layout={id:e.data.id,name:'Your changes',what:['Walls, doors and windows as you changed them in the 2D editor.'],edited:true};   // her changes become the design
+        if(!$('donecard').hidden&&!building)finish(); } } });
   // ---------- 3 · the questions: one at a time, by choices, asked only when they matter
   var QI=0, QS=[];
   function brief(){ return A.brief; }
@@ -656,7 +675,7 @@ footer a{color:var(--ink2)}
     plan.forEach(function(e){ if(e.k==='room')orig[e.name]=e; });
     function crosses(e,b){ var x0=Math.min(e.from[0],e.to[0]), x1=Math.max(e.from[0],e.to[0]), y0=Math.min(e.from[1],e.to[1]), y1=Math.max(e.from[1],e.to[1]); return x0<=b[2]&&x1>=b[0]&&y0<=b[3]&&y1>=b[1]; }
     function put(k){ if(did[k])return; did[k]=1;
-      if(k==='wall')L.walls.forEach(function(w){ var e={k:'wall',box:w.box}; if(w.openings&&w.openings.length)e.openings=w.openings; if(w.cls)e.cls=w.cls; out.push(e); });
+      if(k==='wall')L.walls.forEach(function(w){ var e=w.poly?{k:'wall',poly:w.poly,line:w.line,t:w.t}:{k:'wall',box:w.box}; if(w.openings&&w.openings.length)e.openings=w.openings; if(w.cls)e.cls=w.cls; out.push(e); });
       if(k==='door')L.doors.forEach(function(d){ out.push({k:'door',hinge:d.hinge,leaf:d.leaf,end:d.end,cls:d.cls}); });
       if(k==='room')L.rooms.forEach(function(q){ var o=orig[q.name], same=o&&o.rect&&o.rect.join()===q.rect.join(); out.push({k:'room',name:q.name,label:same?o.label:[(q.rect[0]+q.rect[2])/2,(q.rect[1]+q.rect[3])/2],rect:q.rect}); });
       if(k==='zone'){ (L.zones||[]).forEach(function(z){ out.push({k:'zone',use:z.use,box:z.box}); });   // the floors as the 3D left them, then any new room's own
@@ -800,6 +819,38 @@ footer a{color:var(--ink2)}
     }catch(e){ say('The zip could not be made: '+(e&&e.message||e),'bad'); }
     b.textContent=t; b.disabled=false; });
   $('jsonbtn').addEventListener('click',function(){ save(py.FS.readFile('/app/apartment.json'),'apartment.json','application/json'); });
+  // ---------- share: the finished design packed into the link itself (after #, so it never reaches any server)
+  async function pack(o){ var s=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw')), b=new Uint8Array(await new Response(s).arrayBuffer()), bin='';
+    for(var i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  async function unpack(t){ t=t.replace(/-/g,'+').replace(/_/g,'/'); var bin=atob(t), b=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+    return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()); }
+  $('sharebtn').addEventListener('click',async function(){ var b=this, h=$('sharehint'); b.disabled=true;
+    try{ var X=JSON.parse(py.FS.readFile('/app/apartment.json',{encoding:'utf8'})), F=null; delete X['import']; try{ F=JSON.parse(py.FS.readFile('/app/furnish.json',{encoding:'utf8'})); }catch(e){}
+      var url=location.href.split('#')[0].replace(/\?.*$/,'')+'#d='+await pack({v:1,apartment:X,furnish:F,saves:shareSaves()});
+      $('shareurl').value=url; $('sharelink').hidden=false; var copied=false; try{ await navigator.clipboard.writeText(url); copied=true; }catch(e){}
+      if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){ try{ await navigator.share({title:X.name||'My apartment',url:url}); }catch(e){} }
+      h.textContent=(copied?'Copied. ':'')+'Send it on WhatsApp, email or anywhere: whoever opens it sees this design. The design travels inside the link; nothing is stored anywhere.';
+    }catch(e){ h.textContent='The link could not be made in this browser: '+(e&&e.message||e); } b.disabled=false; });
+  $('sharecopy').addEventListener('click',async function(){ var i=$('shareurl'); i.select(); try{ await navigator.clipboard.writeText(i.value); this.textContent='Copied'; }catch(e){ document.execCommand&&document.execCommand('copy'); } });
+  function shareSaves(){ var o={}, n=0; Object.keys(STORE).forEach(function(k){ if(/^apt3d-(copies|trials|plan|furnish|fin)$|^apt3d-trial2-/.test(k)){ o[k]=STORE[k]; n++; } }); return n?o:null; }   // her copies and changes go with the link
+  async function openShared(code){ var D; try{ D=await unpack(code); }catch(e){ D=null; }
+    $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('design'); window.scrollTo(0,0);
+    $('eyeb').textContent='A shared design'; $('hname').textContent='Opening the design…'; $('veil').hidden=false;
+    if(!D||D.v!==1||!D.apartment||!Array.isArray(D.apartment.plan)){ fail('This link is not complete: ask for it again, and copy all of it.'); return; }
+    var X=D.apartment; A.name=X.name||'A shared design'; tips(true); storeOpen(X.plan); if(D.saves&&typeof D.saves==='object'){ Object.keys(D.saves).forEach(function(k){ if(!(k in STORE)&&typeof D.saves[k]==='string')STORE[k]=D.saves[k]; }); storeSave(); }
+    try{ await boot(); await freshTools(); building=true;
+      py.globals.get('write_text')('/app/apartment.json',JSON.stringify(X,null,1));
+      py.runPython("import os, shutil\nos.path.exists('/app/furnish.json') and os.remove('/app/furnish.json')\nshutil.rmtree('/app/site/renders', ignore_errors=True)");
+      if(D.furnish)py.globals.get('write_text')('/app/furnish.json',JSON.stringify(D.furnish,null,1));
+      await runBuild(['build_plans.py','build_3d.py','build_site.py']);
+      site={}; ['index','plan','3d'].forEach(function(n){ site[n]=py.FS.readFile('/app/site/'+n+'.html',{encoding:'utf8'}); });
+      done(); tips(false); $('hname').textContent=A.name; var R=(X.plan||[]).filter(function(e){ return e.k==='room'&&e.rect; });
+      $('nums').textContent=''; num(R.length,' rooms'); num(Math.round(R.reduce(function(s,e){ var r=e.rect; return s+(r[2]-r[0])*(r[3]-r[1]); },0)/1e4),' m² of rooms');
+      $('seg').hidden=false; preview('3d'); $('veil').hidden=true; $('sharedcard').hidden=false;
+    }catch(e){ if(String(e&&e.message)!=='build stopped')fail('The design could not be opened: '+(e&&e.message||e)); }
+    building=false; }
+  $('sharedzip').addEventListener('click',function(){ $('zipbtn').click(); });
+  if(/^#d=/.test(location.hash))openShared(location.hash.slice(3));
   window.STUDIO={ready:function(){ return !!(site&&site.index)&&!building&&!furnishing; },photos:function(){ return A.photos||0; },A:A,qid:function(){ return QS[QI]&&QS[QI].id; }};
 })();
 </script>

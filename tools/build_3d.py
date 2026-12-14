@@ -70,13 +70,48 @@ def rounded_rect(x0, y0, x1, y1, r, n=10):
             pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     return pts
 
-def poly(pts, z0, z1, mat, ctx=None):
+def poly(pts, z0, z1, mat, ctx=None, tag=None):
+    if len(pts) < 3 or z1 - z0 < 0.5:
+        return
     d = {'t': 'p', 'p': [[round(x, 1), round(y, 1)] for x, y in pts], 'z': [z0, z1], 'm': mat}
     if ctx:
         d['v'] = ctx
+    if tag:
+        d['g'] = tag
     if FURN[0]:
         d['f'] = FURN[0]
     items.append(d)
+
+
+def slant3d(r, ctx=None):
+    """A wall at its own angle (a 'slant' record): its outline raised to the ceiling, cut around its openings; a window
+    gets its sill wall, head wall, frame, glass and stone sill, all at the wall's angle."""
+    (x0, y0), (x1, y1) = r['line']; t = r['t']
+    L = math.hypot(x1 - x0, y1 - y0) or 1; ux, uy = (x1 - x0) / L, (y1 - y0) / L; nx, ny = -uy, ux
+    P = lambda a, o: (x0 + ux * a + nx * o, y0 + uy * a + ny * o)
+    q4 = lambda a0, a1, o0, o1: [P(a0, o0), P(a1, o0), P(a1, o1), P(a0, o1)]
+    pr = [(p[0] - x0) * ux + (p[1] - y0) * uy for p in r['poly']]
+    cur, lo, hi = min(pr) - 1, min(pr) - 1, max(pr) + 1
+    ops = sorted(r.get('openings') or [], key=lambda o: o[0])
+    for o in ops + [[hi + 1, hi + 1]]:
+        if o[0] > cur:
+            poly(bp.clip_along([tuple(p) for p in r['poly']], x0, y0, ux, uy, cur, min(o[0], hi)), 0, CEIL, 'wall', ctx, 'wall')
+        cur = max(cur, o[1])
+        if o[0] > hi:
+            break
+        part = bp.clip_along([tuple(p) for p in r['poly']], x0, y0, ux, uy, o[0], o[1])
+        w = o[2] if len(o) > 2 and isinstance(o[2], dict) else None
+        if w:                                         # a window
+            z0, z1 = w['s'], w['s'] + w['h']
+            poly(part, 0, z0, 'wall', ctx, 'wall'); poly(part, z1, CEIL, 'wall', ctx, 'wall')
+            poly(q4(o[0], o[1], -3, 3), z0, z0 + 4, 'frame', ctx); poly(q4(o[0], o[1], -3, 3), z1 - 4, z1, 'frame', ctx)
+            poly(q4(o[0], o[0] + 4, -3, 3), z0, z1, 'frame', ctx); poly(q4(o[1] - 4, o[1], -3, 3), z0, z1, 'frame', ctx)
+            poly(q4(o[0] + 4, o[1] - 4, -1, 1), z0 + 4, z1 - 4, 'glass', ctx)
+            if z0 > 2:
+                poly(q4(o[0] - 3, o[1] + 3, -t / 2 - 3, t / 2 + 3), z0 - 3, z0, 'stone', ctx)
+        else:                                         # a door or passage: the wall over it
+            poly(part, HEAD, CEIL, 'wall', ctx, 'wall')
+
 
 def sphere(cx, cy, z, r, mat, sy=1.0, ctx=None, dt=None):
     d = {'t': 's', 'c': [round(cx, 1), round(cy, 1)], 'z': z, 'r': r, 'sy': sy, 'm': mat}
@@ -604,7 +639,18 @@ def plan2d(R):
                 d['line'] = L['id']
                 break
         doors.append(d)
-    return {'lines': lines, 'doors': doors, 'cols': cols, 'zones': zones,
+    sl = []                                              # walls at their own angle: kept whole, with their own openings
+    for ri, r in enumerate(R):
+        if r['kind'] != 'slant':
+            continue
+        (x0, y0), (x1, y1) = r['line']; L = math.hypot(x1 - x0, y1 - y0) or 1
+        nx, ny = -(y1 - y0) / L, (x1 - x0) / L; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; off = r['t'] / 2 + 20
+        S = {'id': 's%d' % len(sl), 'src': [ri], 'poly': r['poly'], 'line': r['line'], 't': r['t'],
+             'ops': [[o[0], o[1], 'win' if len(o) > 2 and o[2] else 'gap'] + ([None, o[2]] if len(o) > 2 and o[2] else []) for o in r.get('openings') or []]}
+        if not (inside(mx + nx * off, my + ny * off) and inside(mx - nx * off, my - ny * off)):
+            S['lock'] = 'façade'
+        sl.append(S)
+    return {'lines': lines, 'sl': sl, 'doors': doors, 'cols': cols, 'zones': zones,
             'head': HEAD, 'ceil': CEIL, 'skirt': [SKIRT_T, SKIRT_H]}
 
 
@@ -739,7 +785,9 @@ def build(skip=(), doors_shut=False, layout='existing'):
         n0, np0 = len(items), len(pieces)
         if k in skip or (k == 'rect' and r.get('cls') == 'table' and 'rect:table' in skip):
             continue
-        if k == 'rect':
+        if k == 'slant':
+            slant3d(r, ctx)
+        elif k == 'rect':
             x0, y0, x1, y1 = r['box']; c = r['cls']
             if c in ('wall', 'wall neww'):
                 box(x0, y0, x1, y1, 0, CEIL, 'wall', ctx, 'wall')

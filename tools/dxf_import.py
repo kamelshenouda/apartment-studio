@@ -246,6 +246,77 @@ def run_at(mask, x, y, axis, reach=40):
     return a, b + 1
 
 
+def slant_walls(q):
+    """The slanted stretches of a wall outline (plan cm), as walls of their own: each pair of parallel edges 4 to 45 cm
+    apart that are not at a right angle to the plan is one straight wall, cut square where it meets a right-angled wall
+    (so that wall keeps a square end). Returns [{'poly': outline, 'line': [[x0, y0], [x1, y1]] (its centre line),
+    't': thickness}]."""
+    from shapely.geometry import Polygon
+    try:
+        G = Polygon(q).buffer(0)
+    except Exception:
+        return []
+    n = len(q); E = []
+    for i in range(n):
+        a, b = q[i - 1], q[i]
+        dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy)
+        if L < 15 or abs(dx) < .05 * L or abs(dy) < .05 * L:
+            continue
+        E.append((i, a, b, dx / L, dy / L, L))
+    out, used = [], set()
+    for x in range(len(E)):
+        for y in range(x + 1, len(E)):
+            i, a, b, ux, uy, La = E[x]; j, c, d, vx, vy, Lc = E[y]
+            if i in used or j in used or abs(ux * vy - uy * vx) > .09:
+                continue                                   # not parallel (5 degrees)
+            nx, ny = -uy, ux
+            off = ((c[0] - a[0]) * nx + (c[1] - a[1]) * ny + (d[0] - a[0]) * nx + (d[1] - a[1]) * ny) / 2   # the faces' mean distance
+            if not 4 <= abs(off) <= 45:
+                continue
+            pr = lambda p: (p[0] - a[0]) * ux + (p[1] - a[1]) * uy
+            s0, s1 = sorted((pr(a), pr(b))); t0, t1 = sorted((pr(c), pr(d)))
+            if min(s1, t1) - max(s0, t0) < 10:
+                continue                                   # side by side, not facing each other
+            lo, hi = min(s0, t0), max(s1, t1)
+            # the strip between the two faces, long enough to reach past both ends
+            oc, od = (c[0] - a[0]) * nx + (c[1] - a[1]) * ny, (d[0] - a[0]) * nx + (d[1] - a[1]) * ny
+            o0, o1 = min(0, oc, od) - .05, max(0, oc, od) + .05            # both faces, even when not quite parallel
+            P = lambda s, o: (a[0] + ux * s + nx * o, a[1] + uy * s + ny * o)
+            strip = Polygon([P(lo - 60, o0), P(hi + 60, o0), P(hi + 60, o1), P(lo - 60, o1)])
+            cut = strip
+            mid = P((max(s0, t0) + min(s1, t1)) / 2, off / 2)
+            # each face's end points, low and high along the wall, with the outline's next point beyond each
+            fa = [(a, q[(i - 2) % n]), (b, q[(i + 1) % n])]; fc = [(c, q[(j - 2) % n]), (d, q[(j + 1) % n])]
+            if pr(a) > pr(b): fa.reverse()
+            if pr(c) > pr(d): fc.reverse()
+            big = 1e5
+            for end in (0, 1):                             # each end: square to the wall it meets
+                (p1, nb), (p2, _) = fa[end], fc[end]
+                ex, ey = nb[0] - p1[0], nb[1] - p1[1]; el = math.hypot(ex, ey) or 1
+                if abs(ex) < .05 * el or abs(ey) < .05 * el:
+                    ax = 1 if abs(ex) < abs(ey) else 0     # the wall it meets runs along y: cut along a level line (y fixed)
+                    far = max((p1[ax], p2[ax]), key=lambda v: abs(v - mid[ax]))
+                    toward = big if mid[ax] > far else -big
+                    half = Polygon([(-big, far), (big, far), (big, mid[1] + toward), (-big, mid[1] + toward)]) if ax == 1 else \
+                        Polygon([(far, -big), (far, big), (mid[0] + toward, big), (mid[0] + toward, -big)])
+                else:                                      # meets another slanted wall: square to itself
+                    e = min(pr(p1), pr(p2)) if end == 0 else max(pr(p1), pr(p2))
+                    sg = big if end == 0 else -big
+                    half = Polygon([P(e, -big), P(e + sg, -big), P(e + sg, big), P(e, big)])
+                cut = cut.intersection(half)
+            piece = G.intersection(cut)
+            if piece.geom_type == 'MultiPolygon':
+                piece = max(piece.geoms, key=lambda g: g.area)
+            if piece.is_empty or piece.geom_type != 'Polygon' or piece.area < 50:
+                continue
+            ps = [pr(p) for p in piece.exterior.coords]
+            c0, c1 = min(ps), max(ps)
+            out.append({'poly': [list(p) for p in list(piece.exterior.coords)[:-1]],
+                        'line': [list(P(c0, off / 2)), list(P(c1, off / 2))], 't': abs(off)})
+            used |= {i, j}
+    return out
+
+
 def rnd(v):
     """Plan cm, kept to a tenth of a millimetre (no rounding to whole centimetres)."""
     v = round(v, 2)
@@ -418,12 +489,39 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
                 a = np.array(im, dtype=bool)[1::2, 1::2]     # sample cell centres
                 m |= a
             else:
-                fill.skew += 1
-                im = Image.new('1', (W, H), 0); ImageDraw.Draw(im).polygon(q, fill=1); m |= np.array(im, dtype=bool)
+                sl = slant_walls(q) if fill.walls else []
+                rest = None
+                if sl:                                # the rest of the outline, read cell centre by cell centre like the rest
+                    from shapely.geometry import Polygon
+                    from shapely.ops import unary_union
+                    try:
+                        rest = Polygon(q).buffer(0).difference(unary_union([Polygon(w['poly']).buffer(.6, join_style=2) for w in sl]))
+                    except Exception:
+                        rest = None
+                if rest is not None:
+                    im = Image.new('1', (W * 2, H * 2), 0); dr = ImageDraw.Draw(im)
+                    for g in getattr(rest, 'geoms', [rest]):
+                        if g.geom_type == 'Polygon' and g.area > 1:
+                            dr.polygon([(x * 2, y * 2) for x, y in g.exterior.coords], fill=1)
+                            for h in g.interiors:
+                                dr.polygon([(x * 2, y * 2) for x, y in h.coords], fill=0)
+                    m |= np.array(im, dtype=bool)[1::2, 1::2]
+                else:
+                    im = Image.new('1', (W, H), 0); ImageDraw.Draw(im).polygon(q, fill=1); m |= np.array(im, dtype=bool)
+                for w in sl:                          # a slanted wall is a wall of its own, kept out of the 1 cm grid of walls
+                    im = Image.new('1', (W * 2, H * 2), 0)
+                    ImageDraw.Draw(im).polygon([(x * 2, y * 2) for x, y in w['poly']], fill=1)
+                    fill.smask |= np.array(im, dtype=bool)[1::2, 1::2]
+                    fill.slants.append(w)
+                if not sl:
+                    fill.skew += 1
         return m
-    fill.skew = 0
+    fill.skew = 0; fill.walls = True; fill.slants = []; fill.smask = np.zeros((H, W), bool)
     wmask = fill(wall_polys)
+    fill.walls = False
     cmask = fill(col_polys)
+    smask = fill.smask
+    wmask |= smask                                    # the slanted walls still close the rooms
     # walls drawn only as lines (many partitions carry no hatch): close the lines into faces and keep the thin ones
     segs = []
     for e in got['walls']:
@@ -467,6 +565,8 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
             wmask |= a
         if added:
             report['assumed'].append(f'{added} wall piece(s) were drawn only as outline lines and were closed into walls.')
+    if fill.slants:
+        report['assumed'].append(f'{len(fill.slants)} slanted wall(s) were read as straight walls at their own angle.')
     if fill.skew:
         report['warnings'].append(f'{fill.skew} outline(s) are not at right angles; they are read cell by cell and will show stepped edges.')
     columns = []
@@ -718,7 +818,9 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
             use = next((u for pat, u in USE if re.search(pat, r['name'], re.I)), 'pub')
             plan.append({'k': 'zone', 'use': use, 'box': r['rect']})
     plan += [{'k': 'end'}, {'k': 'group', 'cls': 'struct'}]
-    plan += [{'k': 'wall', 'box': [rnd(v) for v in b]} for b in rects(wmask)]
+    plan += [{'k': 'wall', 'box': [rnd(v) for v in b]} for b in rects(wmask & ~smask)]
+    plan += [{'k': 'wall', 'poly': [[rnd(v) for v in p] for p in w['poly']], 'line': [[rnd(v) for v in p] for p in w['line']], 't': rnd(w['t'])}
+             for w in fill.slants]
     plan += [dict({'k': 'wall'}, **g) for g in gaps]
     plan += [{'k': 'column', 'box': c} for c in columns]
     for g in glaz:
