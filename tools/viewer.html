@@ -1177,8 +1177,11 @@ function peWinEdit(T,line,a,f){ var w=peWinAt(T,line,a); if(!w)return 'That wind
   f(op,m); var err=op[1]-op[0]<30?'A window is at least 30 cm wide.':op[0]<L.a[0]+5||op[1]>L.a[1]-5?'It would reach the end of the wall.':
     L.ops.some(function(o){ return o!==op&&o[0]<op[1]+5&&o[1]>op[0]-5; })?'It would run into another opening in this wall.':m.s<0?'The sill can\'t go below the floor.':m.h<30?'A window is at least 30 cm tall.':m.s+m.h>CE-10?'It would reach the ceiling ('+CE+' cm): keep its head 10 cm below.':'';
   if(err){ op[0]=was[0]; op[1]=was[1]; return err; } op[4]=m; L.ops.sort(function(p,q){ return p[0]-q[0]; }); if(PE.sel&&PE.sel.t==='win'&&PE.sel.line===line)PE.sel.a=op[0]; return ''; }
-function peAddWin(T,L,a){ var hd=PE_ORIG[LAYOUT].plan2d.head, w=120, op=[Math.round((a-w/2)/5)*5,Math.round((a-w/2)/5)*5+w,'win',null,{s:90,h:hd-90}];
-  if(op[0]<L.a[0]+5||op[1]>L.a[1]-5||L.ops.some(function(o){ return o[0]<op[1]+5&&o[1]>op[0]-5; }))return 'There is no room for a window there (120 cm, clear of the ends and other openings).';
+function peAddWin(T,L,a){ var hd=PE_ORIG[LAYOUT].plan2d.head, lo=L.a[0]+5, hi=L.a[1]-5;   // 120 cm where it fits; on a short wall, as wide as the free stretch allows
+  L.ops.forEach(function(o){ if(o[1]<=a)lo=Math.max(lo,o[1]+5); else if(o[0]>=a)hi=Math.min(hi,o[0]-5); else lo=hi=a; });
+  var w=Math.min(120,Math.floor((hi-lo)/5)*5); if(w<30)return 'There is no room for a window there: it needs at least 30 cm clear of the ends and other openings.';
+  var a0=Math.round((a-w/2)/5)*5; a0=Math.max(Math.ceil(lo/5)*5,Math.min(a0,Math.floor((hi-w)/5)*5)); if(a0<lo){ a0=lo; w=Math.floor((hi-lo)/5)*5; }
+  var op=[a0,a0+w,'win',null,{s:90,h:hd-90}];
   L.ops.push(op); L.ops.sort(function(p,q){ return p[0]-q[0]; }); PE.sel={t:'win',line:L.id,a:op[0]}; return ''; }
 function peDelWin(T,line,a){ var w=peWinAt(T,line,a); if(!w)return 'That window is gone.'; w.L.ops.splice(w.L.ops.indexOf(w.op),1); return ''; }
 // walls at their own angle (a slanted bay): kept whole, picked, taken out, or given a window; their openings run along
@@ -5321,6 +5324,9 @@ function peSelUI(){ var T=peT(), s=PE.sel; peSel.innerHTML=''; peSel.hidden=!s||
       btn('▭ '+sd.n+' side',function(){ PE.sel={t:'wall',id:L.id,ids:sd.ids}; peDraw(); },false,'Pick every wall along this side of '+sd.n+', to resize the room'); });
     if(ids.length===1&&L.nw)num('Length',L.a[1]-L.a[0],function(v){ peDo(function(T){ var q=peLine(T,s.id); if(v<20)return 'At least 20 cm.'; q.a[1]=q.a[0]+v; return ''; }); },'Length of the new wall, from its start');
     var run=peRun(T,L); if(ids.length===1&&run.length>1)btn('⟷ Whole run',function(){ PE.sel={t:'wall',id:L.id,ids:run.map(function(q){ return q.id; })}; peDraw(); },false,'Pick every wall in this straight line (or double-click)');
+    if(ids.length===1&&L.ops&&!L.ops.some(function(o){ return o[2]==='win'; })&&L.a[1]-L.a[0]>=40){   // a window straight from the wall: centred (120 cm, or what fits), or across the whole wall
+      btn('Put a window in it',function(){ peDo(function(T){ var q=peLine(T,s.id); return peAddWin(T,q,(q.a[0]+q.a[1])/2); }); },false,'A window in the middle of this wall: 120 cm, or as wide as fits');
+      if(!L.ops.length)btn('Make it all window',function(){ peDo(function(T){ var q=peLine(T,s.id), hd=PE_ORIG[LAYOUT].plan2d.head, op=[q.a[0]+5,q.a[1]-5,'win',null,{s:90,h:hd-90}]; q.ops.push(op); PE.sel={t:'win',line:q.id,a:op[0]}; return ''; }); },false,'A window across the whole wall, 5 cm clear of the walls at its ends'); }
     if(ids.length>1)btn('Just this one',function(){ PE.sel={t:'wall',id:L.id,ids:[L.id]}; peDraw(); },false,'Back to the one wall');
     if(!any)btn('Delete',function(){ peDo(function(T){ var e=''; ids.forEach(function(id){ var q=peLine(T,id); if(q)e=e||peDelWall(T,q); }); return e; }) && (PE.sel=null, peDraw()); }).className='danger'; }
   if(s.t==='sl'){ var S=slById(T,s.id); if(!S||S.gone){ peSel.hidden=true; return; } var G=slGeo(S);
