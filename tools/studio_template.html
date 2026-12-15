@@ -34,7 +34,7 @@
   --btn:#ffffff; --btn-ink:#0b0b0d; --ok:#C4F951; --warn:#FFB27A; --bad:#FF8A8A; --glow1:rgba(46,168,245,.38); --glow2:rgba(124,79,238,.34); --wall:#f5f5f7; }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0}
+html,body{margin:0} .hero{overflow-x:clip}   /* the hero glow reaches past a phone edge: no sideways scroll */
 body{background:var(--bg) fixed,var(--solid);color:var(--ink);font:300 16px/1.6 var(--font);min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 .bar{display:flex;align-items:center;gap:18px;padding-inline:20px;padding-block:14px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
@@ -60,6 +60,7 @@ p{margin:0;max-width:66ch}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 .drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .chip{font:500 13px var(--mono);color:var(--ink2)}
+.frame,#siteframe,.card{scroll-margin-top:72px}   /* clear of the sticky header when brought into view */
 .seeup{margin:0 0 8px;font:600 13px var(--font);color:var(--accent)}
 .keepline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;font-size:13px;color:var(--muted)} .keepline .btn{padding:6px 12px}
 .resume{display:grid;gap:8px;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--glass);margin-top:14px} .resume b{font:600 14px var(--font)} .resumel{display:flex;flex-wrap:wrap;gap:8px}
@@ -556,10 +557,10 @@ body:has(#work[hidden]) .flow{display:none}
   function done(){ [].forEach.call($('log').children,stepDone); $('pbar').style.width='100%'; }
   function mbs(b){ return b<102400?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB'; }
   function fail(t,out){ [].forEach.call(document.querySelectorAll('.bar2'),function(b){ b.classList.add('bad'); }); [].forEach.call($('log').children,function(x){ if(x.className==='now')x.className='bad'; });
-    if(/answered (5\d\d|429)|Failed to fetch|NetworkError|could not load/i.test(t)){ if(out===undefined)out=t; t='The studio\u2019s server did not answer just now. It is usually back within seconds: try again.'; }
+    if(/answered (5\d\d|429)|Failed to fetch|NetworkError|could not load/i.test(t)){ if(out===undefined)out=t; t='The studio\u2019s tools could not be downloaded just now. Check your internet connection, then try again: the drawing is still here.'; }
     say(t,'bad'); tips(false); $('veil').hidden=false;
-    var net=/server did not answer/.test(t), box=document.createElement('div'); box.className='again';   // what to do next, never a dead end
-    if(!net){ $('hname').textContent='This drawing could not be read'; box.innerHTML='<p class="hint">The studio needs the file your architect drew the plan in (a DWG), or a PDF exported straight from it, so it can measure every wall. A scan or a photo can\u2019t be measured. Your architect can send the right file in a minute.</p>'; }
+    var net=/could not be downloaded just now/.test(t), box=document.createElement('div'); box.className='again';   // what to do next, never a dead end
+    if(net)$('hname').textContent='No connection to the studio\u2019s tools'; if(!net){ $('hname').textContent='This drawing could not be read'; box.innerHTML='<p class="hint">The studio needs the file your architect drew the plan in (a DWG), or a PDF exported straight from it, so it can measure every wall. A scan or a photo can\u2019t be measured. Your architect can send the right file in a minute.</p>'; }
     var row=document.createElement('div'); row.className='row'; box.appendChild(row);
     function act(txt,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className='btn '+cls; b.textContent=txt; b.onclick=fn; row.appendChild(b); }
     if(net&&upload)act('Try again','primary',function(){ box.remove(); readIt(); });
@@ -620,7 +621,7 @@ body:has(#work[hidden]) .flow{display:none}
   function coachInset(){ var c=$('coach'), open=WIDE.matches&&!c.classList.contains('folded')&&[].some.call(c.children,function(x){ return x.classList.contains('card')&&!x.hidden; });
     var px=open?Math.round(c.getBoundingClientRect().width+24):0, top=WIDE.matches&&c.classList.contains('folded')?Math.round($('coachpill').getBoundingClientRect().width+24):0;   // the pill only keeps the top corner
     try{ $('siteframe').contentWindow.postMessage({studio:'inset',right:px,top:top},'*'); }catch(e){} }
-  function coachPill(){ var t='Questions'; if(!$('donecard').hidden)t='Your design'; else if(!$('qcard').hidden){ t=QS.length?'Question '+Math.min(QI+1,QS.length)+' of '+QS.length:'Questions'; } $('coachpilltx').textContent=t; }
+  function coachPill(){ var t='Questions'; if(!$('donecard').hidden)t='Your design'; else if(!$('sharedcard').hidden)t=$('sharedq').textContent==='Your design'?'Your design':'Shared design'; else if(!$('qcard').hidden){ t=QS.length?'Question '+Math.min(QI+1,QS.length)+' of '+QS.length:'Questions'; } $('coachpilltx').textContent=t; }
   $('coachfold').addEventListener('click',function(){ coachPill(); $('coach').classList.add('folded'); coachInset(); $('coachpill').focus({preventScroll:true}); });
   $('coachpill').addEventListener('click',function(){ $('coach').classList.remove('folded'); $('coach').autoFold=false; coachInset(); });
   WIDE.addEventListener('change',coachPlace); window.addEventListener('resize',function(){ clearTimeout(coachPlace.t); coachPlace.t=setTimeout(coachPlace,150); });
@@ -680,7 +681,7 @@ body:has(#work[hidden]) .flow{display:none}
   ['dragleave','drop'].forEach(function(k){ $('drop').addEventListener(k,function(e){ e.preventDefault(); $('drop').classList.remove('over'); }); });
   $('drop').addEventListener('drop',function(e){ var f=e.dataTransfer&&e.dataTransfer.files[0]; if(f)pick(f); });
   $('samplebtn').addEventListener('click',async function(){ try{ var b=await bytes('studio/sample.dxf'); pick(new File([b],'Sample apartment.dxf')); }catch(e){ $('fname').textContent='The sample could not be loaded: '+e.message; } });
-  async function readIt(){ $('log').textContent=''; var ag=document.querySelector('.side .again'); if(ag)ag.remove(); $('readlog').hidden=true; $('qcard').hidden=true; $('donecard').hidden=true; site=null; $('seg').hidden=true; $('hname').textContent='Reading your plan…'; $('nums').textContent='';
+  async function readIt(){ $('log').textContent=''; $('hname').textContent='Reading your plan\u2026'; $('pbar').style.width='0'; $('pbar').parentNode.classList.remove('bad'); var ag=document.querySelector('.side .again'); if(ag)ag.remove(); $('readlog').hidden=true; $('qcard').hidden=true; $('donecard').hidden=true; site=null; $('seg').hidden=true; $('hname').textContent='Reading your plan…'; $('nums').textContent='';
     try{
       await boot(); await freshTools();
       var data=new Uint8Array(await upload.arrayBuffer()), stem=upload.name.replace(/\.[^.]+$/,'').replace(/[\/\\\0]+/g,'_')||'plan', conv='', tool='dxf_import.py', ext='.dxf';
@@ -1003,7 +1004,7 @@ body:has(#work[hidden]) .flow{display:none}
       A.story=j.story; tx.textContent=j.story; tx.hidden=false; b.hidden=true; h.textContent='Written by Claude. Your home page now opens with it.';
       py.globals.get('write_text')('/tmp/story.txt',j.story); py.runPython("import json\nX=json.load(open('/app/apartment.json'))\nX['story']=open('/tmp/story.txt').read()\njson.dump(X,open('/app/apartment.json','w'),indent=1)");
       var o=step('build_site.py',[],{APT_VENDOR:'skip'}); if(o.ok&&site){ site.index=py.FS.readFile('/app/site/index.html',{encoding:'utf8'}); if(view==='index'||view==='home')preview(view); }
-    }catch(e){ h.textContent=(e&&e.message)||'The story could not be written just now.'; b.disabled=false; } });
+    }catch(e){ h.textContent=(e instanceof TypeError?'No connection just now.':(e&&e.message)||'The story could not be written just now.')+' Your home page is complete without it; try again later if you like.'; b.disabled=false; } });
   $('againbtn').addEventListener('click',function(){ changeList(); });
   function changeList(){ QS=questions(); var c=$('qcard'); $('donecard').hidden=true; flow('home'); sunpath(false); c.hidden=false; c.innerHTML='';   // straight to the one answer she wants to change
     var h=document.createElement('div'); h.className='q'; h.textContent='Which answer would you like to change?'; c.appendChild(h);
