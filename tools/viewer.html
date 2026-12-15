@@ -3026,7 +3026,7 @@ function hud(){
   else { hudZoom.textContent='Overview'; hudZl.textContent=' · '+Math.round(L)+' m away'; }
   var b=((SITE.facing+Math.atan2(v.x,-v.z)*180/Math.PI)%360+360)%360, tilt=Math.round(Math.asin(v.y/L)*180/Math.PI);
   var t=Math.abs(tilt)<3?' · level':' · '+Math.abs(tilt)+'° '+(tilt<0?'down':'up');
-  hudHead.textContent='Facing '+compass(b)+' · '+Math.round(b)+'°'+t;
+  hudHead.textContent='Looking '+compass(b)+' · '+Math.round(b)+'°'+t;
   var here='';
   if(mode==='eye'){ var rmh=roomAt(camera.position.x/S,camera.position.z/S); here=rmh?rmh.n.split(' · ')[0]+' · '+rmh.d+' m':inPoly(camera.position.x/S,camera.position.z/S,SCENE.garden)?'Garden':''; }
   hudRoom.textContent=here; hudRoom.hidden=!here;
