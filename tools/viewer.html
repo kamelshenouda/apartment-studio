@@ -827,7 +827,9 @@ function cpRehydrate(){ var ch=false, L2=[]; try{ L2=JSON.parse(localStorage.get
 function cpIs(k){ return !!(ALL.layouts[k]&&ALL.layouts[k].copyOf); }
 function cpOf(k){ return CPS.filter(function(c){ return c.from===k; }); }
 function cpNew(from){ var n=1; while(ALL.layouts['copy-'+from+'-'+n])n++; var nm=(ALL.layouts[from].name||from), c={id:'copy-'+from+'-'+n,from:from,name:(n>1?'Copy '+n+' of ':'Copy of ')+nm,at:new Date().toISOString()};   // a copy of a design, to change; the design stays as it is
-  CPS.push(c); cpSave(); cpReg(c); if(typeof cpBtn==='function')cpBtn(c); return c; }
+  CPS.push(c); cpSave(); cpReg(c);
+  if(typeof furn!=='undefined'&&furn&&furn[from]&&furn[from].length&&!(furn[c.id]&&furn[c.id].length)){ furn[c.id]=JSON.parse(JSON.stringify(furn[from])); try{ localStorage.setItem('<@v105>apt3d</@v105>-furnish',JSON.stringify(furn)); }catch(e){} }   // a copy keeps the furniture placed in its plan, so changing a wall never empties the rooms
+  if(typeof cpBtn==='function')cpBtn(c); return c; }
 function cpFor(k){ return cpOf(k)[0]||cpNew(k); }
 function cpWhen(id){ try{ var ix=JSON.parse(localStorage.getItem('<@v105>apt3d</@v105>-trials')||'{}')||{}, at=(ix[id]&&ix[id].at)||(CPS.filter(function(c){ return c.id===id; })[0]||{}).at; if(!at)return ''; var d=new Date(at); if(isNaN(d))return '';
   return 'changed '+d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
@@ -2976,6 +2978,7 @@ window.addEventListener('resize',function(){resize();dirty=true;});
   grip.addEventListener('keydown',function(e){ if(e.key==='ArrowLeft'){setW(pw-20,true);e.preventDefault();} if(e.key==='ArrowRight'){setW(pw+20,true);e.preventDefault();} });
   tog.addEventListener('click',function(){ setHidden(!appEl.classList.contains('hidepanel'),true); });
   window.togglePanel=function(){ setHidden(!appEl.classList.contains('hidepanel'),true); };
+  window.setPanelHidden=function(h){ setHidden(!!h,false); };   // the studio opens its 3D with the controls folded: the model first
   panelEl.addEventListener('transitionend',function(){ resize(); dirty=true; });
 })();
 
@@ -4309,6 +4312,7 @@ function peFit(){ var b=SCENE.bounds||[0,0,1800,1650], r=peSvg.getBoundingClient
 function peToPlan(cx,cy){ var r=peSvg.getBoundingClientRect(); return [PE.view.x+(cx-r.left)*PE.view.k,PE.view.y+(cy-r.top)*PE.view.k]; }
 function peOpen(on){
   if(on===PE.on)return;
+  if(on&&!cpIs(LAYOUT)&&PE_ORIG[LAYOUT]&&ALL.inStudio){ setLayout(cpFor(LAYOUT).id); peOpen(true); return; }   // in the studio there is one plan of hers: carry on with her changes, no copies to choose from
   if(on&&!cpIs(LAYOUT)&&PE_ORIG[LAYOUT]){ if(document.getElementById('cpch'))return; var cw=ALL.layouts[LAYOUT].name; cpChoose(LAYOUT,function(id,nw){ setLayout(id); toast('',cw+' stays as designed: you are '+(nw?'working on a new copy, ':'carrying on with ')+ALL.layouts[id].name); peOpen(true); }); return; }   // the designs are locked: changes go into a copy
   PE.on=on; peEl.hidden=!on; appEl.classList.toggle('pefull',!!on); try{ if(window.parent!==window)window.parent.postMessage({studioFull:!!on,id:LAYOUT,edited:!on&&cpIs(LAYOUT)&&peHas(LAYOUT)},'*'); }catch(e){}   // the studio gives the editor the whole screen   // the plan editor takes the whole screen; the panel comes back with the 3D document.getElementById('z2d').setAttribute('aria-pressed',String(on));
   if(on){ if(!PE_ORIG[LAYOUT]){ toast('','This plan has no editable walls'); PE.on=false; peEl.hidden=true; return; }
@@ -4473,7 +4477,8 @@ function peDraw(){ if(!PE.on)return; var T=peT(), r=peSvg.getBoundingClientRect(
     AP.innerHTML='<b>Areas, m²</b><table>'+rows+'</table><div class="petot"><span>Rooms together</span><b>'+tot.toFixed(1)+'</b>'+(Math.abs(tot-tot0)>=.05?'<i class="'+(tot>tot0?'up':'dn')+'">'+(tot>tot0?'+':'−')+Math.abs(tot-tot0).toFixed(1)+'</i>':'')+'</div><p>Clear floor inside the walls, measured from them.</p>'; }
   document.getElementById('peundo').disabled=!PE.undo.length; document.getElementById('peredo').disabled=!PE.redo.length;
   var prs=document.getElementById('pereset'); if(!prs.classList.contains('sure')){ var hasT=peHas(LAYOUT), bnn=!hasT&&peBin(LAYOUT); prs.disabled=!hasT&&!bnn; prs.textContent=hasT||!bnn?'Clear my changes':'Bring back my changes'; prs.title=hasT?'Clear every change in this copy (it asks first; undo brings them back)':bnn?'Bring back the changes you cleared':'Nothing to clear'; }
-  document.getElementById('petitle').textContent=(peHas(LAYOUT)?'Your trial of ':'')+SCENE.name.split(' · ')[0];
+  document.getElementById('petitle').textContent=ALL.inStudio?(peHas(LAYOUT)?'Your plan · changed':'Your plan'):(peHas(LAYOUT)?'Your trial of ':'')+SCENE.name.split(' · ')[0];   // in the studio it is simply her plan
+  document.getElementById('pesend').hidden=!!ALL.inStudio;   // the studio has no Claude on the other end: its design page shares and downloads
   peSelUI(); peHintPlace(); }
 function peHintText(T){ var D=PE.drag;
   if(PE.tool==='meas')return PE.mA?'Click the second point · it snaps to wall faces · straight when nearly straight · Esc clears':'Measure: click two points · it snaps to wall faces and 5 cm · Esc clears';
@@ -5187,6 +5192,14 @@ function pfRelocate(T,p){ var D=fDim(p), wall=PF_WALL.test(D.m), f=fFoot(p), cs=
   cs.sort(function(a,b){ return a.s-b.s; });
   var keys=null; for(var i=0;i<cs.length&&i<12;i++){ if(!keys){ keys={}; peWarnings(T).forEach(function(w){ keys[peWKey(T,w)]=1; }); } if(pfAddsNone(T,cs[i].q,keys))return cs[i]; }   // and only a spot that brings no new problem
   return null; }
+function pfSettle(){ var T=peT(), PK={thru:1,over:1,swing:1,front:1,win:1};   // after furnishing by itself: a piece that a wall runs through, or that blocks a door or a window, is nudged (40 cm at most, in its own room) to where it troubles nothing
+  var bad=function(id){ return peWarnings(T).filter(function(w){ return !w.base&&(id?w.pc===id&&PK[w.k]:true); }); };
+  var ids={}; bad().forEach(function(w){ if(w.pc&&PK[w.k])ids[w.pc]=1; });
+  Object.keys(ids).forEach(function(id){ var p=fList().filter(function(q){ return q.id===id&&!q.gone; })[0]; if(!p)return; var room=pfRoomOf(T,p.x,p.y), x0=p.x, y0=p.y, n0=bad().length, cand=[];
+    for(var dx=-40;dx<=40;dx+=5)for(var dy=-40;dy<=40;dy+=5)if(dx||dy)cand.push([dx,dy,Math.hypot(dx,dy)]); cand.sort(function(a,b){ return a[2]-b[2]; });
+    for(var k=0;k<cand.length;k++){ p.x=x0+cand[k][0]; p.y=y0+cand[k][1]; if(room&&(p.x<room[0]||p.x>room[2]||p.y<room[1]||p.y>room[3]))continue;
+      if(!bad(id).length&&bad().length<n0)return; }
+    p.x=x0; p.y=y0; }); }
 function pfAddsNone(T,q,keys){ var L=fList(), i=-1; for(var j=0;j<L.length;j++)if(L[j].id===q.id){ i=j; break; }
   var old=i>-1?L[i]:null, bad=true; if(i>-1)L[i]=q; else L.push(q);
   try{ bad=peWarnings(T).some(function(w){ return !keys[peWKey(T,w)]; }); } finally{ if(i>-1)L[i]=old; else L.pop(); }
@@ -5815,15 +5828,16 @@ function studioOptions(o){
   return out; }
 window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio||ev.source!==window.parent)return;   // the studio, around this page
   if(d.studio==='style'&&typeof finStyle==='function'){ finStyle(d.id); return; }
-  if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }   // the studio opens on the whole home, from above
+  if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }
+  if(d.studio==='panel'){ ALL.inStudio=true; if(window.setPanelHidden)window.setPanelHidden(d.hide); return; }   // the studio opens on the whole home, from above
   if(d.studio==='renders'){ studioRenders(d); return; }   // the studio's photographs
   if(d.studio==='options'){ var ol=[]; try{ ol=studioOptions(d); }catch(e){ ol=[]; } window.parent.postMessage({studio:'options',list:ol},'*'); return; }   // the layout options
   if(d.studio==='layout'){ if(ALL.layouts[d.id]){ setLayout(d.id); goto('overview'); } return; }   // show one of them
   if(d.studio==='edit2d'){ if(!d.id){ peOpen(true); return; } if(ALL.layouts[d.id]){ setLayout(d.id); peOpen(true); } return; }   // change it further, in the 2D editor
   if(d.studio==='optplan'){ var oc=cpIs(d.id), oT=oc?(PE_T[d.id]||peFromPlan(d.id)):null; if(PE.on&&LAYOUT===d.id){ peOpen(false); }   // the copy as it stands now, edits and all
     window.parent.postMessage({studio:'optplan',id:d.id,plan:oT?optPlan(oT):null,warn:oT?peWarnings(oT).filter(function(q){ return !q.base; }).map(function(q){ return q.t; }).slice(0,6):[]},'*'); return; }
-  if(d.studio==='furnish'){ var r=pfAutoAll(); fSync(); window.parent.postMessage({studio:'furnished',rooms:r.rooms,notes:r.notes,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0,w:q.w,d:q.d}; })))},'*'); } });
-function peTo2D(){ if(PE_PLANPG&&!PE.on&&!(window.claude&&window.claude.use)){ location.href=PE_PLANPG+'?edit='+encodeURIComponent(LAYOUT); return; } peOpen(!PE.on); }   // inside Claude the 2D stays here, where every change also reaches the store; the plan page beside it shares the same copies
+  if(d.studio==='furnish'){ var r=pfAutoAll(); try{ pfSettle(); fSave(); }catch(e){} fSync(); window.parent.postMessage({studio:'furnished',rooms:r.rooms,notes:r.notes,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0,w:q.w,d:q.d}; })))},'*'); } });
+function peTo2D(){ if(PE_PLANPG&&!PE.on&&!ALL.inStudio&&location.protocol!=='about:'&&!(window.claude&&window.claude.use)){ location.href=PE_PLANPG+'?edit='+encodeURIComponent(LAYOUT); return; } peOpen(!PE.on); }   // inside Claude the 2D stays here, where every change also reaches the store; the plan page beside it shares the same copies
 document.getElementById('pe3d').addEventListener('click',function(){ if(PE_EMB){ peDone(); return; } peOpen(false); });
 document.getElementById('z2d').addEventListener('click',peTo2D);
 document.getElementById('pego').addEventListener('click',function(){ peOpen(true); });
