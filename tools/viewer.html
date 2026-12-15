@@ -246,6 +246,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   .panel .phead{display:none}
   .panel .sk{display:none}
   .sheetgrip{display:grid!important}
+  .app.hidepanel{grid-template-rows:minmax(0,1fr) 0}   /* folded (the studio opens it so): the model takes the frame, the › brings the sheet back */
+  .app.hidepanel .panel{display:none!important}
+  .app.hidepanel .ptoggle{display:grid!important;place-items:center;top:12px;left:12px}
 }
 .joy{position:absolute;left:14px;bottom:14px;z-index:4;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:rgba(251,250,247,.6);box-shadow:0 2px 10px rgba(0,0,0,.16),inset 0 0 0 1px rgba(29,33,37,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 .joy svg{position:absolute;inset:0;width:100%;height:100%;color:#1D2125;opacity:.55;pointer-events:none}
@@ -448,7 +451,7 @@ h3{font-weight:600}
 .pe-pc.on .pf,.pe-pc.on .pfh,.pe-pc.on .pfr{stroke:var(--accent);stroke-width:2}
 .pe-pc.ghost{opacity:.7;pointer-events:none}.pe-pc.ghost .pf{stroke:var(--accent);stroke-dasharray:5 3}
 .pesel{z-index:5}.pewarn{z-index:3}
-@media (max-width:760px){.pebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 8px 6px;gap:6px}.pebar::-webkit-scrollbar{display:none}.pebar>*{flex:none}.pebar .pet{display:none}
+@media (max-width:760px){.pebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 8px 6px;gap:6px}.pebar::-webkit-scrollbar{display:none}.pebar>*{flex:none}.pebar .pet{display:none}.pebar #pe3d{position:sticky;right:0;z-index:2;box-shadow:-14px 0 14px -4px var(--paper)}
   .pesel{left:8px;right:8px;transform:none;bottom:8px;max-width:none;max-height:42%;overflow:auto;gap:5px;padding:7px 8px}.pesel .penum input{width:4.2em}.pesel b{flex:1 1 100%}}
 @media (max-width:760px){.pewarn{right:12px;max-width:calc(100% - 24px)}}
 .pe-warnc{pointer-events:auto!important;cursor:pointer}.pe-warnt{pointer-events:none}
@@ -593,7 +596,7 @@ h3{font-weight:600}
         <button type="button" data-view="entrance"><@v14>Front</@v14> door</button><@v15></@v15>
       </div>
       <p class="hint">Click anything in the model for its name and real size. Standing, double-click the floor or the small plan to walk there. On a phone, double-tap the floor or use the thumb pad.</p>
-      <button type="button" class="wbtn" id="pego"><span>Edit the plan in 2D<small class="pegos">move walls and doors, as a trial</small></span><kbd>P</kbd></button>
+      <button type="button" class="wbtn" id="pego"><span>Edit the plan in 2D<small class="pegos">move walls, doors and windows</small></span><kbd>P</kbd></button>
       <div class="ftools"><button type="button" id="sharebtn" title="A link that opens this plan, standing where you stand, looking where you look, at this time of day">Copy a link to this view</button><button type="button" id="picbtn" title="This view at full quality, with a strip naming each finish in it">Save as a picture</button><a class="cmplink" id="cmplink" href="compare.html" hidden>Compare two plans side by side ↗</a></div>
       <p class="hint" id="sharenote" hidden></p>
       <button type="button" class="vrbtn" id="vrbtn" hidden>Enter VR · walk at true scale</button>
@@ -741,7 +744,7 @@ h3{font-weight:600}
       <button type="button" class="home" id="zhome" title="Stand at the main door at true size (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.2l7-1v14.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r=".9" fill="currentColor"/><path d="M1.5 14.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>At the door · 1:1</button>
       <button type="button" id="zmeas" aria-pressed="false" aria-label="Tape measure" title="Tape measure (M): click two points"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="6" width="17" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6v3.5M8 6v2M11 6v3.5M14 6v2" stroke="currentColor" stroke-width="1.3"/></svg></button>
       <button type="button" id="zundo" aria-label="Undo" title="Undo (Ctrl+Z, ⌘Z on a Mac)" hidden>↶</button>
-      <button type="button" class="z2d" id="z2d" aria-pressed="false" title="Edit the plan in 2D: move walls and doors as a trial">2D</button>
+      <button type="button" class="z2d" id="z2d" aria-pressed="false" title="Edit the plan in 2D: move walls, doors and windows">2D</button>
       <button type="button" id="zin" aria-label="Zoom in" title="Zoom in (⌥+)">+</button>
       <button type="button" id="zout" aria-label="Zoom out" title="Zoom out (⌥−)">−</button>
       <button type="button" id="z11" aria-label="True to life, 1:1" title="True to life (1:1): real sizes and distances" hidden>1:1</button>
@@ -3109,7 +3112,7 @@ function pickAt(cx,cy){
   }
   var pc=pieceAt(x,y,z); if(!pc){ clearCard(); return; }
   var dn=doorNo(pc); if(dn){ doorCard(dn,pc); return; }
-  showCard(pc.n,describe(pc),pc.b,null,pcOf(pc)>-1?[['Move it, as a trial',function(){ clearCard(); if(!fOn)setFurnish(true); fFromDesign(pc); fInfo(); }]]:null);
+  showCard(pc.n,describe(pc),pc.b,null,pcOf(pc)>-1?[['Move it',function(){ clearCard(); if(!fOn)setFurnish(true); fFromDesign(pc); fInfo(); }]]:null);
 }
 // one door at a time: a door's card opens or shuts just that one; the Doors switch sets them all again
 function doorNo(p){ if(p.dn)return String(p.dn); var m=/^d-(open|closed)\.(\d+)$/.exec(p.v||''); return m&&m[2]; }
@@ -5839,6 +5842,7 @@ function studioOptions(o){
 window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio||ev.source!==window.parent)return;   // the studio, around this page
   if(d.studio==='style'&&typeof finStyle==='function'){ finStyle(d.id); return; }
   if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }
+  if(d.studio==='sunpath'){ setKey('sp',d.on?'on':'off'); applyState(); dirty=true; return; }   // the studio shows the sun's path only when it asks about the sun
   if(d.studio==='inset'){ window.APT_RIN=Math.max(0,+d.right||0); appEl.style.setProperty('--rin',window.APT_RIN+'px'); appEl.style.setProperty('--rint',Math.max(window.APT_RIN,+d.top||0)+'px'); resize(); dirty=true; return; }   // the studio's floating card covers this much of the right
   if(d.studio==='panel'){ ALL.inStudio=true; if(window.setPanelHidden)window.setPanelHidden(d.hide); return; }   // the studio opens on the whole home, from above
   if(d.studio==='renders'){ studioRenders(d); return; }   // the studio's photographs
