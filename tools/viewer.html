@@ -663,7 +663,7 @@ h3{font-weight:600}
         <div class="hqrows" id="hqrows"></div></div>
       <div class="ctl"><div class="cl"><span>True size</span></div>
         <p class="hint" id="sum-true"></p>
-        <p class="hint">At 100%, standing, things look their real size from where you sit. Set your screen and how far your eyes are from it (most people sit 50–60 cm from a laptop).</p>
+        <p class="hint">At 1:1, standing, things look their real size from where you sit. Set your screen and how far your eyes are from it (most people sit 50–60 cm from a laptop).</p>
         <select id="tsScreen" class="sel" aria-label="Your screen"><option value="0">Screen not set</option><option value="13.3">13" laptop</option><option value="14.2">14" laptop</option><option value="15.3">15" laptop</option><option value="16.2">16" laptop</option><option value="21.5">21.5" monitor</option><option value="24">24" monitor</option><option value="27">27" monitor</option><option value="32">32" monitor</option></select>
         <div class="timebox"><span class="tsl">You sit</span><input type="range" id="tsDist" min="30" max="120" step="5" value="55" aria-label="Distance from your eyes to the screen, cm"><output id="tsOut" for="tsDist">55 cm</output></div>
         <p class="hint" id="tsNote"></p></div>
@@ -671,7 +671,7 @@ h3{font-weight:600}
         <b>Mouse and touch.</b> From above, drag to orbit, right-drag to pan, scroll to zoom. From above, drag the sun along its path to change the time of day. Standing, drag to look around, double-click the floor to walk there, scroll to widen or narrow the view. On a touch screen, double-tap the floor to walk there, or hold the thumb pad at the bottom left: up walks forward, down steps back, left and right turn.<br>
         <b>What is it?</b> Click any piece for its name, real size and finish; click a floor for the room's size.<br>
         <b>Tape measure:</b> the ruler button by the zoom, then two clicks.<br>
-        <b>Top right:</b> the room you are in, the zoom (100% is true size), the direction you face and the distance ahead; below it, the plan with your position.<br>
+        <b>Top right:</b> the room you are in, the zoom, as on a phone camera (0.5× ultra-wide, 1×, 2×…; 1:1 is true size), the direction you face and the distance ahead; below it, the plan with your position.<br>
         <b>VR:</b> open this page in a headset's browser (such as a Meta Quest) and an Enter VR button appears on the Go tab.
       </div>
       <p class="hint" id="vrhint" hidden></p>
@@ -687,7 +687,7 @@ h3{font-weight:600}
   <div class="kguide howto" id="howto" hidden role="dialog" aria-modal="true" aria-labelledby="howtitle"><div class="kbox">
     <header><h2 id="howtitle">How it works</h2><button type="button" class="iconbtn" id="howclose" aria-label="Close" style="margin:0">×</button></header>
     <p><b>One drawing, to the centimetre.</b> Everything here is built from the architect's drawing: every wall, door, window and room where the drawing puts it. A lock checks the measurements on every build, so nothing moves by accident.</p>
-    <p><b>True size.</b> Standing in a room at 100%, things look their real size. For the closest match, set your screen and how far you sit in More, True size.</p>
+    <p><b>True size.</b> Standing in a room at 1:1, things look their real size. For the closest match, set your screen and how far you sit in More, True size.</p>
     <p><b>The real sun.</b> The sun follows its true path over the site for the day and hour you pick, and the shadows fall where they would.</p>
     <p><b>Trials stay trials.</b> Finishes you try, furniture you place and designed pieces you move are kept apart from the design. Back to the design and Put the design back restore it, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘Z</kbd>) undoes any step.</p>
     <p><b>Yours to share.</b> What you try stays in this browser. Copy a link to this view and the next person sees the same view, finishes and furniture. Save as a picture keeps the view with its finishes named.</p>
@@ -696,7 +696,7 @@ h3{font-weight:600}
     <button type="button" class="cleanx" id="cleanx" title="Show the controls again (I)">Show the controls</button>
     <div class="loading" id="loading"><!--PREVIEW--><!--BLUEPRINT--><script>(function(){ var <@v23></@v23>g=document.querySelector('#bprint g<@v24></@v24>'); if(g)g.classList.add('on'); })();</script><span id="loadmsg">Loading the 3D model…</span><span class="lbar"><b id="loadbar"></b></span></div>
     <div class="status" id="status" hidden></div>
-    <div class="hud" id="hud" aria-live="off"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11" class="hc"/><g id="hudn"><path d="M0 -9 L3.2 1 L0 -1 L-3.2 1 Z" class="hn"/><path d="M0 9 L3.2 -1 L0 1 L-3.2 -1 Z" class="hs"/></g></svg><span id="hudroom" hidden></span><span><b id="hudzoom">20%</b><span id="hudzl"> zoom</span></span><span id="hudhead"><@v25></@v25></span><span id="hudahead" hidden></span></div>
+    <div class="hud" id="hud" aria-live="off"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11" class="hc"/><g id="hudn"><path d="M0 -9 L3.2 1 L0 -1 L-3.2 1 Z" class="hn"/><path d="M0 9 L3.2 -1 L0 1 L-3.2 -1 Z" class="hs"/></g></svg><span id="hudroom" hidden></span><span><b id="hudzoom">0.5×</b><span id="hudzl"> zoom</span></span><span id="hudhead"><@v25></@v25></span><span id="hudahead" hidden></span></div>
     <div class="aim" id="aim" hidden aria-hidden="true"></div>
     <canvas class="minimap" id="minimap" hidden tabindex="0" aria-label="Plan of the apartment showing where you stand and which way you face. Click a spot to walk there."></canvas>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -744,7 +744,7 @@ h3{font-weight:600}
       <button type="button" class="z2d" id="z2d" aria-pressed="false" title="Edit the plan in 2D: move walls and doors as a trial">2D</button>
       <button type="button" id="zin" aria-label="Zoom in" title="Zoom in (⌥+)">+</button>
       <button type="button" id="zout" aria-label="Zoom out" title="Zoom out (⌥−)">−</button>
-      <button type="button" id="z11" aria-label="True to life, 100%" title="True to life (100%): real sizes and distances" hidden>1:1</button>
+      <button type="button" id="z11" aria-label="True to life, 1:1" title="True to life (1:1): real sizes and distances" hidden>1:1</button>
       <button type="button" id="zall" aria-label="Show the whole apartment" title="Whole apartment">⤢</button>
     </div>
   </div>
@@ -2578,9 +2578,19 @@ var GSIDE=(function(){ var g=SCENE.garden||[]; if(!g.length)return 1; var y=0; g
 // everything looks its real size and distance. With your screen and distance set (True size), that angle is measured;
 // otherwise the whole screen is taken to span 40° (a laptop at arm's length). Zooming out widens the view to see more,
 // which makes rooms look bigger than they are.
-// Standing views open at 20% (EYEZ0), wide enough to take in a room; zooming out goes on down to 1% (EYEZMIN: a lens
-// can't be infinitely wide, so 1% stands for 0%), and in up to 400%. 1:1 still goes back to true size.
-var EYEZ0=.2, EYEZMIN=.01, EYEZ=EYEZ0, TS={diag:0,dist:55}, VW=0;
+// The zoom reads like a phone camera's: 0.5× is an iPhone's 0.5x held upright, as measured on a video of the real
+// apartment (fitted to the front door and the garden opening seen through it: the frame spans 86.3° top to bottom). So
+// at 0.5× the view spans 86.3° top to bottom on any screen, and things look as big as in such a video; 1× (the phone's
+// main camera) is twice as close, and so on (phoneZ). Standing views open at 0.5×; + and − step through 0.5×, 1×,
+// 1.5×, 2×... (ZSTEPS); zooming out goes on down to EYEZMIN (a lens can't be infinitely wide) and in up to 4 times true
+// size. 1:1 still goes back to true size.
+var PHONE_T=Math.tan(86.3*Math.PI/360), EYEZ0=.23, EYEZMIN=.01, EYEZ=EYEZ0, TS={diag:0,dist:55}, VW=0;
+var ZSTEPS=[.1,.2,.3,.4,.5,1,1.5,2,2.5,3,4,5,6,8,10,12.5];
+function phoneZ(m){ return m*2*trueHalfTan()/(PHONE_T*Math.max(camera.aspect,0.2)); }   // the zoom for the phone's m×
+function zoomX(z){ var m=(z==null?EYEZ:z)/phoneZ(1); return (m<.095?m.toFixed(2):m<1?m.toFixed(1):(Math.round(m*10)/10).toString())+'×'; }
+function zoomStep(d){   // the next phone step in (d>0) or out
+  var m=EYEZ/phoneZ(1), t=null; ZSTEPS.forEach(function(x){ if(d>0?(x>m*1.02&&t==null):(x<m/1.02))t=x; });
+  setEyeZoom(t==null?(d>0?4:EYEZMIN):phoneZ(t)); }
 try{var tsv=JSON.parse(localStorage.getItem('<@v91>apt3d</@v91>-truesize')||'null'); if(tsv&&tsv.dist)TS=tsv;}catch(e){}
 function trueHalfTan(){                                   // tan of half the horizontal view at 100%
   var sw=Math.max(screen.width||0,window.innerWidth,320), sh=screen.height||sw*0.625, cw=VW||stage.clientWidth||sw, f=cw/sw;
@@ -2608,8 +2618,8 @@ function tsShow(){
   var free=VW?(stage.clientWidth-(VW-stage.clientWidth))/VW:1;       // the part of the view the panel leaves uncovered
   var deg=Math.round(2*Math.atan(trueHalfTan()*free)*180/Math.PI), lab=tsScreen.options[tsScreen.selectedIndex].text;
   tsOut.textContent=TS.dist+' cm';
-  document.getElementById('tsNote').textContent='100% shows '+deg+'° across in this window'+(TS.diag>0?'.':', assuming a laptop at arm\'s length.');
-  document.getElementById('sum-true').textContent=(TS.diag>0?lab+' · '+TS.dist+' cm away':'Not set')+' · 100% = '+deg+'° across';
+  document.getElementById('tsNote').textContent='1:1 shows '+deg+'° across in this window'+(TS.diag>0?'.':', assuming a laptop at arm\'s length.');
+  document.getElementById('sum-true').textContent=(TS.diag>0?lab+' · '+TS.dist+' cm away':'Not set')+' · 1:1 = '+deg+'° across';
 }
 function tsSet(){
   TS={diag:+tsScreen.value,dist:+tsDist.value};
@@ -2703,7 +2713,7 @@ function goto(name,dur){
   var toT=eye?toP.clone().add(look.clone().sub(toP).normalize().multiplyScalar(0.05)):look;
   anim={t0:performance.now(),dur:dur||900,from:from,toP:toP,toT:toT};
   var hop=from.p.distanceTo(toP); if(eye&&wasEye&&hop>4){ anim.arc=Math.min(5,hop*.45); anim.dur=Math.max(anim.dur,1500); }   // lift over the walls between rooms
-  if(eye){EYEZ=Math.max(EYEZMIN,Math.min(v.z||EYEZ0,EYEZ0));setEyeFov();}else if(camera.fov!==55){camera.fov=55;camera.updateProjectionMatrix();}   // true size unless the view asks for wider
+  if(eye){EYEZ0=phoneZ(.5); EYEZ=Math.max(EYEZMIN,Math.min(v.z||EYEZ0,EYEZ0));setEyeFov();}else if(camera.fov!==55){camera.fov=55;camera.updateProjectionMatrix();}   // true size unless the view asks for wider
   controls.enableZoom=!eye; controls.enablePan=!eye; controls.rotateSpeed=eye?eyeTurn():0.8;
   controls.minDistance=eye?0.01:2; controls.maxDistance=eye?0.2:140; controls.maxPolarAngle=eye?Math.PI:Math.PI*0.49;
   [].forEach.call(document.querySelectorAll('#views button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===name?'true':'false');});
@@ -2748,16 +2758,16 @@ var keys={}, dirty=true;
 controls.addEventListener('change',function(){dirty=true;});
 document.addEventListener('click',function(){dirty=true;});
 // zoom buttons and wheel: overview moves closer or further, standing narrows or widens the lens
-function zoomBy(f){
-  if(mode==='eye'){ setEyeZoom(EYEZ/f); }
+function zoomBy(f,step){
+  if(mode==='eye'){ if(step)zoomStep(f<1?1:-1); else setEyeZoom(EYEZ/f); }
   else { var w=camera.position.clone().sub(controls.target), L=w.length(), nL=Math.max(controls.minDistance,Math.min(controls.maxDistance,L*f));
     camera.position.copy(controls.target).add(w.multiplyScalar(nL/L)); }
   dirty=true;
 }
-document.getElementById('zin').addEventListener('click',function(){zoomBy(0.8);});
-document.getElementById('zout').addEventListener('click',function(){zoomBy(1.25);});
+document.getElementById('zin').addEventListener('click',function(){zoomBy(0.8,1);});
+document.getElementById('zout').addEventListener('click',function(){zoomBy(1.25,1);});
 document.getElementById('zall').addEventListener('click',function(){goto('overview');});
-function toDoor(){ goto('entrance'); }                    // standing at the main door at true size (goto resets to 100%)
+function toDoor(){ goto('entrance'); }                    // standing at the main door at true size (goto opens at 0.5×)
 document.getElementById('zhome').addEventListener('click',toDoor);
 document.getElementById('z11').addEventListener('click',function(){if(mode==='eye'){setEyeZoom(1);dirty=true;}});
 renderer.domElement.addEventListener('wheel',function(e){ if(mode!=='eye')return; e.preventDefault(); zoomBy(e.deltaY>0?1.06:0.94); },{passive:false});
@@ -2805,8 +2815,8 @@ window.addEventListener('keydown',function(e){
   if(e.metaKey||e.ctrlKey)return;                         // Command and Control stay with the browser
   if(e.altKey){
     var c=e.code;
-    if(c==='Equal'||c==='NumpadAdd'){ zoomBy(.9); e.preventDefault(); return; }
-    if(c==='Minus'||c==='NumpadSubtract'){ zoomBy(1.11); e.preventDefault(); return; }
+    if(c==='Equal'||c==='NumpadAdd'){ zoomBy(.9,1); e.preventDefault(); return; }
+    if(c==='Minus'||c==='NumpadSubtract'){ zoomBy(1.11,1); e.preventDefault(); return; }
     if(c==='KeyS'){ if(!e.repeat)window.togglePanel(); e.preventDefault(); return; }
     if(TOGGLES[c]){ if(!e.repeat)TOGGLES[c](); e.preventDefault(); return; }
     return;
@@ -3002,14 +3012,14 @@ window.addEventListener('resize',function(){resize();dirty=true;});
   init(); if(mq.addEventListener)mq.addEventListener('change',init);
 })();
 
-// HUD: zoom against the true-to-life view (100%) and the compass heading of the view
+// HUD: zoom as a phone camera's (0.5×, 1×...; 1:1 is true to life) and the compass heading of the view
 var aimRay=new T.Raycaster(), aimEl=document.getElementById('aim'), hudAhead=document.getElementById('hudahead');
 aimRay.firstHitOnly=true;
 var hudRoom=document.getElementById('hudroom'), hudZl=document.getElementById('hudzl'), hudZoom=document.getElementById('hudzoom'), hudHead=document.getElementById('hudhead'), hudN=document.getElementById('hudn');
 function hud(){
   var v=controls.target.clone().sub(camera.position), L=v.length()||1;
   z11.hidden=!(mode==='eye'&&Math.abs(EYEZ-1)>0.02);
-  if(mode==='eye'){ hudZoom.textContent=Math.round(EYEZ*100)+'%'; hudZl.textContent=EYEZ>0.98&&EYEZ<1.02?' true size':' zoom'; }
+  if(mode==='eye'){ hudZoom.textContent=zoomX(); hudZl.textContent=EYEZ>0.98&&EYEZ<1.02?' true size':' zoom'; }
   else { hudZoom.textContent='Overview'; hudZl.textContent=' · '+Math.round(L)+' m away'; }
   var b=((SITE.facing+Math.atan2(v.x,-v.z)*180/Math.PI)%360+360)%360, tilt=Math.round(Math.asin(v.y/L)*180/Math.PI);
   var t=Math.abs(tilt)<3?' · level':' · '+Math.abs(tilt)+'° '+(tilt<0?'down':'up');
