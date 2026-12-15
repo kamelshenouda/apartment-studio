@@ -402,7 +402,7 @@ footer a{color:var(--ink2)}
    glass card, which folds to a small pill; the 3D keeps its subject centred in the space the card leaves */
 .coachtab,.coachpill{display:none}
 @media (min-width:981px){
-  .work{display:block!important} .work .stage{position:static!important;top:auto!important}
+  .work:not([hidden]){display:block!important} .work .stage{position:static!important;top:auto!important}
   .frame{position:relative}
   .frame>.coach{position:absolute;z-index:4;top:16px;right:16px;width:min(380px,34vw);max-height:calc(100% - 32px);overflow:visible;display:grid;align-content:start;gap:12px}
   .frame>.coach>.card{max-height:calc(var(--fh,80vh) - 32px);overflow:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--solid) 80%,transparent);box-shadow:0 30px 70px -30px rgba(0,0,0,.45);border-radius:18px}
