@@ -2578,17 +2578,19 @@ var GSIDE=(function(){ var g=SCENE.garden||[]; if(!g.length)return 1; var y=0; g
 // everything looks its real size and distance. With your screen and distance set (True size), that angle is measured;
 // otherwise the whole screen is taken to span 40° (a laptop at arm's length). Zooming out widens the view to see more,
 // which makes rooms look bigger than they are.
-// The zoom reads like a phone camera's (PHONEX): 0.5× is an iPhone's ultra-wide (13 mm) filmed upright, matched on a
-// laptop's full window to a video of the real apartment (top to bottom about 105°, 16% of true size); 1× is its main
-// camera (26 mm), twice as close, and so on. Standing views open at 0.5× (EYEZ0); + and − step through 0.5×, 1×, 1.5×,
-// 2×... (ZSTEPS); zooming out goes on down to EYEZMIN (a lens can't be infinitely wide) and in up to 4 times true size.
-// 1:1 still goes back to true size.
-var PHONEX=.32, EYEZ0=.16, EYEZMIN=.01, EYEZ=EYEZ0, TS={diag:0,dist:55}, VW=0;
+// The zoom reads like a phone camera's: 0.5× is an iPhone's 0.5x held upright, as measured on a video of the real
+// apartment (fitted to the front door and the garden opening seen through it: the frame spans 86.3° top to bottom). So
+// at 0.5× the view spans 86.3° top to bottom on any screen, and things look as big as in such a video; 1× (the phone's
+// main camera) is twice as close, and so on (phoneZ). Standing views open at 0.5×; + and − step through 0.5×, 1×,
+// 1.5×, 2×... (ZSTEPS); zooming out goes on down to EYEZMIN (a lens can't be infinitely wide) and in up to 4 times true
+// size. 1:1 still goes back to true size.
+var PHONE_T=Math.tan(86.3*Math.PI/360), EYEZ0=.23, EYEZMIN=.01, EYEZ=EYEZ0, TS={diag:0,dist:55}, VW=0;
 var ZSTEPS=[.1,.2,.3,.4,.5,1,1.5,2,2.5,3,4,5,6,8,10,12.5];
-function zoomX(z){ var m=(z==null?EYEZ:z)/PHONEX; return (m<.095?m.toFixed(2):m<1?m.toFixed(1):(Math.round(m*10)/10).toString()).replace(/^0\./,'0.')+'×'; }
+function phoneZ(m){ return m*2*trueHalfTan()/(PHONE_T*Math.max(camera.aspect,0.2)); }   // the zoom for the phone's m×
+function zoomX(z){ var m=(z==null?EYEZ:z)/phoneZ(1); return (m<.095?m.toFixed(2):m<1?m.toFixed(1):(Math.round(m*10)/10).toString())+'×'; }
 function zoomStep(d){   // the next phone step in (d>0) or out
-  var m=EYEZ/PHONEX, t=null; ZSTEPS.forEach(function(x){ if(d>0?(x>m*1.02&&t==null):(x<m/1.02))t=x; });
-  setEyeZoom(t==null?(d>0?4:EYEZMIN):t*PHONEX); }
+  var m=EYEZ/phoneZ(1), t=null; ZSTEPS.forEach(function(x){ if(d>0?(x>m*1.02&&t==null):(x<m/1.02))t=x; });
+  setEyeZoom(t==null?(d>0?4:EYEZMIN):phoneZ(t)); }
 try{var tsv=JSON.parse(localStorage.getItem('<@v91>apt3d</@v91>-truesize')||'null'); if(tsv&&tsv.dist)TS=tsv;}catch(e){}
 function trueHalfTan(){                                   // tan of half the horizontal view at 100%
   var sw=Math.max(screen.width||0,window.innerWidth,320), sh=screen.height||sw*0.625, cw=VW||stage.clientWidth||sw, f=cw/sw;
@@ -2711,7 +2713,7 @@ function goto(name,dur){
   var toT=eye?toP.clone().add(look.clone().sub(toP).normalize().multiplyScalar(0.05)):look;
   anim={t0:performance.now(),dur:dur||900,from:from,toP:toP,toT:toT};
   var hop=from.p.distanceTo(toP); if(eye&&wasEye&&hop>4){ anim.arc=Math.min(5,hop*.45); anim.dur=Math.max(anim.dur,1500); }   // lift over the walls between rooms
-  if(eye){EYEZ=Math.max(EYEZMIN,Math.min(v.z||EYEZ0,EYEZ0));setEyeFov();}else if(camera.fov!==55){camera.fov=55;camera.updateProjectionMatrix();}   // true size unless the view asks for wider
+  if(eye){EYEZ0=phoneZ(.5); EYEZ=Math.max(EYEZMIN,Math.min(v.z||EYEZ0,EYEZ0));setEyeFov();}else if(camera.fov!==55){camera.fov=55;camera.updateProjectionMatrix();}   // true size unless the view asks for wider
   controls.enableZoom=!eye; controls.enablePan=!eye; controls.rotateSpeed=eye?eyeTurn():0.8;
   controls.minDistance=eye?0.01:2; controls.maxDistance=eye?0.2:140; controls.maxPolarAngle=eye?Math.PI:Math.PI*0.49;
   [].forEach.call(document.querySelectorAll('#views button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===name?'true':'false');});
