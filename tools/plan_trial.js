@@ -94,6 +94,7 @@
     orig.forEach(function(t){ var k=t.getAttribute('data-plan'); if(k===ACT&&CUR[k])t.setAttribute('aria-selected','false'); }); }   // a copy shown: its tab is the one picked
   function bar(svg,k){ var id='ptbar-'+k, b=document.getElementById(id); if(!b){ b=document.createElement('div'); b.id=id; b.className='ptbar'; svg.parentNode.insertBefore(b,svg); }
     var cid=CUR[k], c=cid&&copyOf(cid), mine=copies().filter(function(q){ return q.from===k; });
+    if(!c&&location.protocol==='about:'){ b.innerHTML='<span class="pts"><b>Your plan</b>, as read from your drawing. Move walls, doors and windows in the 2D editor.</span><button type="button" class="pted">Edit in 2D</button>'; return; }   // inside the studio, which keeps the copies itself
     if(!c){ b.innerHTML='<span class="pts">'+(k==='existing'?'<b>The plan as built</b>, as measured: it stays as it is.':'<b>The design</b>, as drawn: it stays as it is.')+(mine.length?' You have '+mine.length+(mine.length===1?' copy':' copies')+' of it, in the tabs: Edit lets you carry on with one or start a new one.':' Edit starts a copy of it to work on.')+'</span><button type="button" class="pted">Edit</button>';
       b.querySelector('.pted').addEventListener('click',function(){ if(!mine.length){ var cc=newCopy(k); pick(k,cc.id); edit(cc.id); return; }   // copies already: carry on with one, or start a new one
         var ix=read(); b.innerHTML='<span class="pts">Carry on with one of your copies, or start a new one:</span><span class="ptm ptch"></span>'; var m=b.querySelector('.ptch');

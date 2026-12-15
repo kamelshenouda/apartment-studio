@@ -110,11 +110,11 @@ def facts():
     area = sum((e['rect'][2] - e['rect'][0]) * (e['rect'][3] - e['rect'][1]) for e in rooms) / 1e4
     pts = apartment.garden_points()
     garden = abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))) / 2e4 if pts else 0
-    out = [('Rooms', f'{area:.0f} m²'), ('Rooms named', str(len(rooms)))]
+    out = [('Floor area', f'{area:.0f} m²'), ('Rooms', str(len(rooms)))]
     if garden:
         out.append(('Garden', f'{garden:.0f} m²'))
     out.append(('Windows and glazed doors', str(len(apartment.OPENINGS))))
-    out.append(('Top of the plan faces', f'{round(sunpath.FACING)}° {sunpath.compass(sunpath.FACING)}'))
+    out.append(('Facing', f'{sunpath.compass(sunpath.FACING)} · {round(sunpath.FACING)}°'))
     return out
 
 
@@ -155,7 +155,7 @@ def page():
     day = lambda d: f'{d.day} {d:%b %Y}'
     lock = os.path.join(ROOT, 'plan-lock.json')                      # where tools/plan_lock.py keeps it
     locked = (f"Plan measurements approved {day(datetime.date.fromisoformat(json.load(open(lock))['locked']))}"
-              if os.path.exists(lock) else 'The plan is not locked yet')
+              if os.path.exists(lock) else '')
     return (tpl.replace('{{NAME}}', htmlmod.escape(apartment.NAME))
                .replace('{{BUILT}}', day(datetime.date.today())).replace('{{LOCKED}}', locked)
                .replace('{{STUDIO}}', STUDIO_CARD if build_studio.wanted() else '')
