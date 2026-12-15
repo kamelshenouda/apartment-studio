@@ -94,6 +94,7 @@ kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
 .stage{position:absolute;inset:0;min-width:0;min-height:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .dlbl{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);color:#fff;background:#2E5A74;padding:1px 5px;border-radius:3px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lbl.north{border-radius:999px;width:22px;height:22px;padding:0;display:grid;place-items:center;background:#1D2125;color:#fff;letter-spacing:0}
 .lbl small{display:block;font-weight:500;letter-spacing:0;text-transform:none;text-align:center}
 .lbl{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#1D2125;background:rgba(251,250,247,.82);padding:2px 6px;border-radius:3px;pointer-events:none;white-space:nowrap}
 .hud{position:absolute;z-index:4;top:12px;right:calc(12px + var(--rint,0px));transition:right .35s ease;display:flex;align-items:center;gap:10px;background:rgba(251,250,247,.9);color:#1D2125;padding:6px 10px 6px 6px;border-radius:6px;font:500 12px var(--mono);box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none;font-variant-numeric:tabular-nums}
@@ -103,7 +104,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .hud b{font-weight:700}
 .hud #hudahead{padding-left:10px;border-left:1px solid rgba(29,33,37,.18)}
 .aim{position:absolute;width:10px;height:10px;margin:-6px 0 0 -6px;border:1.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none;z-index:2}
-.zoomui{position:absolute;right:calc(12px + var(--rin,0px));transition:right .35s ease;bottom:12px;display:grid;gap:6px;justify-items:end}
+.zoomui{position:absolute;z-index:4;right:calc(12px + var(--rin,0px));transition:right .35s ease;bottom:12px;display:grid;gap:6px;justify-items:end}
 .zoomui .home{width:auto;height:40px;padding:0 12px 0 10px;display:flex;align-items:center;gap:7px;font:600 12.5px/1 var(--display);letter-spacing:.01em;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .zoomui .home:hover{background:var(--accent);filter:brightness(1.08)}
 .zoomui .home svg{width:16px;height:16px;flex:none}
@@ -2904,7 +2905,7 @@ function drawDims(){
 function makeLabels(){ makeDims(); labelEls.forEach(function(L){L.el.remove();});
   var src=state.dim==='on'&&SCENE.rooms&&SCENE.rooms.length?SCENE.rooms.map(function(r){return [r.n,r.at[0],r.at[1],r.d];}):SCENE.labels;
   labelEls=src.map(function(l){var d=document.createElement('div');d.className='lbl';d.textContent=l[0];if(l[3]){var sm=document.createElement('small');sm.textContent=l[3]+' m';d.appendChild(sm);}stage.appendChild(d);return {el:d,p:P(l[1],l[2],60)};});
-  var n=document.createElement('div');n.className='lbl';n.textContent='N';stage.appendChild(n);<@v97>var na=(180-SITE.facing)*Math.PI/180; </@v97>labelEls.push({el:n,p:P(<@v98>CX-Math.sin(na)*190,BND[3]+120+Math.cos(na)</@v98>*190,5)}); }
+  var n=document.createElement('div');n.className='lbl north';n.textContent='N';n.title='North';stage.appendChild(n);<@v97>var na=(180-SITE.facing)*Math.PI/180, nr=Math.hypot(BND[2]-BND[0],BND[3]-BND[1])/2+120; </@v97>labelEls.push({el:n,p:P(<@v98>CX-Math.sin(na)*nr,CY+Math.cos(na)*nr</@v98>,5)}); }   // north, outside the home, so it never reads as a room's name
 makeLabels();
 // layout switch: rebuild the model from the chosen plan
 function setLayout(k){
@@ -5603,6 +5604,7 @@ function peUp(e){ delete PE.pts[e.pointerId]; var D=PE.drag; if(!D)return; var T
     peDraw(); if(mv){ var T3=peT(), nw=(PE.W||[]).filter(function(w){ return !w.base&&!w.ack&&w.pc&&D.ids.indexOf(w.pc)>-1&&!(D.w0||{})[peWKey(T3,w)]; });   // let go where something is wrong: its card, with the fixes
       if(nw.length){ PE.wsel=nw[0].t; peDraw(); } } return; }
   if(D.t==='draw'){ PE.ghost=null; PE.drag=null; var a=D.h?[D.p0[0],D.p1[0]]:[D.p0[1],D.p1[1]];
+    if(Math.abs(a[1]-a[0])<5){ peDraw(); toast('','Press where the wall starts and drag to where it ends, then let go.'); return; }   // a plain click: say how, not 'too short'
     var nr=T.rooms.length;
     if(peDo(function(T){ return peAddWall(T,D.h?'h':'v',D.h?D.p0[1]:D.p0[0],Math.min(a[0],a[1]),Math.max(a[0],a[1]),10); })){
       var T2=peT(); if(T2.rooms.length>nr){ PE.sel={t:'room',i:T2.rooms.length-1}; PE.focusName=true; peTool('sel'); peDraw(); } } return; }

@@ -113,6 +113,8 @@ footer{font-size:13px;color:var(--muted)}
 @media (max-width:760px){
   .cols,.sunbox{grid-template-columns:1fr}
   .stage{max-height:none}
+  .states{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:16px}   /* one row that scrolls sideways, so a phone sees the plan, not a stack of switches */
+  .states::-webkit-scrollbar{display:none} .ctl{flex:none;white-space:nowrap}
 }
 </style>
 </head>
@@ -122,9 +124,9 @@ footer{font-size:13px;color:var(--muted)}
     <div>
       <div class="eyebrow">Plan · as drawn by the architect</div>
       <h1>{{NAME}}</h1>
-      <div class="facts"><span>Rooms <b>{{AREA}} m²</b></span><span>Facing <b>{{FACING}}</b></span></div>
+      <div class="facts"><span>Floor area <b>{{AREA}} m²</b></span><span>Facing <b>{{FACING}}</b></span></div>
     </div>
-    <nav class="links"><a class="btn" href="index.html">Home</a><a class="btn primary" href="3d.html">Walk through it in 3D</a></nav>
+    <nav class="links"><script>if(location.protocol==='about:')document.currentScript.parentNode.style.display='none';</script><a class="btn" href="index.html">Home</a><a class="btn primary" href="3d.html">Walk through it in 3D</a></nav>
   </header>
 
   <section class="viewer" id="viewer" aria-label="Plan">
