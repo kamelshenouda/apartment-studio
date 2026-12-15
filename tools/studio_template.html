@@ -398,6 +398,26 @@ footer a{color:var(--ink2)}
 .done .share{margin:0}
 @media (prefers-reduced-motion:no-preference){ .dl[open] .dlmenu{animation:cardin .28s var(--ease) both} }
 .flow span[title]:not([title=""]){cursor:pointer} .flow span[title]:not([title=""]):hover{background:var(--accent-soft)}
+/* one screen, 3D first: on a wide screen the 3D fills the window and the questions and results float over it in one
+   glass card, which folds to a small pill; the 3D keeps its subject centred in the space the card leaves */
+.coachtab,.coachpill{display:none}
+@media (min-width:981px){
+  .work{display:block!important} .work .stage{position:static!important;top:auto!important}
+  .frame{position:relative}
+  .frame>.coach{position:absolute;z-index:4;top:16px;right:16px;width:min(380px,34vw);max-height:calc(100% - 32px);overflow:visible;display:grid;align-content:start;gap:12px}
+  .frame>.coach>.card{max-height:calc(var(--fh,80vh) - 32px);overflow:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--solid) 80%,transparent);box-shadow:0 30px 70px -30px rgba(0,0,0,.45);border-radius:18px}
+  .frame>.coach>.card:not([hidden])~.coachpill{display:none}
+  .coachtab{display:grid;place-items:center;position:absolute;left:-15px;top:22px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--solid);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
+  .coachtab svg,.coachpill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .coach:not(:has(>.card:not([hidden]))) .coachtab{display:none}
+  .coach.folded{width:auto} .coach.folded>.card,.coach.folded .coachtab{display:none!important}
+  .coach.folded .coachpill{display:inline-flex!important}
+  .coachpill{align-items:center;gap:8px;min-height:42px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--solid) 85%,transparent);backdrop-filter:blur(18px);color:var(--ink);font:600 14px var(--font);cursor:pointer;box-shadow:0 16px 40px -16px rgba(0,0,0,.4)}
+  .coachpill:hover{border-color:var(--ink2)}
+  .panelbtn{display:none!important}
+  .work.wide .coach{display:grid!important}
+}
+@media (min-width:981px) and (prefers-reduced-motion:no-preference){ .frame>.coach>.card{animation:cardin .42s var(--ease) both} .coach.folded .coachpill{animation:cardin .32s var(--ease) both} }
 </style>
 </head>
 <body>
@@ -445,6 +465,8 @@ footer a{color:var(--ink2)}
       <details id="readlog" hidden><summary>What the tools printed</summary><pre id="readout"></pre></details>
     </div>
     <div class="coach" id="coach">
+      <button type="button" class="coachtab" id="coachfold" aria-label="Fold the card away" title="Fold the card away: the 3D across the whole window"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="coachpill" id="coachpill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-9 6 9 6"/></svg><span id="coachpilltx">Questions</span></button>
       <div class="card" id="qcard" hidden></div>
       <div class="card done" id="sharedcard" hidden>
         <div class="q" id="sharedq">A design shared with you</div>
@@ -565,6 +587,21 @@ footer a{color:var(--ink2)}
   // the site's files: a server that answers 5xx or not at all is tried again, a few times, before giving up
   async function get(u,o){ var e; for(var i=0;i<4;i++){ try{ var r=await fetch(u,o); if(r.ok||(r.status<500&&r.status!==429))return r; e=new Error(u.split('?')[0]+': the server answered '+r.status); }catch(x){ e=x; }
       if(i<3)await new Promise(function(ok){ setTimeout(ok,[600,1500,3500][i]); }); } throw e; }
+  var WIDE=window.matchMedia('(min-width:981px)');
+  function coachPlace(){ var c=$('coach'), fr=document.querySelector('.frame'), st=document.querySelector('.stage');
+    if(WIDE.matches){ if(c.parentNode!==fr)fr.appendChild(c); } else if(c.parentNode!==$('work')){ c.classList.remove('folded'); $('work').appendChild(c); }
+    var ih=fr.querySelector('iframe'); fr.style.setProperty('--fh',(ih?ih.getBoundingClientRect().height:600)+'px'); coachInset(); }
+  function coachInset(){ var c=$('coach'), open=WIDE.matches&&!c.classList.contains('folded')&&[].some.call(c.children,function(x){ return x.classList.contains('card')&&!x.hidden; });
+    var px=open?Math.round(c.getBoundingClientRect().width+24):0, top=WIDE.matches&&c.classList.contains('folded')?Math.round($('coachpill').getBoundingClientRect().width+24):0;   // the pill only keeps the top corner
+    try{ $('siteframe').contentWindow.postMessage({studio:'inset',right:px,top:top},'*'); }catch(e){} }
+  function coachPill(){ var t='Questions'; if(!$('donecard').hidden)t='Your design'; else if(!$('qcard').hidden){ t=QS.length?'Question '+Math.min(QI+1,QS.length)+' of '+QS.length:'Questions'; } $('coachpilltx').textContent=t; }
+  $('coachfold').addEventListener('click',function(){ coachPill(); $('coach').classList.add('folded'); coachInset(); $('coachpill').focus({preventScroll:true}); });
+  $('coachpill').addEventListener('click',function(){ $('coach').classList.remove('folded'); coachInset(); });
+  WIDE.addEventListener('change',coachPlace); window.addEventListener('resize',function(){ clearTimeout(coachPlace.t); coachPlace.t=setTimeout(coachPlace,150); });
+  new MutationObserver(function(){ coachInset(); }).observe($('coach'),{subtree:true,attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('message',function(e){ if(e.source===$('siteframe').contentWindow&&e.data&&e.data.studioReady)setTimeout(coachPlace,50); });
+  $('siteframe').addEventListener('load',function(){ var w=$('siteframe').contentWindow; [200,1500].forEach(function(t){ setTimeout(function(){ try{ w.postMessage({studio:'panel',hide:true},'*'); }catch(e){} coachInset(); },t); }); });   // each new page in the frame learns where the card is
+  coachPlace();
   $('panelbtn').addEventListener('click',function(){ var w=$('work').classList.toggle('wide'); this.setAttribute('aria-pressed',String(w)); this.textContent=w?'Show the panel':'Hide the panel'; });   // the 3D across the whole window
   function flow(f){ var ord=['plan','home','design'], i=ord.indexOf(f); [].forEach.call($('flow').children,function(x){ var j=ord.indexOf(x.getAttribute('data-f')); x.className=j===i?'on':j<i?'done':''; x.title=f==='design'&&j===1?'Change an answer':''; }); }
   function tick(){ return new Promise(function(r){ setTimeout(r,30); }); }
@@ -634,7 +671,7 @@ footer a{color:var(--ink2)}
       if(!r.ok){ $('readout').textContent=conv+r.out; $('readlog').hidden=false;
         if(tool==='pdf_import.py'&&/scale could not be found|scale is wrong/i.test(r.out)){ done(); $('veil').hidden=true; askScale(); return; }
         fail(tool==='pdf_import.py'&&/No walls found/i.test(r.out)?'No walls could be found in this PDF: it neither fills its walls nor hatches them, or it is a scan. Print it from CAD with the walls hatched, or use the DWG.':'The drawing could not be read.',conv+r.out); return; }
-      $('readout').textContent=conv+r.out; $('readlog').hidden=false;
+      $('readout').textContent=conv+r.out;   // the tools' own print-out shows only when something went wrong
       draft=JSON.parse(py.FS.readFile('/app/drawings/import/apartment.json',{encoding:'utf8'})); storeOpen();
       checkHTML=py.FS.readFile('/app/drawings/import/check.html',{encoding:'utf8'}); boardPlan(draft); boardFacts(draft);
       var c=(draft['import']||{}).counts||{};

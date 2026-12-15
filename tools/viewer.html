@@ -96,14 +96,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .dlbl{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);color:#fff;background:#2E5A74;padding:1px 5px;border-radius:3px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lbl small{display:block;font-weight:500;letter-spacing:0;text-transform:none;text-align:center}
 .lbl{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#1D2125;background:rgba(251,250,247,.82);padding:2px 6px;border-radius:3px;pointer-events:none;white-space:nowrap}
-.hud{position:absolute;z-index:4;top:12px;right:12px;display:flex;align-items:center;gap:10px;background:rgba(251,250,247,.9);color:#1D2125;padding:6px 10px 6px 6px;border-radius:6px;font:500 12px var(--mono);box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none;font-variant-numeric:tabular-nums}
+.hud{position:absolute;z-index:4;top:12px;right:calc(12px + var(--rint,0px));transition:right .35s ease;display:flex;align-items:center;gap:10px;background:rgba(251,250,247,.9);color:#1D2125;padding:6px 10px 6px 6px;border-radius:6px;font:500 12px var(--mono);box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none;font-variant-numeric:tabular-nums}
 .hud svg{width:28px;height:28px;flex:none}
 .hud .hc{fill:#fff;stroke:#1D2125;stroke-width:1}
 .hud .hn{fill:#B5533C}.hud .hs{fill:#9AA0A6}
 .hud b{font-weight:700}
 .hud #hudahead{padding-left:10px;border-left:1px solid rgba(29,33,37,.18)}
 .aim{position:absolute;width:10px;height:10px;margin:-6px 0 0 -6px;border:1.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none;z-index:2}
-.zoomui{position:absolute;right:12px;bottom:12px;display:grid;gap:6px;justify-items:end}
+.zoomui{position:absolute;right:calc(12px + var(--rin,0px));transition:right .35s ease;bottom:12px;display:grid;gap:6px;justify-items:end}
 .zoomui .home{width:auto;height:40px;padding:0 12px 0 10px;display:flex;align-items:center;gap:7px;font:600 12.5px/1 var(--display);letter-spacing:.01em;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .zoomui .home:hover{background:var(--accent);filter:brightness(1.08)}
 .zoomui .home svg{width:16px;height:16px;flex:none}
@@ -134,7 +134,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .pcard .pa button{appearance:none;border:1px solid #2E5A74;background:#2E5A74;color:#fff;font:600 12px var(--display);padding:5px 9px;border-radius:6px;cursor:pointer}
 .pcard .pa button:focus-visible{outline:2px solid #2E5A74;outline-offset:2px}
 .pcard .px:focus-visible{outline:2px solid #2E5A74;outline-offset:1px}
-.minimap{position:absolute;right:12px;top:58px;width:200px;height:182px;border-radius:8px;background:rgba(251,250,247,.9);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:crosshair;touch-action:manipulation}
+.minimap{position:absolute;right:calc(12px + var(--rint,0px));transition:right .35s ease;top:58px;width:200px;height:182px;border-radius:8px;background:rgba(251,250,247,.9);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:crosshair;touch-action:manipulation}
 .minimap:focus-visible{outline:2px solid #2E5A74;outline-offset:2px}
 .hud #hudroom{font-weight:700;padding-right:10px;border-right:1px solid rgba(29,33,37,.18)}
 .zoomui button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -2953,9 +2953,9 @@ function panelCover(){                       // how much of the left of the view
 }
 function resize(){
   layRead();
-  var w=stage.clientWidth,h=Math.max(stage.clientHeight,1),off=panelCover(); VW=w+off;
+  var w=stage.clientWidth,h=Math.max(stage.clientHeight,1),off=panelCover(),rin=Math.min(window.APT_RIN||0,w*.45); VW=w+off+rin;
   renderer.setSize(w,h,false); composer.setPixelRatio(DPR); composer.setSize(w,h); camera.aspect=VW/h;
-  if(off)camera.setViewOffset(VW,h,0,0,w,h); else camera.clearViewOffset();   // centre the view in the free space
+  if(off||rin)camera.setViewOffset(VW,h,rin,0,w,h); else camera.clearViewOffset();   // centre the view in the free space (left of a card the studio floats on the right)
   if(mode==='eye')setEyeFov(); else camera.updateProjectionMatrix();
   if(typeof tsShow==='function')tsShow();
 }
@@ -5829,6 +5829,7 @@ function studioOptions(o){
 window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio||ev.source!==window.parent)return;   // the studio, around this page
   if(d.studio==='style'&&typeof finStyle==='function'){ finStyle(d.id); return; }
   if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }
+  if(d.studio==='inset'){ window.APT_RIN=Math.max(0,+d.right||0); appEl.style.setProperty('--rin',window.APT_RIN+'px'); appEl.style.setProperty('--rint',Math.max(window.APT_RIN,+d.top||0)+'px'); resize(); dirty=true; return; }   // the studio's floating card covers this much of the right
   if(d.studio==='panel'){ ALL.inStudio=true; if(window.setPanelHidden)window.setPanelHidden(d.hide); return; }   // the studio opens on the whole home, from above
   if(d.studio==='renders'){ studioRenders(d); return; }   // the studio's photographs
   if(d.studio==='options'){ var ol=[]; try{ ol=studioOptions(d); }catch(e){ ol=[]; } window.parent.postMessage({studio:'options',list:ol},'*'); return; }   // the layout options
