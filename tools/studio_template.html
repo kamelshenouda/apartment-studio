@@ -583,7 +583,7 @@ footer a{color:var(--ink2)}
   function pick(f){ if(!f)return; var ext=(f.name.split('.').pop()||'').toLowerCase(); plansel=null; pdfScale=null;
     if(ext!=='dxf'&&ext!=='dwg'&&ext!=='pdf'){ $('fname').textContent=f.name+' is not a DWG, DXF or PDF file'; return; }
     if(ext==='dwg')dwgLoad().catch(function(){});
-    upload=f; $('fname').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';
+    clearTimeout(cloudT); cloudKey=null; upload=f; $('fname').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';
     var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
     $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('home'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); });
@@ -936,15 +936,16 @@ footer a{color:var(--ink2)}
   async function cloudPayload(){ var X=null, F=null; try{ X=JSON.parse(py.FS.readFile('/app/apartment.json',{encoding:'utf8'})); delete X['import']; }catch(e){ return null; } try{ F=JSON.parse(py.FS.readFile('/app/furnish.json',{encoding:'utf8'})); }catch(e){}
     return {v:1,apartment:X,furnish:F,saves:STORE}; }
   function cloudSoon(){ if(!ME||!sb||!site||!site.index||!STKEY)return; clearTimeout(cloudT); cloudT=setTimeout(cloudSave,2000); }
-  async function cloudSave(){ if(!ME||!sb||!STKEY)return; var D=await cloudPayload(); if(!D)return; var key=cloudKey||STKEY;
-    var r=await sb.from('designs').upsert({user_id:ME.id,key:key,name:A.name||(D.apartment&&D.apartment.name)||'My apartment',data:D,updated_at:new Date().toISOString()},{onConflict:'user_id,key'});
+  async function cloudSave(){ if(!ME||!sb||!STKEY||!site||!site.index||building)return; var key=cloudKey||STKEY, nm=A.name; var D=await cloudPayload(); if(!D||key!==(cloudKey||STKEY))return;   // a drawing dropped meanwhile is not saved under this one's name
+    var r=await sb.from('designs').upsert({user_id:ME.id,key:key,name:nm||(D.apartment&&D.apartment.name)||'My apartment',data:D,updated_at:new Date().toISOString()},{onConflict:'user_id,key'});
     if(r.error)console.warn('cloud save',r.error.message); }
   var PLANI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M11 4v9H3M11 13h4v7"/></svg>', GOI='<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  async function acctList(){ var box=$('aclist'); box.textContent='Loading your designs…'; var r=await sb.from('designs').select('key,name,updated_at').order('updated_at',{ascending:false});
+  async function acctList(){ var box=$('aclist'); box.textContent='Loading your designs…'; var r=await sb.from('designs').select('key,name,updated_at,plan:data->apartment->plan').order('updated_at',{ascending:false});
     box.textContent=''; if(r.error){ box.textContent='Your designs could not be loaded: '+r.error.message; return; }
     if(!r.data.length){ box.innerHTML='<div class="acempty">No designs yet. Drop a drawing and the design you make is kept here as you work.</div>'; return; }
     r.data.forEach(function(d){ var b=document.createElement('button'), t=document.createElement('span'), n=document.createElement('span'), w=document.createElement('small'); n.textContent=d.name||'My apartment';
-      w.textContent='Saved '+new Date(d.updated_at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); t.appendChild(n); t.appendChild(w); b.type='button';
+      w.textContent='Saved '+new Date(d.updated_at).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); var R=(d.plan||[]).filter(function(e){ return e&&e.k==='room'&&e.rect; }); if(R.length)w.textContent=R.length+' rooms · '+Math.round(R.reduce(function(s,e){ var q=e.rect; return s+(q[2]-q[0])*(q[3]-q[1]); },0)/1e4)+' m² · '+w.textContent.replace(/^Saved /,'saved ');
+      t.appendChild(n); t.appendChild(w); b.type='button';
       b.insertAdjacentHTML('beforeend',PLANI); b.appendChild(t); b.insertAdjacentHTML('beforeend',GOI);
       b.addEventListener('click',function(){ $('acctdlg').close(); cloudOpen(d.key); }); box.appendChild(b); }); }
   async function cloudOpen(key){ var r=await sb.from('designs').select('data,name').eq('key',key).single(); if(r.error||!r.data){ alert('That design could not be opened.'); return; }
