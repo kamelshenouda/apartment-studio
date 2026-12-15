@@ -246,6 +246,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   .panel .phead{display:none}
   .panel .sk{display:none}
   .sheetgrip{display:grid!important}
+  .app.hidepanel{grid-template-rows:minmax(0,1fr) 0}   /* folded (the studio opens it so): the model takes the frame, the › brings the sheet back */
+  .app.hidepanel .panel{display:none!important}
+  .app.hidepanel .ptoggle{display:grid!important;place-items:center;top:12px;left:12px}
 }
 .joy{position:absolute;left:14px;bottom:14px;z-index:4;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:rgba(251,250,247,.6);box-shadow:0 2px 10px rgba(0,0,0,.16),inset 0 0 0 1px rgba(29,33,37,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
 .joy svg{position:absolute;inset:0;width:100%;height:100%;color:#1D2125;opacity:.55;pointer-events:none}
@@ -448,7 +451,7 @@ h3{font-weight:600}
 .pe-pc.on .pf,.pe-pc.on .pfh,.pe-pc.on .pfr{stroke:var(--accent);stroke-width:2}
 .pe-pc.ghost{opacity:.7;pointer-events:none}.pe-pc.ghost .pf{stroke:var(--accent);stroke-dasharray:5 3}
 .pesel{z-index:5}.pewarn{z-index:3}
-@media (max-width:760px){.pebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 8px 6px;gap:6px}.pebar::-webkit-scrollbar{display:none}.pebar>*{flex:none}.pebar .pet{display:none}
+@media (max-width:760px){.pebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 8px 6px;gap:6px}.pebar::-webkit-scrollbar{display:none}.pebar>*{flex:none}.pebar .pet{display:none}.pebar #pe3d{position:sticky;right:0;z-index:2;box-shadow:-14px 0 14px -4px var(--paper)}
   .pesel{left:8px;right:8px;transform:none;bottom:8px;max-width:none;max-height:42%;overflow:auto;gap:5px;padding:7px 8px}.pesel .penum input{width:4.2em}.pesel b{flex:1 1 100%}}
 @media (max-width:760px){.pewarn{right:12px;max-width:calc(100% - 24px)}}
 .pe-warnc{pointer-events:auto!important;cursor:pointer}.pe-warnt{pointer-events:none}

@@ -424,6 +424,7 @@ footer a{color:var(--ink2)}
 @media (min-width:981px) and (prefers-reduced-motion:no-preference){ .frame>.coach>.card{animation:cardin .42s var(--ease) both} .coach.folded .coachpill{animation:cardin .32s var(--ease) both} }
 /* the steps only once there is something to step through; a calmer header on tablets */
 body:has(#work[hidden]) .flow{display:none}
+@media (max-width:640px){ .frame iframe{height:52vh;height:52svh} #nums span:nth-child(n+4){display:none} .stagehead{gap:8px} }   /* phone: the 3D and the question in one screen */
 .brand,.flow span,.bar nav a,.acct{white-space:nowrap}
 @media (max-width:1100px){ .bar nav a[href="#how"]{display:none} }
 .acempty .btn{margin-top:12px}
@@ -486,7 +487,7 @@ body:has(#work[hidden]) .flow{display:none}
       </div>
       <div class="card done" id="donecard" hidden>
         <div class="q">Your design is ready</div>
-        <p class="why" id="donesub">Walk through it on the left. Every room is furnished for you and photographed below.</p>
+        <p class="why" id="donesub">Walk through it in 3D. Every room is furnished for you and photographed here.</p>
         <div class="shotsay" id="shotsay" role="status" aria-live="polite" hidden></div>
         <div class="shots" id="shots" hidden></div>
         <div class="doneacts"><button type="button" class="btn primary" id="sharebtn">Share link</button>
@@ -790,7 +791,7 @@ body:has(#work[hidden]) .flow{display:none}
     list.push({id:'cook',q:'How do you cook?',opts:ch('cook'),key:'cook'});
     list.push({id:'guests',q:'How often do you have people over?',opts:ch('guests'),key:'guests'});
     list.push({id:'priorities',q:'What matters most at home?',why:'Pick up to three.',multi:3,opts:ch('priorities'),key:'priorities'});
-    list.push({id:'style',q:'Which style feels like home?',why:'It sets the floors, walls, joinery, kitchen and upholstery. Your home on the left shows it at once.',kind:'style'});
+    list.push({id:'style',q:'Which style feels like home?',why:'It sets the floors, walls, joinery, kitchen and upholstery. Your home in 3D shows it at once.',kind:'style'});
     list.push({id:'layout',q:'Which layout suits you?',why:'Changes to the plan your answers point to, each checked: every room keeps a door, its light and its size. Tap one to see it in 3D.',kind:'layout'});
     if(R.filter(function(r){ return /^(master|bed|kids|nursery|office)$/.test(kindOf(r.name)||''); }).length>1)list.push({id:'roles',q:'Who sleeps where?',why:'This is what your answers suggest. Change any room.',kind:'roles'});
     var im=(draft&&draft['import'])||{}; if((im.assumed||[]).length||(im.warnings||[]).length)list.push({id:'check',q:'Doors and windows',kind:'check'});
@@ -871,7 +872,8 @@ body:has(#work[hidden]) .flow{display:none}
       if(OPTS.length<2){ box.innerHTML='<p class="optwait">Your plan suits your answers as drawn: no change to the walls needed.</p>'; return; } draw(); }); }
   var SUNP=false;   // the sun's path over the model: only while a question is about the sun
   function sunpath(on){ SUNP=!!on; try{ $('siteframe').contentWindow.postMessage({studio:'sunpath',on:SUNP},'*'); }catch(e){} }
-  function showCard(Q){ sunpath(Q&&(Q.id==='where'||Q.id==='facing')); var c=$('qcard'); c.hidden=false; $('donecard').hidden=true; c.innerHTML=''; var inList=QS.indexOf(Q)>-1;
+  function cardInView(c){ if(!WIDE.matches)setTimeout(function(){ var r=c.getBoundingClientRect(); if(r.top>innerHeight*.75||r.top<56)window.scrollBy({top:r.top-Math.max(64,innerHeight*.42),behavior:'smooth'}); },60); }   // phone: the question is never left below the fold
+  function showCard(Q){ sunpath(Q&&(Q.id==='where'||Q.id==='facing')); var c=$('qcard'); c.hidden=false; cardInView(c); $('donecard').hidden=true; c.innerHTML=''; var inList=QS.indexOf(Q)>-1;
     if(inList){ var pg=document.createElement('div'); pg.className='prog'; pg.innerHTML='<span>'+(QI+1)+' of '+QS.length+'</span><span class="dots">'+QS.map(function(q,i){ return '<i class="'+(i<=QI?'on':'')+'"></i>'; }).join('')+'</span>'; c.appendChild(pg); }
     var h=document.createElement('div'); h.className='q'; h.textContent=Q.q; c.appendChild(h); if(Q.why){ var w=document.createElement('div'); w.className='why'; w.textContent=Q.why; c.appendChild(w); }
     var B=brief(), body=document.createElement('div'); c.appendChild(body);
@@ -996,7 +998,7 @@ body:has(#work[hidden]) .flow{display:none}
     var p=document.createElement('p'); p.className='why'; p.textContent='Pick one. The rest stay as they are, and your design updates when you are done.'; c.appendChild(p);
     var l=document.createElement('div'); l.className='qlist'; c.appendChild(l);
     QS.forEach(function(q,i){ var b=document.createElement('button'); b.type='button'; b.innerHTML='<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'; b.firstChild.textContent=q.q; b.addEventListener('click',function(){ A.changing=true; QI=i; showQ(); }); l.appendChild(b); });
-    var row=document.createElement('div'); row.className='row'; var k=document.createElement('button'); k.type='button'; k.className='btn'; k.textContent='Keep my design as it is'; k.addEventListener('click',function(){ c.hidden=true; flow('design'); $('donecard').hidden=false; }); row.appendChild(k); c.appendChild(row); }
+    cardInView(c); var row=document.createElement('div'); row.className='row'; var k=document.createElement('button'); k.type='button'; k.className='btn'; k.textContent='Keep my design as it is'; k.addEventListener('click',function(){ c.hidden=true; flow('design'); $('donecard').hidden=false; }); row.appendChild(k); c.appendChild(row); }
   $('flow').addEventListener('click',function(e){ var sp=e.target.closest('span[data-f="home"]'); if(sp&&!$('donecard').hidden&&!building)$('againbtn').click(); });   // once designed, the questions step takes her back to the answers
   document.addEventListener('click',function(e){ [].forEach.call(document.querySelectorAll('details.dl[open]'),function(d){ if(!d.contains(e.target))d.open=false; }); });
   function save(data,name,type){ var u=URL.createObjectURL(new Blob([data],{type:type})), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); }
