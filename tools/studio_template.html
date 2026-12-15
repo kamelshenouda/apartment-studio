@@ -376,6 +376,17 @@ footer a{color:var(--ink2)}
 @media (max-width:560px){ .acctdlg{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0} .acctdlg .acin{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))} }
 @media (prefers-reduced-motion:no-preference){ .acctdlg[open]{animation:acup .45s cubic-bezier(.22,1,.36,1)} .acctdlg[open] .achero span{animation:acfl 6s ease-in-out infinite alternate} .acctdlg[open] .achero .p2{animation-delay:-2s} .acctdlg[open] .achero .p3{animation:acpop .6s .2s cubic-bezier(.22,1,.36,1) both}
   @keyframes acup{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}} @keyframes acfl{to{translate:0 -5px}} @keyframes acpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}} }
+/* the work fills the window: the 3D as large as the screen allows, the panel slim beside it and able to fold away */
+@media (min-width:981px){
+  .wrap:has(#work:not([hidden])){max-width:none;padding-inline:16px;padding-block:14px 40px}
+  .work{grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:16px}
+  .work.wide{grid-template-columns:minmax(0,1fr)} .work.wide .coach{display:none}
+  .stage{top:64px}
+  .frame iframe{height:max(480px,calc(100vh - 150px));height:max(480px,calc(100dvh - 150px))}
+  .coach{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;overscroll-behavior:contain}
+}
+.panelbtn{display:none} .panelbtn:has(+ #seg[hidden]){display:none!important}
+@media (min-width:981px){ .panelbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink2);font:500 14px var(--font);cursor:pointer} .panelbtn:hover{color:var(--ink);border-color:var(--ink2)} }
 </style>
 </head>
 <body>
@@ -417,7 +428,7 @@ footer a{color:var(--ink2)}
     <div class="stage">
       <div class="stagehead">
         <div><div class="eyebrow" id="eyeb">Your home</div><h2 id="hname">Reading your plan…</h2><div class="nums" id="nums"></div></div>
-        <div class="seg" id="seg" role="group" aria-label="Show" hidden><button type="button" data-p="3d" aria-pressed="true">3D</button><button type="button" data-p="plan" aria-pressed="false">Plan</button><button type="button" data-p="index" aria-pressed="false">Home page</button></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="panelbtn" id="panelbtn" aria-pressed="false">Hide the panel</button><div class="seg" id="seg" role="group" aria-label="Show" hidden><button type="button" data-p="3d" aria-pressed="true">3D</button><button type="button" data-p="plan" aria-pressed="false">Plan</button><button type="button" data-p="index" aria-pressed="false">Home page</button></div></div>
       </div>
       <div class="frame"><iframe id="siteframe" title="Your home" allow="fullscreen" sandbox="allow-scripts allow-popups allow-downloads"></iframe><div class="veil" id="veil"><div class="board" id="board" aria-hidden="true"></div><div class="side"><div class="bar2" aria-hidden="true"><i id="pbar"></i></div><ol class="log" id="log" role="status" aria-live="polite"></ol><div class="facts" id="facts"></div><div class="tip" id="tip"></div></div></div></div>
       <details id="readlog" hidden><summary>What the tools printed</summary><pre id="readout"></pre></details>
@@ -541,6 +552,7 @@ footer a{color:var(--ink2)}
   // the site's files: a server that answers 5xx or not at all is tried again, a few times, before giving up
   async function get(u,o){ var e; for(var i=0;i<4;i++){ try{ var r=await fetch(u,o); if(r.ok||(r.status<500&&r.status!==429))return r; e=new Error(u.split('?')[0]+': the server answered '+r.status); }catch(x){ e=x; }
       if(i<3)await new Promise(function(ok){ setTimeout(ok,[600,1500,3500][i]); }); } throw e; }
+  $('panelbtn').addEventListener('click',function(){ var w=$('work').classList.toggle('wide'); this.setAttribute('aria-pressed',String(w)); this.textContent=w?'Show the panel':'Hide the panel'; });   // the 3D across the whole window
   function flow(f){ var ord=['plan','home','design'], i=ord.indexOf(f); [].forEach.call($('flow').children,function(x){ var j=ord.indexOf(x.getAttribute('data-f')); x.className=j===i?'on':j<i?'done':''; }); }
   function tick(){ return new Promise(function(r){ setTimeout(r,30); }); }
   function loadScript(src){ return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=function(){ no(new Error('could not load '+src)); }; document.head.appendChild(s); }); }

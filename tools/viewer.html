@@ -2557,7 +2557,7 @@ var SIT=120;                                   // seated on a sofa or at the des
 var GSIDE=(function(){ var g=SCENE.garden||[]; if(!g.length)return 1; var y=0; g.forEach(function(q){y+=q[1];}); return y/g.length<CY?-1:1; })();
 </@v83>var VIEWS={
   overview:{pos:[<@v84>BND[2]+.06*SPAN,GSIDE<0?BND[1]-.3*SPAN:BND[3]+.3*SPAN,.75*SPAN</@v84>],look:[<@v85>CX,CY</@v85>,0],mode:'overview',msg:'Overview. Drag to orbit.'},
-  entrance:{pos:[<@v86>ALL.entry.pos[0],ALL.entry.pos[1]</@v86>,EYE],look:[<@v87>ALL.entry.look[0],ALL.entry.look[1],120]</@v87>,msg:'Just inside the front door, <@v88>at</@v88> true size.'}<@v89></@v89>
+  entrance:{pos:[<@v86>ALL.entry.pos[0],ALL.entry.pos[1]</@v86>,EYE],look:[<@v87>ALL.entry.look[0],ALL.entry.look[1],120]</@v87>,msg:'Just inside the front door, <@v88>wider than life. Press 1:1 for</@v88> true size.'}<@v89></@v89>
 };
 <@v90>(function(){   // one view per room, framed as a photographer would (composeRoom), and one from the garden
   var host=document.getElementById('views');
@@ -2586,7 +2586,19 @@ function trueHalfTan(){                                   // tan of half the hor
 }
 var PHOTO=null;   // the studio's photographs: their lens (horizontal angle, for the picture's proportions), while they are taken
 function eyeFov(){ if(PHOTO)return 2*Math.atan(Math.tan(PHOTO.hf/2)/Math.min(camera.aspect,PHOTO.ar))*180/Math.PI; return 2*Math.atan(trueHalfTan()/EYEZ/Math.max(camera.aspect,0.2))*180/Math.PI; }
-function setEyeFov(){ camera.fov=eyeFov(); camera.updateProjectionMatrix(); }
+function setEyeFov(){ camera.fov=eyeFov(); camera.updateProjectionMatrix(); if(mode==='eye')controls.rotateSpeed=eyeTurn(); }
+// standing, a drag turns the view by as much as the picture moves under the pointer, at any zoom: the room follows the hand
+function eyeTurn(){ return -camera.fov/360; }
+// standing, the camera stays level and the lens shifts up or down instead (an architect's shift lens), up to 20°: walls
+// stay upright and the view turns cleanly, even at a wide zoom. Looking further up or down tilts the camera for the rest.
+var lvlOn=false;
+function levelEye(){
+  if(mode!=='eye'||PHOTO||renderer.xr.isPresenting){ if(lvlOn){ lvlOn=false; camera.updateProjectionMatrix(); } return; }
+  var d=controls.target.clone().sub(camera.position), L=d.length(), h=Math.hypot(d.x,d.z); if(L<1e-9||h<1e-9)return;
+  var th=Math.tan(camera.fov*Math.PI/360), p=Math.asin(Math.max(-1,Math.min(1,d.y/L))), lim=Math.min(.35,Math.atan(.5*th)), s=Math.max(-lim,Math.min(lim,p)), q=p-s;
+  camera.lookAt(camera.position.x+d.x/h*Math.cos(q),camera.position.y+Math.sin(q),camera.position.z+d.z/h*Math.cos(q)); camera.updateMatrixWorld();
+  camera.updateProjectionMatrix(); var E=camera.projectionMatrix.elements; E[9]+=Math.tan(s)*E[5]; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); lvlOn=true;
+}
 function setEyeZoom(z){ EYEZ=Math.max(EYEZMIN,Math.min(4,z)); setEyeFov(); }
 var tsScreen=document.getElementById('tsScreen'), tsDist=document.getElementById('tsDist'), tsOut=document.getElementById('tsOut');
 function tsShow(){
@@ -2689,7 +2701,7 @@ function goto(name,dur){
   anim={t0:performance.now(),dur:dur||900,from:from,toP:toP,toT:toT};
   var hop=from.p.distanceTo(toP); if(eye&&wasEye&&hop>4){ anim.arc=Math.min(5,hop*.45); anim.dur=Math.max(anim.dur,1500); }   // lift over the walls between rooms
   if(eye){EYEZ=Math.max(EYEZMIN,Math.min(v.z||EYEZ0,EYEZ0));setEyeFov();}else if(camera.fov!==55){camera.fov=55;camera.updateProjectionMatrix();}   // true size unless the view asks for wider
-  controls.enableZoom=!eye; controls.enablePan=!eye; controls.rotateSpeed=eye?-0.32:0.8;
+  controls.enableZoom=!eye; controls.enablePan=!eye; controls.rotateSpeed=eye?eyeTurn():0.8;
   controls.minDistance=eye?0.01:2; controls.maxDistance=eye?0.2:140; controls.maxPolarAngle=eye?Math.PI:Math.PI*0.49;
   [].forEach.call(document.querySelectorAll('#views button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===name?'true':'false');});
   statusEl.hidden=false; statusEl.textContent=(LAYOUT==='p1'&&state.isl==='trial'&&VIEWS[name]&&VIEWS[name].msgT)||v.msg;
@@ -2798,15 +2810,17 @@ window.addEventListener('keydown',function(e){
   }
   if(e.key==='?'){ showGuide(kguide.hidden); e.preventDefault(); return; }
   if(!kguide.hidden)return;
-  if(e.key.toLowerCase()==='m'){ setMeasuring(!measuring); e.preventDefault(); return; }
-  var k=e.key.toLowerCase();
+  var k=keyOf(e);
+  if(k==='m'){ setMeasuring(!measuring); e.preventDefault(); return; }
   if(k==='h'){toDoor();e.preventDefault();return;}
   if(k==='i'&&!e.repeat){ setClean(!document.documentElement.classList.contains('clean')); e.preventDefault(); return; }
   if(KEYS.indexOf(k)<0)return;
   e.preventDefault();
   keys[k]=true; dirty=true; statusEl.hidden=true;
 });
-window.addEventListener('keyup',function(e){var k=e.key.toLowerCase();keys[k]=false;});
+window.addEventListener('keyup',function(e){keys[keyOf(e)]=false;keys[e.key.toLowerCase()]=false;});
+// the key's place on the keyboard, not its letter: A and D turn, W and S tilt, on an Arabic or French keyboard too
+function keyOf(e){ var m=/^Key([A-Z])$/.exec(e.code||''); return m?m[1].toLowerCase():e.key.toLowerCase(); }
 window.addEventListener('blur',function(){keys={};});
 // walls and closed doors stop you: three short rays at knee, hip and chest height, sliding along whatever they meet
 var colRay=new T.Raycaster(); colRay.firstHitOnly=true;
@@ -4036,6 +4050,7 @@ var TXR={still:+(Q.get('txs')||1),move:+(Q.get('txm')||.5)}, txVP=new T.Vector4(
 function txSize(full){ var r=Math.min(DPR,full?TXR.still:TXR.move);
   txVP.set(0,0,Math.max(1,Math.round(LAY.w*r)),Math.max(1,Math.round(LAY.h*r))); camera.viewport=txVP; }
 function draw(full){
+  levelEye();
   var t0=performance.now();
   var pr=full?DPR_MAX:(DPR_MOVE||DPR_MAX); if(pr!==DPR){ DPR=pr; renderer.setPixelRatio(DPR); resize(); STATS.dpr=DPR; }   // still: always full sharpness
   txSize(full);
@@ -4086,7 +4101,7 @@ function loop(now){
 
   joyShow();
   var moving=!!anim||!!(JOY.f||JOY.t)||KEYS.some(function(k){return keys[k];});
-  walk(dt); tickSun(dt); controls.update();
+  walk(dt); tickSun(dt); controls.update(); levelEye();
   placeWindowLights(false); placeLamps(false);
   var busy=moving||dirty; if(busy&&wasBusy)adaptQuality(raw,now); wasBusy=busy;    // dragging to look counts too
   if(busy){ draw(false); drawLabels(); drawSunArc(); drawChanges(); drawLy(); drawDims(); hud(); drawMinimap(); placeCard(); drawMeasures(); drawFDims(); drawFinCards(); dirty=false; needFull=true; idleT=performance.now(); dvWant=true; dvNext=0; }
