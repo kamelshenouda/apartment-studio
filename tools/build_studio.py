@@ -4,7 +4,7 @@ built inside their own browser by these same tools (Python in the page, through 
   python3 tools/build_studio.py      -> site/studio.html (also site/index.html: the template's own site opens on it) and site/studio/ (the tools, the ezdxf wheel, LibreDWG's
                                          dwg2dxf for the browser, a file list)
 """
-import glob, json, os, shutil
+import glob, json, os, re, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
@@ -50,36 +50,69 @@ def showcase():
 
 
 LEGAL = {
-    'privacy': ('Privacy policy', [
-        ('In short', '<p>Apartment Studio turns a floor plan into a 3D home in your browser. Your drawing never leaves your device. '
-         'If you choose to sign in, we keep your designs in your account so you can open them again. We never sell your data.</p>'),
-        ('Your drawing', '<p>The DWG, DXF or PDF you drop is read inside your own browser. It is not uploaded to us or to anyone else.</p>'),
-        ('What we keep if you sign in', '<ul><li>Your email address and, if you use Google, your name and picture as Google shares them, so we know the account is yours.</li>'
-         '<li>Your saved designs: the plan read from your drawing, your answers, your changes and furniture.</li></ul>'
-         '<p>These are stored with Supabase, our database provider, in the European Union. Only you can read your designs.</p>'),
-        ('Without signing in', '<p>Your work is saved in your own browser only. A share link carries the design inside the link itself; nothing is stored on a server.</p>'),
-        ('The optional design story', '<p>If you press "Tell it as a short story", a short summary of the rooms (no names, no drawing) is sent to Anthropic\'s Claude to write it.</p>'),
-        ('What we do not do', '<ul><li>No advertising and no tracking cookies.</li><li>We never sell or rent your data.</li><li>We use your email only to sign you in.</li></ul>'),
-        ('Your choices', '<p>You can sign out at any time. Ask us to delete your account and every design in it, and we will do so.</p>'),
+    'privacy': ('Privacy policy', '16 Dec 2026', [
+        ('In short', '<p>Apartment Studio turns a floor plan into a furnished 3D home, inside your browser. <strong>Your drawing file never leaves your device.</strong> '
+         'If you sign in, we keep the designs you make so you can open them again anywhere. No advertising, no analytics, and we never sell your data.</p>', 'lead'),
+        ('Who we are', '<p>Apartment Studio is a small, free, open-source project. “We” on these pages means the people who run it. '
+         'Its code is public on <a href="https://github.com/kamelshenouda/apartment-studio">GitHub</a>.</p>'),
+        ('Your drawing', '<p>The DWG, DXF or PDF you drop is read inside your own browser. The file is not uploaded to us or to anyone else. '
+         'If you sign in, the plan read from it (walls, doors, windows and rooms, not the file) is saved in your account: see below.</p>'),
+        ('What we keep if you sign in', '<ul><li>Your email address and, if you use Google, the name and picture Google shares with us, so we know the account is yours.</li>'
+         '<li>Each design you save: the plan read from your drawing with its room names, the city you chose (used for the sun), your answers about your household '
+         '(who lives there, how many children and their ages, working from home, cooking, guests, what matters most), the style and layout you picked, your changes and furniture, '
+         'and the story if you asked for one.</li></ul>'
+         '<p>These are stored with Supabase, our database provider, in the European Union. Other users cannot see them. We look at a design only if you ask us to, for example to help with a problem.</p>'),
+        ('Without signing in', '<p>Your work is saved in this browser only. A share link carries the whole design inside the link itself (the plan, room names, your city and your answers), '
+         'so nothing is stored on a server, but anyone who has the link can open it. Share it only with people you would show your plan to.</p>'),
+        ('The optional design story', '<p>If you press “Tell it as a short story”, the summary lines shown just above the button are sent to our small story server (run on Vercel), '
+         'which passes them to Anthropic’s Claude to write about 100 words. Those lines include your room names as you typed them, your answers about your household, '
+         'the style and layout you chose, and your city. They do not include your drawing, your email or your account. The server keeps your internet address in memory '
+         'until the end of the day at most, only to limit how many stories one visitor can ask for, and keeps no copy of the lines or the story. Nothing is sent unless you press the button.</p>'),
+        ('Services that see your connection', '<p>Like any website, the studio is delivered by other companies, and each sees your internet address when your browser asks it for something: '
+         'GitHub Pages (the site itself), Google Fonts (the lettering), jsDelivr (the drawing reader and the sign-in code), Supabase (sign-in and saved designs, if you sign in) '
+         'and Vercel (only if you ask for a story). We add no advertising or analytics on top. Your sign-in is remembered in your browser’s storage, not in a tracking cookie.</p>'),
+        ('Children', '<p>The studio is made for adults planning a home. Answers about children (how many, their ages) are used only to choose rooms and furniture and are kept with your design; '
+         'we never ask for their names.</p>'),
+        ('What we don’t do with your data', '<ul><li>No advertising and no tracking cookies.</li><li>We never sell or rent your data.</li><li>We use your email only to sign you in.</li></ul>'),
+        ('Your choices', '<p>You can sign out at any time. You can see every saved design in “Your designs”, change one by opening it, keep a copy with “Download it (.zip)”, '
+         'and delete any design yourself: press Delete next to it (you can undo it for a few seconds).</p>'
+         '<p>To delete your whole account, delete your designs first, then open a request on the <a href="https://github.com/kamelshenouda/apartment-studio/issues">studio’s GitHub page</a> '
+         'saying you want your account removed. <strong>Don’t write your email there</strong>: anything posted on GitHub is public. We will reply on the request and arrange it privately.</p>'),
     ]),
-    'terms': ('Terms of service', [
-        ('Using the studio', '<p>Apartment Studio is a free tool for homeowners to see and plan their apartment. Use it for your own home or with the owner\'s permission.</p>'),
+    'terms': ('Terms of service', '16 Dec 2026', [
+        ('In short', '<p>A free tool, offered as it is. Your designs stay yours. Its measurements and layout ideas may be wrong: check them with a professional before building, '
+         'and never remove a wall without a structural engineer.</p>', 'lead'),
+        ('Before you build anything', '<p>The plan, measurements, 3D, layout options and photographs are made automatically from your drawing and may contain mistakes. '
+         'The layout options (for example an open kitchen or two rooms joined) are ideas, not approved designs. Check every measurement with your architect or engineer '
+         'before you build, buy or remove anything, and <strong>never remove or cut into a wall without a structural engineer’s written approval</strong>.</p>', 'warn'),
+        ('Using the studio', '<p>Apartment Studio is a free tool to see and plan an apartment: one you live in, own, or are thinking of buying or renting. '
+         'Use it with drawings you are allowed to use; if a drawing isn’t yours, ask the person who gave it to you.</p>'),
         ('Your work stays yours', '<p>Your drawings and designs belong to you. We keep signed-in designs only to give them back to you.</p>'),
-        ('Not a professional survey', '<p>The plan, measurements, 3D and photographs are made automatically from your drawing and may contain mistakes. '
-         'Check every measurement with your architect or engineer before building, buying or removing anything, and never remove a wall without a structural engineer\'s approval.</p>'),
-        ('Fair use', '<p>Do not try to break, overload or misuse the service, or upload drawings you have no right to use.</p>'),
-        ('No warranty', '<p>The studio is offered as it is, without any warranty. We are not liable for decisions made from its results.</p>'),
-        ('Changes', '<p>We may update the studio and these terms; the date above shows the latest version. You can stop using it and ask for your account to be deleted at any time.</p>'),
+        ('The story written by Claude', '<p>If you ask for it, a short paragraph about your design is written by Claude, an AI model made by Anthropic. It works only from the summary '
+         'the studio shows you, but it can still word things wrongly: read it before you share your home page.</p>'),
+        ('Using it fairly', '<p>Don’t try to break, overload or misuse the studio, its sign-in or its story server, and only open drawings you have the right to use.</p>'),
+        ('Keep your own copy', '<p>The studio is free and may change or stop. Use “Download it (.zip)” on the finished design to keep the whole site and your apartment.json on your own computer; '
+         'it works without us.</p>'),
+        ('No warranty', '<p>The studio is offered as it is, without any promise that it is accurate, complete or always available. As far as the law allows, we are not responsible '
+         'for losses that come from decisions made using its results. Nothing here takes away rights you have by law.</p>'),
+        ('Changes', '<p>We may improve the studio and change these terms. The date at the top shows when they last changed. If a change affects what we keep about you, '
+         'we will say so in the studio before it applies. You can stop using the studio and ask for your account to be deleted at any time.</p>'),
     ]),
 }
 
 
 def legal():
-    """privacy.html and terms.html: the plain policies Google sign-in asks for."""
+    """privacy.html and terms.html: the plain policies Google sign-in asks for. A part may carry a class ('lead', 'warn')."""
     tpl = open(os.path.join(HERE, 'legal_template.html'), encoding='utf-8').read()
-    for name, (title, parts) in LEGAL.items():
-        body = '\n'.join('<section><h2>%s</h2>%s</section>' % (h, b) for h, b in parts)
-        open(os.path.join(SITE, name + '.html'), 'w', encoding='utf-8').write(tpl.replace('{{TITLE}}', title).replace('{{BODY}}', body))
+    for name, (title, date, parts) in LEGAL.items():
+        body = '\n'.join('<section id="%s"%s><h2>%s</h2>%s</section>' % (
+            re.sub(r'[^a-z]+', '-', p[0].lower()).strip('-'), ' class="%s"' % p[2] if len(p) > 2 else '', p[0], p[1]) for p in parts)
+        sid = lambda h: re.sub(r'[^a-z]+', '-', h.lower()).strip('-')
+        toc = '<ul class="toc" aria-label="On this page">' + ''.join('<li><a href="#%s">%s</a></li>' % (sid(p[0]), p[0]) for p in parts[1:]) + '</ul>'
+        h = tpl.replace('{{TITLE}}', title).replace('{{BODY}}', body).replace('{{DATE}}', date)
+        h = h.replace('</section>', '</section>\n' + toc, 1)            # the summary first, then where to find the rest
+        h = h.replace(f'href="{name}.html"', f'href="{name}.html" aria-current="page"')
+        open(os.path.join(SITE, name + '.html'), 'w', encoding='utf-8').write(h)
 
 
 def main():

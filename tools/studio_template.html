@@ -562,7 +562,7 @@ footer .credits{font-size:12px}
         <div class="share" id="sharebox"><p class="hint" id="sharehint">Anyone with the link can walk through your 3D, see the plan and the home page. Your drawing file stays on this device.</p><div class="sharelink" id="sharelink" hidden><input type="text" readonly id="shareurl" aria-label="Your link"><button type="button" class="btn" id="sharecopy">Copy</button></div></div>
         <p class="keepline" id="keepline" hidden><span id="keepsay"></span> <button type="button" class="btn ghost" id="keepbtn">Keep it in your account</button></p>
         <details class="decided" open><summary>What we designed for you, and why</summary><div class="story" id="story"></div>
-          <div class="storyai" id="storyai" hidden><button type="button" class="btn" id="storybtn">Tell it as a short story</button><p class="hint" id="storyhint">Claude writes about 100 words from the lines above, for your home page. Only these lines are sent; your drawing stays here.</p><p class="storytext" id="storytext" hidden></p></div></details>
+          <div class="storyai" id="storyai" hidden><button type="button" class="btn" id="storybtn">Tell it as a short story</button><p class="hint" id="storyhint">Claude writes about 100 words from the lines above, for your home page. Only these lines are sent (with your room names and city); your drawing stays here.</p><p class="storytext" id="storytext" hidden></p></div></details>
       </div>
     </div>
   </section>
@@ -1074,7 +1074,7 @@ footer .credits{font-size:12px}
     var gs=Object.keys(A.guess||{}).filter(function(n){ return !(A.rename&&A.rename[n]); });
     if(gs.length)line('Guessed from their size',gs.map(function(n){ return n+' as '+A.guess[n].replace(/ \d+$/,'').toLowerCase(); }).join(', ')+'. Change an answer to name them.');
     if(A.furnished)line('Furnished',A.furnished.rooms+' rooms and spaces, '+A.furnished.pieces.length+' pieces at their real size');
-    var ai=$('storyai'); ai.hidden=!STORY_URL||STORY_URL.indexOf('{{')===0; $('storybtn').disabled=false; $('storybtn').hidden=false; $('storytext').hidden=true; $('storyhint').textContent='Claude writes about 100 words from the lines above, for your home page. Only these lines are sent; your drawing stays here.'; }
+    var ai=$('storyai'); ai.hidden=!STORY_URL||STORY_URL.indexOf('{{')===0; $('storybtn').disabled=false; $('storybtn').hidden=false; $('storytext').hidden=true; $('storyhint').textContent='Claude writes about 100 words from the lines above, for your home page. Only these lines are sent (with your room names and city); your drawing stays here.'; }
   // the optional design story: a small Claude model rewrites the lines above as a paragraph; the home page opens with it
   $('storybtn').addEventListener('click',async function(){ var b=this, h=$('storyhint'), tx=$('storytext'); b.disabled=true; h.textContent='Writing…';
     try{ var r=await fetch(STORY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:LINES.slice(0,24)})}), j=await r.json().catch(function(){ return {}; });

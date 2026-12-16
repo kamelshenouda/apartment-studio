@@ -1,28 +1,58 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{TITLE}} · Apartment Studio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..700&family=Sora:wght@400..700&display=swap">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..700&display=swap">
 <style>
-:root{--ink:#0b0b0d;--muted:#6b6b74;--line:rgba(10,10,11,.1);--card:rgba(255,255,255,.75)}
+@font-face{font-family:"Num";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(https://fonts.gstatic.com/s/sora/v17/xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2) format("woff2");
+  unicode-range:U+0030-0039,U+0025,U+002B,U+002E,U+002C,U+003A,U+00B2,U+00B0,U+00D7,U+2212}
+:root{--font:"Num","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ink:#0b0b0d;--muted:#5c5c66;--line:rgba(10,10,11,.12);--card:rgba(255,255,255,.78);--accent:#0a5f9a;
+  --warn:rgba(199,79,0,.4);--warnbg:rgba(255,178,122,.14);
+  --bg:linear-gradient(180deg,#fcfcfd 0%,#eef3fb 50%,#dce8fb 100%);--solid:#fcfcfd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#f5f5f7;--muted:#a7a7ae;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.05);--accent:#7fc4f0;
+  --warn:rgba(255,160,90,.45);--warnbg:rgba(255,140,60,.10);
+  --bg:linear-gradient(180deg,#0a0a0b 0%,#0b1222 50%,#10234a 100%);--solid:#0a0a0b;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font:300 16px/1.7 "Plus Jakarta Sans",system-ui,sans-serif;
-  background:linear-gradient(180deg,#fcfcfd 0%,#eef3fb 50%,#dce8fb 100%) fixed;-webkit-font-smoothing:antialiased}
-main{max-width:720px;margin:0 auto;padding:40px 20px 64px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;font:600 15px "Plus Jakarta Sans"}
-a{color:#3868f2;text-decoration:none} a:hover{text-decoration:underline}
-.eyebrow{font:600 11px "Plus Jakarta Sans";letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-h1{font:600 36px/1.15 "Plus Jakarta Sans";letter-spacing:-.02em;margin:8px 0 6px}
-.date{color:var(--muted);font-size:14px;margin:0 0 24px} .date b{font:600 14px Sora}
-section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 22px;margin:12px 0}
-h2{font:600 18px/1.3 "Plus Jakarta Sans";margin:0 0 6px}
-p,ul{margin:6px 0} ul{padding-left:20px}
-footer{margin-top:28px;color:var(--muted);font-size:14px}
+html{background:var(--solid)}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.7 var(--font);background:var(--bg) fixed,var(--solid);-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:28px 20px 64px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:36px;font:600 15px var(--font)}
+.top a{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.top nav{display:flex;gap:4px;align-items:center;color:var(--muted)}
+.top nav a{padding:0 10px;border-radius:999px}
+.top nav a[aria-current]{color:var(--ink);background:var(--card);border:1px solid var(--line);pointer-events:none}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.eyebrow{font:600 11px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(30px,6vw,38px)/1.15 var(--font);letter-spacing:-.02em;margin:8px 0 6px}
+.date{color:var(--muted);font-size:14px;margin:0 0 20px} .date b{font-weight:600;color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px;padding:0;list-style:none}
+.toc a{display:inline-block;font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card)}
+.toc a:hover{border-color:var(--accent)}
+section{border-top:1px solid var(--line);padding:20px 0;margin:0;scroll-margin-top:16px}
+section.lead{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:0 0 12px}
+section.lead p{font-size:18px}
+section.warn{background:var(--warnbg);border:1px solid var(--warn);border-radius:16px;padding:20px 24px;margin:0 0 12px}
+section.warn h2::before{content:"⚠ "}
+h2{font:600 19px/1.3 var(--font);margin:0 0 6px}
+p,ul{margin:6px 0;max-width:66ch} ul{padding-left:20px} li{margin:4px 0}
+footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 </style></head><body><main>
-<div class="top"><a href="./">Apartment Studio</a><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></div>
-<div class="eyebrow">Apartment Studio</div>
+<header class="top"><a href="./" id="back">← Back to the studio</a><nav aria-label="Legal pages"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></header>
+<div class="eyebrow">The small print, in plain words</div>
 <h1>{{TITLE}}</h1>
-<p class="date">Last updated <b>14 Dec 2026</b></p>
+<p class="date">Last changed <b>{{DATE}}</b> · a few minutes to read</p>
 {{BODY}}
-<footer>Questions, or want your account removed? Open a request at
-<a href="https://github.com/kamelshenouda/apartment-studio/issues">github.com/kamelshenouda/apartment-studio/issues</a>.</footer>
-</main></body></html>
+<footer>Questions about your data, or want your account removed? Open a request on the
+<a href="https://github.com/kamelshenouda/apartment-studio/issues">studio’s GitHub page</a> (please don’t post your email there; it is public).
+See also the <a href="privacy.html">Privacy policy</a> and the <a href="terms.html">Terms</a>.</footer>
+</main>
+<script>
+// opened from the sign-in box in a new tab: point the way back to that tab
+if(window.opener&&history.length===1){var b=document.getElementById('back');b.textContent='← Close this tab to go back to sign-in';b.href='#';b.onclick=function(e){e.preventDefault();window.close();};}
+</script>
+</body></html>
