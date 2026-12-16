@@ -294,7 +294,7 @@ def garden_layer():
     xs, ys = [q[0] for q in pts], [q[1] for q in pts]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     return (f'<path d="{GARDEN}" class="garden"/>'
-            f'<g class="glabels">{text(cx, cy, "GARDEN", "gl")}{text(cx, cy + 32, f"{area:.0f} m²", "ga")}</g>')
+            f'<g class="glabels">{text(cx, cy, "GARDEN", "gl")}{text(cx, cy + 32, f"{area:.1f} m²", "ga")}</g>')
 
 
 def draw(e):
@@ -540,7 +540,7 @@ def with_placed(body, layout):
 
 def svg(body):
     x0, y0, x1, y1 = apartment.extent(90)
-    W, H = x1 - x0, y1 - y0 + 140
+    W, H = x1 - x0, y1 - y0 + 170
     a = math.radians(180 - sunpath.FACING)
     nx, ny = x1 - 70, y1 + 50
     return (f'<svg class="plan" id="plan-existing" viewBox="{f(x0)} {f(y0)} {f(W)} {f(H)}" role="img" aria-label="Floor plan of {htmlmod.escape(apartment.NAME)}" '
@@ -562,8 +562,14 @@ def rooms_table():
         if e['k'] == 'room' and e.get('rect'):
             x0, y0, x1, y1 = e['rect']
             rows.append(f'<tr><td>{htmlmod.escape(e["name"])}</td><td>{(x1 - x0) / 100:.2f} × {(y1 - y0) / 100:.2f} m</td>'
-                        f'<td>{(x1 - x0) * (y1 - y0) / 1e4:.1f} m²</td></tr>')
+                        f'<td>{(x1 - x0) * (y1 - y0) / 1e4:.1f} m²</td></tr>')   # areas as the room labels give them
     return ''.join(rows)
+
+
+def hm(h):
+    """Hours of sun as people say them: 9 h 24 min."""
+    m = int(round(h * 60))
+    return f'{m // 60} h' + (f' {m % 60:02d} min' if m % 60 else '') if m else '0 h'
 
 
 def openings_table():
@@ -573,9 +579,9 @@ def openings_table():
         h = hours[o[0]]
         b = o[2]
         w = max(b[2] - b[0], b[3] - b[1])
-        rows.append(f'<tr><td>{o[0]}</td><td>{htmlmod.escape(o[1] or "")}</td><td>{w / 100:.2f} m</td>'
-                    f'<td>{openings.facing(o[5])}° {sunpath.compass(openings.facing(o[5]))}</td>'
-                    + ''.join(f'<td>{h[k][0]:.1f} h</td>' for k in ('jun', 'mar', 'dec')) + '</tr>')
+        rows.append(f'<tr><td>{o[0]}</td><td>{htmlmod.escape(o[1] or "")}</td><td data-l="Width">{w / 100:.2f} m</td>'
+                    f'<td data-l="Faces">{openings.facing(o[5])}° {sunpath.compass(openings.facing(o[5]))}</td>'
+                    + ''.join(f'<td data-l="Sun {d}" title="{h[k][0]:.1f} h">{hm(h[k][0])}</td>' for k, d in (('jun', '21 Jun'), ('mar', '21 Mar'), ('dec', '21 Dec'))) + '</tr>')
     return ''.join(rows)
 
 
@@ -599,8 +605,9 @@ def page():
                .replace('{{PLAN}}', svg(with_placed(as_built(), 'existing')))
                .replace('{{ROOMS}}', rooms_table())
                .replace('{{OPENINGS}}', openings_table())
-               .replace('{{AREA}}', f'{area:.0f}')
-               .replace('{{FACING}}', f'{round(sunpath.FACING)}° {sunpath.compass(sunpath.FACING)}')
+               .replace('{{AREA}}', f'{sum(round((e["rect"][2] - e["rect"][0]) * (e["rect"][3] - e["rect"][1]) / 1e4, 1) for e in apartment.PLAN if e["k"] == "room" and e.get("rect")):.1f}')
+               .replace('{{TOPSIDE}}', sunpath.compass(sunpath.FACING))
+               .replace('{{FACING}}', f'{sunpath.FACING:g}° {sunpath.compass(sunpath.FACING)}')
                .replace('{{SUNPATH}}', sunpath.svg()))
     html = re.sub(r'\{\{SUN\.(\w+)\.(\w+)\}\}', lambda m: str(sf[m.group(1)][m.group(2)]), html)
     return html.replace('</body>', trial_script() + '\n</body>')
