@@ -104,7 +104,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .hud b{font-weight:700}
 .hud #hudahead{padding-left:10px;border-left:1px solid rgba(29,33,37,.18)}
 .aim{position:absolute;width:10px;height:10px;margin:-6px 0 0 -6px;border:1.5px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none;z-index:2}
-.zoomui{position:absolute;z-index:4;right:calc(12px + var(--rin,0px));transition:right .35s ease;bottom:12px;display:grid;gap:6px;justify-items:end}
+.zoomui{position:absolute;z-index:4;right:calc(12px + var(--rin,0px));transition:right .35s ease;bottom:12px;display:grid;gap:6px;justify-items:end} .pe:not([hidden])~.zoomui{visibility:hidden}   /* the 3D zoom buttons stay under the 2D editor */
 .zoomui .home{width:auto;height:40px;padding:0 12px 0 10px;display:flex;align-items:center;gap:7px;font:600 12.5px/1 var(--display);letter-spacing:.01em;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .zoomui .home:hover{background:var(--accent);filter:brightness(1.08)}
 .zoomui .home svg{width:16px;height:16px;flex:none}
