@@ -604,6 +604,18 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
 .app.hidepanel .ptoggle::after{content:' Controls';white-space:pre}
 @media (max-width:1000px) and (min-width:761px){ .hud{max-width:calc(100% - var(--pw) - 90px);overflow:hidden} #hudahead{display:none} }
 @media (max-width:760px){ .app:not(.hidepanel) .minimap{display:none} .app.hidepanel .hud{left:auto} #hudahead{display:none} }
+
+/* 2D editor · design-psychology review (16 Dec) */
+.pebar button{white-space:nowrap}
+.pebar #pedims[aria-pressed="true"],.pebar #pefurn[aria-pressed="true"],.pebar #peareas[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--paper));color:var(--accent);border-color:var(--accent)}
+.pebar #pedims[aria-pressed="true"]::before,.pebar #pefurn[aria-pressed="true"]::before,.pebar #peareas[aria-pressed="true"]::before{content:"\2713  ";white-space:pre}
+#peundo,#peredo{font-size:17px;min-width:36px;min-height:34px}
+.pesel button.far{margin-left:auto}
+.pe-rd{font-weight:600;fill:var(--ink)}
+.pe:has(.pefr:not([hidden])) .pehint{display:none!important}
+#sendtxt[hidden]{display:none}
+.pedk:not([hidden]){position:absolute;top:calc(var(--pbh,52px) + 6px);left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--sheet,#FBFAF7);box-shadow:0 8px 24px -10px rgba(0,0,0,.35);border:1px solid var(--line2,rgba(0,0,0,.12))}
+@media (max-width:700px){ .pe:has(#pesel:not([hidden])) .pehint,.pe[hidden] .pehint{display:none!important} .pehint{display:block!important;position:fixed!important;top:auto!important;bottom:16px!important;z-index:8!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 24px)!important;font-size:12px} .pedk:not([hidden]){left:8px;right:8px;transform:none;overflow-x:auto;border-radius:12px} }
 </style>
 
 <div class="app">
@@ -743,7 +755,7 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
     <div class="pcard" id="pcard" hidden aria-live="polite"><button type="button" class="px" id="pcardx" aria-label="Close">×</button><b id="pcardt"></b><span class="pl" id="pcardl"></span><span class="pa" id="pcarda" hidden></span></div>
     <div class="pe" id="pe" hidden>
       <div class="pebar" role="toolbar" aria-label="Plan tools"><b class="pet" id="petitle"></b>
-        <div class="pegrp"><button type="button" data-tool="sel" title="Move walls and doors (V)">Move</button><button type="button" data-tool="wall" title="Draw a wall (W)">+ Wall</button><button type="button" data-tool="door" title="Put a door in a wall (D)">+ Door</button><span class="pedk" id="pedk" hidden role="group" aria-label="Kind of door"><button type="button" data-dk="hinged" aria-pressed="true">Hinged</button><button type="button" data-dk="slide">Pocket</button><button type="button" data-dk="slide2">Pocket ×2</button><button type="button" data-dk="wall">On the wall</button><button type="button" data-dk="screen">Oak screen</button><button type="button" data-dk="open">Open</button></span><button type="button" data-tool="win" title="Put a window in a wall (N)">+ Window</button><button type="button" data-tool="meas" title="Measure between two points (M)" aria-label="Measure">↔</button><button type="button" id="pecatb" aria-pressed="false" aria-controls="pecat" title="The catalogue: furniture, kitchen, bathroom and more, at standard sizes (F)">+ Furniture</button></div>
+        <div class="pegrp"><button type="button" data-tool="sel" title="Move walls and doors (V)">Move</button><button type="button" data-tool="wall" title="Draw a wall (W)">+ Wall</button><button type="button" data-tool="door" title="Put a door in a wall (D)">+ Door</button><span class="pedk" id="pedk" hidden role="group" aria-label="Kind of door"><button type="button" data-dk="hinged" aria-pressed="true">Hinged</button><button type="button" data-dk="slide">Pocket</button><button type="button" data-dk="slide2">Pocket ×2</button><button type="button" data-dk="wall">On the wall</button><button type="button" data-dk="screen">Oak screen</button><button type="button" data-dk="open">Open</button></span><button type="button" data-tool="win" title="Put a window in a wall (N)">+ Window</button><button type="button" data-tool="meas" title="Measure between two points (M)" aria-label="Measure">↔ Measure</button><button type="button" id="pecatb" aria-pressed="false" aria-controls="pecat" title="The catalogue: furniture, kitchen, bathroom and more, at standard sizes (F)">+ Furniture</button></div>
         <div class="pegrp"><button type="button" id="peundo" title="Undo (Ctrl+Z, ⌘Z)" aria-label="Undo">↶</button><button type="button" id="peredo" title="Redo (Shift+Ctrl+Z)" aria-label="Redo">↷</button></div>
         <div class="pegrp"><button type="button" id="pedims" aria-pressed="true" title="Overall dimensions, scale bar and north">Dims</button><button type="button" id="pefurn" aria-pressed="true" title="Show the furniture on the plan">Furniture</button><button type="button" id="peareas" aria-pressed="false" title="The area of every room, and the total">Areas</button><button type="button" id="pesave" title="Export this plan as a picture or a CAD file (DXF). Your changes save themselves as you go.">Export</button><button type="button" id="pesend" title="Send your trial to Claude: what changed, in an architect's terms, with the exact data">Send to Claude</button></div>
         <button type="button" id="pereset" title="Clear every change in this copy (it asks first)">Clear my changes</button>
@@ -760,11 +772,11 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
       <div class="peareas" id="peareasp" hidden></div>
       <p class="pehint" id="pehint"></p>
       <dialog class="picdlg senddlg" id="sendlg" aria-labelledby="sendh"><h3 id="sendh">Send your trial to Claude</h3>
-        <p class="hint">What changed, in an architect's terms, with the exact data. The design does not change: Claude reads it and, once you agree, makes it a revision of the plan through the plan lock.</p>
+        <p class="hint">Claude gets a list of what you changed, with the exact sizes. Your plan stays as it is: Claude replies, and nothing becomes official until you say yes.</p>
         <pre id="sendtxt" tabindex="0"></pre><p class="hint" id="sendmsg"></p>
         <div class="ftools"><button type="button" class="pri" id="sendgo">Send</button><button type="button" id="sendcopy">Copy for Claude</button><button type="button" id="sendfile">Save as a file</button><button type="button" id="sendclose">Close</button></div></dialog>
       <div class="pesel pefr" id="pefr" hidden role="region" aria-label="Furnish room by room"></div>
-      <div class="pecat" id="pecat" hidden role="region" aria-label="Catalogue"><div class="pecath"><b>Catalogue</b><span>standard sizes, cm</span><button type="button" id="pecatx" aria-label="Close the catalogue">×</button></div>
+      <div class="pecat" id="pecat" hidden role="region" aria-label="Catalogue"><div class="pecath"><b>Catalogue</b><span>Standard sizes, in cm</span><button type="button" id="pecatx" aria-label="Close the catalogue">×</button></div>
         <div class="pecatl" id="pecatl"><button type="button" class="pefrgo" id="pefrgo" title="A standard set for each room, shown before it is used: use it or skip it, room by room">Furnish room by room</button><p>Click a piece, then click the plan where it goes; or drag it there. It turns its back to the nearest wall and closes up to it. It shows in the 3D too.</p></div></div>
     </div>
     <div class="zoomui" role="group" aria-label="Zoom">
@@ -3684,6 +3696,9 @@ window.addEventListener('keydown',function(e){
 // load: this browser's copy first, then the artifact's store (live) when the page runs inside Claude
 furn=JSON.parse(JSON.stringify(ALL.furnish||{}));   // the <@v111>pieces saved in furnish.json</@v111>, until you change them
 try{ var fl=JSON.parse(localStorage.getItem('<@v112>apt3d</@v112>-furnish')||'null'); if(fl&&typeof fl==='object'&&!Array.isArray(fl))Object.keys(fl).forEach(function(L){ if(Array.isArray(fl[L]))furn[L]=fl[L]; }); }catch(e){}
+(function(){ var seen={}; try{ seen=JSON.parse(localStorage.getItem('<@v112>apt3d</@v112>-fseed')||'{}')||{}; }catch(e){} var ch=false;   // a copy made on the plan page starts with its plan's furniture, as a copy made here does
+  CPS.forEach(function(c){ if(seen[c.id])return; seen[c.id]=1; ch=true; if(!(furn[c.id]&&furn[c.id].length)&&furn[c.from]&&furn[c.from].length)furn[c.id]=JSON.parse(JSON.stringify(furn[c.from])); });
+  if(ch)try{ localStorage.setItem('<@v112>apt3d</@v112>-fseed',JSON.stringify(seen)); localStorage.setItem('<@v112>apt3d</@v112>-furnish',JSON.stringify(furn)); }catch(e){} })();
 fSync();
 if(window.claude&&window.claude.use){
   window.claude.use('user').then(function(u){ if(u&&u.can)Promise.resolve(u.can('data.write')).then(function(c){ if(c===false)fCanWrite=false; }); }).catch(function(){});
@@ -4386,7 +4401,7 @@ function peSummary(k){ if(!peHas(k))return ''; var T=PE_T[k], B=peFromPlan(k), p
 function peBadge(){ [].forEach.call(document.querySelectorAll('#layout button'),function(b){ b.classList.toggle('trial',peHas(b.getAttribute('data-v'))); }); }
 function peTool(t){ var dkb=document.getElementById('pedk'); if(dkb)dkb.hidden=t!=='door'; if(t!=='meas'){ PE.mA=null; PE.measures=[]; } PE.tool=t; if(t!=='sel'&&PE.place)pfPick(null); [].forEach.call(document.querySelectorAll('#pe [data-tool]'),function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-tool')===t)); });
   peHint.textContent=t==='win'?'Click a wall where the window should go: 120 cm wide, sill at 90 cm. Then drag it, its ends, or type its sizes.':t==='wall'?'Drag on the plan to draw a wall. It snaps to the walls it meets.':t==='door'?'Click a wall where the door should go, on the side it should open into.':
-    'Each wall between two others is its own: click one to pick it, Shift+click to add more, double-click for the whole straight run. Drag to move (5 cm steps; Alt 1 cm), or type the distance. Arrow keys nudge. Click a room to rename it. Drag the floor to pan; scroll or pinch to zoom.'; }
+    'Click a wall, door, window or room to pick it · Shift+click picks more · double-click a wall for its whole run · drag: 5 cm steps (Alt: 1 cm) · arrow keys: 1 cm (Shift: 10 cm)'; }
 function el(tag,a,parent){ var e=document.createElementNS(SVGNS,tag); for(var k in a)e.setAttribute(k,a[k]); if(parent)parent.appendChild(e); return e; }
 function peLineBox(L){ return L.o==='h'?[L.a[0],L.c[0],L.a[1],L.c[1]]:[L.c[0],L.a[0],L.c[1],L.a[1]]; }
 function peDraw(){ if(!PE.on)return; var T=peT(), r=peSvg.getBoundingClientRect(), v=PE.view, k=v.k;
@@ -4556,14 +4571,15 @@ function peHintText(T){ var D=PE.drag;
   if(PE.tool==='wall')return 'Drag on the plan to draw a wall · it snaps to the walls it meets · its length shows as you draw';
   if(PE.tool==='door')return 'Click a wall where the door should go, on the side it should open into';
   if(PE.hovDh)return 'Drag to change the door\'s width · the other end stays · Alt for 1 cm steps';
-  if(PE.hovDoor!=null&&!D)return 'Door · drag it along its wall, or onto another wall to move it there · click it to turn, flip or resize it';
+  if(PE.hovDoor!=null&&!D){ var hd0=T.doors[PE.hovDoor]; if(hd0&&peLine(T,hd0.line).lock)return 'Façade door · it stays as drawn'; return PE_TOUCH?'Door · drag it along its wall, or onto another wall · tap it to turn, flip or resize it':'Door · drag it along its wall, or onto another wall to move it there · click it to turn, flip or resize it'; }
   if(PE.hov!=null){ var L=peLine(T,PE.hov); if(L&&L.lock)return (L.lock==='concrete'?'Concrete wall':'Façade wall')+' · it stays where it is';
     return 'Wall · drag to move it, the walls joined to it follow · click, then type the distance or use the arrow keys · Shift+click picks more · double-click the whole run'; }
   if(PE.hovDoor!=null){ var dd=T.doors[PE.hovDoor], lk=dd&&peLine(T,dd.line).lock; return lk?'Façade door · it stays as drawn':'Door · drag along the wall to move it · pick it, then drag an end to change its width · H flips the hinge, S the swing'; }
   if(PE.hovRoom!=null&&T.rooms[PE.hovRoom]){ var RI=peRoomInfo(T)[PE.hovRoom]; return T.rooms[PE.hovRoom].n+' · '+RI.a.toFixed(1)+' m² · click to pick it · drag the floor to move around'; }
   if(PE.sel&&PE.sel.t==='door')return 'Door · drag an end to change its width · type the distance from the walls below · H flips the hinge, S the swing · Delete removes it';
   if(PE.sel&&PE.sel.t==='wall')return 'Drag the wall to move it · drag a dot at an end to make it longer or shorter, at a side to make it thicker · or type the clear distance below · arrow keys nudge it 1 cm (Shift: 10) · Esc lets go';
-  return 'Point at a wall, a door or a room to see what it does · drag the floor to move around · scroll or pinch to zoom'; }
+  return PE_TOUCH?'Tap a wall, a door or a room to pick it · drag the floor to move around · pinch to zoom':'Point at a wall, a door or a room to see what it does · drag the floor to move around · scroll to zoom'; }
+var PE_TOUCH=!matchMedia('(hover:hover)').matches;
 function peZone(T,rm){ var cx=(rm.r[0]+rm.r[2])/2, cy=(rm.r[1]+rm.r[3])/2, z=(PE_ORIG[LAYOUT].plan2d.zones||[]).filter(function(q){ return cx>=q[0]&&cx<=q[2]&&cy>=q[1]&&cy<=q[3]; })[0];   // the zone the room stands in, as the plan page colours it
   if(z&&/^(pri|pub|liv|ser|cir|wetz)$/.test(z[4]))return z[4]; var k=peKind(rm.n); return {bed:'pri',wet:'wetz',kit:'pub',live:'pub',circ:'cir',store:'ser'}[k]||'cir'; }
 function peKind(n){ return /bath|wc|shower|toilet|laundry|utility/i.test(n)?'wet':/bed|master|kids|nanny|maid|guest|nursery/i.test(n)?'bed':/kitchen/i.test(n)?'kit':
@@ -5061,6 +5077,7 @@ function pfPropose1(T,ri,mode,v,st){ var rm=pfRm(T,ri), ty=pfTy(T,ri), X=pfCtx(T
   if(!main&&/^(master|bed|nanny|kids|nursery|living|reception|dining|recdin)$/.test(ty))X.placed=[];    // without its bed, sofa or table, a room's set means nothing
   var ps=X.placed.map(function(e){ return {t:e.p.t,x:e.p.x,y:e.p.y,r:e.p.r||0}; });
   return {X:X,ty:ty,pieces:ps,main:!!main,kept:main===PF_KEPT,alts:X.alts||1,st:X.st,styles:sty,miss:X.miss||null}; }
+function peCm(v){ return Math.round(v*100)/100; }   // the plan's own number, without float noise: never rounded to whole cm
 function pfClearText(ps){ var M=[[/^bed|^bunk/,'70 cm at the foot of a bed and 55 at its sides'],[/^cot$/,'60 beside the cot'],[/^(ward|bw|dressU)/,'75 in front of wardrobes'],[/^(sink|hob|dw|base|fridge)/,'100 in front of kitchen units'],
     [/^wc$/,'60 in front of the WC'],[/^(van|basinW)/,'70 in front of the basin'],[/^(sh|bath)\d/,'60 in front of the shower or bath'],[/^(washer|stack)$/,'90 in front of the machines'],[/^(sofa\d|corner|chaise)$/,'45 between the sofa and the coffee table'],
     [/^(dt\d|dtR)/,'60 to pull each dining chair out'],[/^(desk|kdesk|deskL)/,'90 behind a desk for the chair'],[/^(shoe|console|ebench)$/,'60 in front, to pass'],[/^(shelf|books)$/,'60 in front of shelving']], out=[];
@@ -5121,10 +5138,10 @@ function pfFrUI(){ var box=document.getElementById('pefr'), F=PE.fr; box.hidden=
   e('p',P.fitted?'Fitted already, with the design\'s '+P.X.fixed.slice(0,4).join(', ').toLowerCase()+(P.X.fixed.length>4?'…':'')+': they stay, so there is nothing to add here.':P.pieces.length?(P.kept?'Adds what the room lacks: ':P.main?'':'Only part of a standard set fits: ')+pfNames(P.pieces)+'.':P.kept?'The design\'s pieces already give this room what a standard set would.':'No standard set fits the clear floor here'+(P.X.fixed.length?', with the design\'s built-in '+P.X.fixed.slice(0,3).join(', ').toLowerCase()+' staying':'')+'.','frl');
   if(!P.fitted&&P.X.fixed.length)e('p','Staying from the design, as they are fixed in the 3D: '+P.X.fixed.slice(0,4).join(', ').toLowerCase()+(P.X.fixed.length>4?'…':'')+'.','frn');
   if(c.n)e('p',md==='replace'?'The design has '+c.n+(c.n===1?' piece':' pieces')+' here ('+c.names.slice(0,3).join(', ').toLowerCase()+(c.n>3?'…':'')+'): this set takes their place. Put the design back, in Furnish, brings them.':'The design\'s '+c.n+(c.n===1?' piece stays':' pieces stay')+'; the set fits around them.','frn');
-  var cl=pfClearText(P.pieces); if(cl)e('p','Laid out to the usual clear floor, shaded: '+cl+'.','frn');
+  var cl=pfClearText(P.pieces); if(cl)e('p','Shaded: the usual clear floor, '+cl.replace(/(\d+)(?! cm)( |$)/g,'$1 cm$2').replace(/cm cm/g,'cm')+'.','frn');
   var row=e('div',null,'frb'); function bt(txt,f,cls,title){ var x=document.createElement('button'); x.type='button'; x.textContent=txt; if(cls)x.className=cls; if(title)x.title=title; x.addEventListener('click',f); row.appendChild(x); return x; }
   if(P.pieces.length)bt('Use this set',pfFrUse,'pri','Put these pieces in (Enter)'); else if(F.i<F.list.length-1)bt('Next room',pfFrSkip,'pri','(Enter)');
-  if(P.pieces.length&&F.list.length-F.i>1)bt('Use for all '+(F.list.length-F.i)+' left',pfFrAll,null,'This set here, and in each room left its usual set, or the set you chose for that kind of room. One undo takes them all back');
+  if(P.pieces.length&&F.list.length-F.i>1)bt(F.i===0?'Use in all '+(F.list.length-F.i)+' rooms':'Use here and in the '+(F.list.length-F.i-1)+' after',pfFrAll,null,'This set here, and in each room left its usual set, or the set you chose for that kind of room. One undo takes them all back');
   if(P.pieces.length&&P.alts>1)bt('Another arrangement',pfFrAlt,null,'Another wall or spot for the main piece (A)');
   if(c.n)bt(md==='replace'?'Keep the design\'s pieces':'Clear the design\'s pieces',function(){ F.mode=md==='replace'?'add':'replace'; delete F.modes[ri]; F.v=0; pfFrShow(); });
   if(F.list.length>1)bt('Skip',pfFrSkip,null,'Leave this room as it is (S)'); bt(F.list.length>1?'Stop':'Close',pfFrEnd,null,'Esc'); }
@@ -5205,7 +5222,7 @@ function peSendOpen(){ var k=LAYOUT, pk=pePack(k), dl=document.getElementById('s
   if(fStore&&!fCanWrite)document.getElementById('sendgo').hidden=true;
   var none=!peHas(k)&&!pk.furniture.placed.length&&!pk.furniture.cleared.length&&!pk.furniture.moved.length;   // nothing tried yet on this plan
   ['sendgo','sendcopy','sendfile'].forEach(function(id){ if(none)document.getElementById(id).hidden=true; else if(id!=='sendgo')document.getElementById(id).hidden=false; });
-  if(none){ document.getElementById('sendtxt').textContent='There is no trial on '+pk.plan.name.split(' · ')[0]+' yet.'; document.getElementById('sendmsg').textContent='Move a wall or a door, or place furniture, then send it.'; }
+  document.getElementById('sendtxt').hidden=!!none; if(none){ document.getElementById('sendtxt').textContent=''; document.getElementById('sendmsg').textContent='Nothing to send yet. Move a wall or a door, or place furniture, then send it.'; }
   try{ dl.showModal(); }catch(e){ dl.setAttribute('open',''); } }
 function peSendText(){ var pk=SEND.pk; return 'Here is my trial of '+pk.plan.name+' from the 2D plan. Please look at it and tell me whether it should become a revision of the plan.\n\n'+pk.text+'\n\nThe data:\n```json\n'+JSON.stringify(Object.assign({},pk,{text:undefined}))+'\n```\n'; }
 // ----- every problem in its place, with its solutions: the warning's card on the plan says what is wrong, why it
@@ -5403,7 +5420,7 @@ function peSelUI(){ var T=peT(), s=PE.sel; peSel.innerHTML=''; peSel.hidden=!s||
   if(s.t==='wall'){ var ids=(s.ids||[s.id]).filter(function(id){ return peLine(T,id); }); if(!ids.length){ peSel.hidden=true; return; }
     var L=peLine(T,s.id)||peLine(T,ids[0]), Ls=ids.map(function(id){ return peLine(T,id); }), th=Math.round(L.c[1]-L.c[0]), len=0, any=Ls.some(function(q){ return q.lock; });
     Ls.forEach(function(q){ len+=q.a[1]-q.a[0]; });
-    lab(ids.length>1?ids.length+' walls · '+(len/100).toFixed(2)+' m':(L.lock?(L.lock==='concrete'?'Concrete wall · stays put':'Façade wall · stays put'):'Wall · '+th+' cm')+' · '+(len/100).toFixed(2)+' m long');
+    lab(ids.length>1?ids.length+' walls · '+(len/100).toFixed(2)+' m':(L.lock?(L.lock==='concrete'?'Concrete wall · can’t be moved':'Façade wall · can’t be moved'):'Wall · '+th+' cm')+' · '+(len/100).toFixed(2)+' m long');
     if(!any){ var at=PE.selAt!=null&&PE.selAt>L.a[0]&&PE.selAt<L.a[1]?PE.selAt:(L.a[0]+L.a[1])/2, cl=peClear(T,L,at), hz=L.o==='h';
       if(cl[-1])num(hz?'↑':'←',cl[-1].d,function(v){ peDo(function(T){ return peMoveMany(T,ids,v-cl[-1].d); }); },'Clear distance to the next wall '+(hz?'above':'to the left'));
       if(cl[1])num(hz?'↓':'→',cl[1].d,function(v){ peDo(function(T){ return peMoveMany(T,ids,cl[1].d-v); }); },'Clear distance to the next wall '+(hz?'below':'to the right'));
@@ -5446,16 +5463,16 @@ function peSelUI(){ var T=peT(), s=PE.sel; peSel.innerHTML=''; peSel.hidden=!s||
     num('W',wd0,function(v){ wed(function(op){ var c=(op[0]+op[1])/2; op[0]=Math.round(c-v/2); op[1]=op[0]+v; }); },'Width, cm (it stays centred)');
     num('Sill',Math.round(mp.s),function(v){ wed(function(op,m){ m.s=v; }); },'Sill height above the floor, cm');
     num('H',Math.round(mp.h),function(v){ wed(function(op,m){ m.h=v; }); },'Height of the window, cm (the sill stays)');
-    num(hzp?'←':'↑',Math.round(opp[0]-gpw.lo),function(v){ var dv=v-Math.round(opp[0]-gpw.lo); wed(function(op){ op[0]+=dv; op[1]+=dv; }); },'From the wall on that side, inside the room');
-    num(hzp?'→':'↓',Math.round(gpw.hi-opp[1]),function(v){ var dv=Math.round(gpw.hi-opp[1])-v; wed(function(op){ op[0]+=dv; op[1]+=dv; }); },'From the wall on that side, inside the room');
+    num(hzp?'←':'↑',peCm(opp[0]-gpw.lo),function(v){ var dv=v-peCm(opp[0]-gpw.lo); wed(function(op){ op[0]+=dv; op[1]+=dv; }); },'Clear wall from the window to the wall at that end, inside the room, cm');
+    num(hzp?'→':'↓',peCm(gpw.hi-opp[1]),function(v){ var dv=peCm(gpw.hi-opp[1])-v; wed(function(op){ op[0]+=dv; op[1]+=dv; }); },'Clear wall from the window to the wall at that end, inside the room, cm');
     [[90,hd0-90,'Standard','Sill at 90 cm, head in line with the doors'],[0,hd0,'Floor to head','Full height, from the floor to the door head: a French window'],[110,hd0-110,'Over a worktop','Sill at 110 cm, clear of a 90 cm worktop and its splashback'],[165,hd0-165,'High strip','Sill at 165 cm: light and privacy, for a bathroom or a bedroom wall']].forEach(function(o){
       btn(o[2],function(){ wed(function(op,m){ m.s=o[0]; m.h=o[1]; }); },Math.round(mp.s)===o[0]&&Math.round(mp.h)===o[1],o[3]); });
     btn('Centre it',function(){ var dv=Math.round(((gpw.lo+gpw.hi)/2-(opp[0]+opp[1])/2)); wed(function(op){ op[0]+=dv; op[1]+=dv; }); },false,'Centre it between the walls on either side');
-    btn('Delete',function(){ peDo(function(T){ return peDelWin(T,s.line,s.a); }) && (PE.sel=null, peDraw()); },false,'Take the window out: the wall is built up').className='danger';
+    btn('Remove window',function(){ peDo(function(T){ return peDelWin(T,s.line,s.a); }) && (PE.sel=null, peDraw()); },false,'Take the window out: the wall is built up').className='danger far';
     if(Lp.lock){ var nt=document.createElement('small'); nt.className='penote'; nt.textContent='A change to the façade: it needs the building\'s approval before it is built.'; peSel.appendChild(nt); }
     return; }
   if(s.t==='door'){ var d=T.doors[s.i]; if(!d){ peSel.hidden=true; return; } var lk=peLine(T,d.line).lock;
-    lab((lk?'Façade door · stays put':'Door')+' · '+Math.round(d.w)+' cm');
+    lab((lk?'Façade door · can’t be moved':'Door')+' · '+peCm(d.w)+' cm');
     if(!lk){ var gp=peDoorGaps(T,d,-d.ss), hzd=peLine(T,d.line).o==='h';
       num(hzd?'←':'↑',gp.o[0]-gp.lo,function(v){ peDo(function(T){ var q=T.doors[s.i]; return peDoorEdit(T,q,function(q){ q.at+=v-(gp.o[0]-gp.lo); }); }); },'From the wall on that side');
       num(hzd?'→':'↓',gp.hi-gp.o[1],function(v){ peDo(function(T){ var q=T.doors[s.i]; return peDoorEdit(T,q,function(q){ q.at-=v-(gp.hi-gp.o[1]); }); }); },'From the wall on that side'); }
@@ -5538,7 +5555,7 @@ peSvg.addEventListener('pointerdown',function(e){ if(e.button>0)return; peSvg.se
     var now=performance.now(); if(PE.lastWall&&PE.lastWall.id===+wid&&now-PE.lastWall.t<350){ PE.sel={t:'wall',id:+wid,ids:peRun(T,Lw).map(function(q){ return q.id; })}; PE.lastWall=null; PE.drag=null; peDraw(); return; }
     PE.lastWall={id:+wid,t:now};
     var inSet=cur.indexOf(+wid)>-1; PE.sel=inSet?{t:'wall',id:+wid,ids:cur}:{t:'wall',id:+wid,ids:[+wid]}; PE.selAt=Lw.o==='h'?p[0]:p[1]; PE.drag={t:'wall',fresh:!inSet,id:+wid,at:PE.selAt,p0:p,base:JSON.stringify(T),done:0,moved:false};
-    if(Lw.lock)toast('',Lw.lock==='concrete'?'Concrete: this wall stays where it is':'The façade stays where it is'); peDraw(); return; }
+    peDraw(); return; }
   PE.drag={t:'pan',room:ri!=null?+ri:null,c0:[e.clientX,e.clientY],v0:{x:PE.view.x,y:PE.view.y}}; });
 function peDist(){ var a=Object.keys(PE.pts).map(function(k){ return PE.pts[k]; }); return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1; }
 function peMid(){ var a=Object.keys(PE.pts).map(function(k){ return PE.pts[k]; }); return [(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2]; }
@@ -5667,7 +5684,7 @@ document.getElementById('pereset').addEventListener('click',function(){ var b=th
   b.classList.remove('sure'); clearTimeout(b._t); var was=JSON.stringify(PE_T[LAYOUT]); peBin(LAYOUT,was); PE.undo.push(was); PE.redo=[];
   delete PE_T[LAYOUT]; peSave(LAYOUT); PE.sel=null; peDraw(); toast('','Cleared: back to '+SCENE.name.split(' · ')[0]+' as designed. Undo, or Bring back my changes, returns them.'); });
 var PE_EMB=document.documentElement.classList.contains('embed')&&new URLSearchParams(location.search).get('edit')==='1'&&window.parent!==window;   // editing inside the plan page
-if(PE_EMB){ document.documentElement.classList.add('embed2d'); var pd=document.getElementById('pe3d'); pd.textContent='Done'; pd.title='Back to the plan page, with your changes'; document.getElementById('pe3dx').hidden=false; }
+if(PE_EMB){ document.documentElement.classList.add('embed2d'); var pd=document.getElementById('pe3d'); pd.textContent='Back to the plan'; pd.title='Back to the plan page. Your changes are saved'; document.getElementById('pe3dx').hidden=false; }
 if(PE_EMB)(function rdy(n){ if(PE.on){ window.parent.postMessage({apt:'edit-ready',plan:LAYOUT},'*'); return; } if(n<120)setTimeout(function(){ rdy(n+1); },250); })(0);   // tells the plan page the editor is open
 function peDone(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e){} window.parent.postMessage({apt:'edit-done',plan:LAYOUT},'*'); }
 document.getElementById('pe3dx').addEventListener('click',function(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e){} window.parent.postMessage({apt:'open3d',plan:LAYOUT},'*'); });
