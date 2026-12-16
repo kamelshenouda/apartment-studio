@@ -44,7 +44,7 @@ def showcase():
     return ('  <section class="show" id="show" aria-labelledby="showh">\n    <div class="copy"><div class="eyebrow">Made here, from the sample plan</div>'
             '<h2 id="showh">This is what you get</h2>'
             f'<p>The sample plan, furnished for {html.escape(w)}' + (f' in a {html.escape(build_site.sname(st))} style' if st else '') +
-            ', then photographed room by room by the 3D. Nothing here was drawn by hand: every picture came out of this page, in under two minutes.</p>'
+            ', then photographed room by room by the 3D. Nothing here was drawn by hand: every picture came out of this page, in about two minutes.</p>'
             '<div class="row"><a class="btn" href="example/index.html">See the finished home →</a><a class="btn ghost" href="example/3d.html">Walk through it</a></div></div>\n'
             f'    <div class="showgrid">{cells}</div>\n  </section>\n')
 
