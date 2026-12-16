@@ -42,6 +42,8 @@ def main():
             h = h.replace('"./lib/', '"../lib/').replace("'./lib/", "'../lib/").replace('(./lib/', '(../lib/').replace('href="studio.html"', 'href="../studio.html"')
             if n == 'index':                                          # the example sits inside the studio: a way back at the top
                 h = h.replace('<body>', '<body>' + EXBAR, 1)
+                for a, b in EXAMPLE_COPY:
+                    h = h.replace(a, b)
             open(os.path.join(OUT, n + '.html'), 'w', encoding='utf-8').write(h)
         shutil.copytree(os.path.join(tmp, 'site', 'renders'), os.path.join(OUT, 'renders'))
         print('wrote site/example/:', len(os.listdir(os.path.join(OUT, 'renders'))) - 1, 'photographs')
@@ -49,11 +51,22 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-EXBAR = ('<div style="position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(16px,4vw,40px);'
-         'background:color-mix(in srgb,#F2F0EC 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,0,0,.07);font:500 14px var(--font,system-ui)">'
-         '<a href="../studio.html" style="color:inherit;text-decoration:none">&larr; Apartment studio</a>'
-         '<style>@media (max-width:640px){.exbarn{display:none}}</style><span class="exbarn" style="color:#6b6f73;font-size:13px">An example: the sample plan, designed by the studio</span>'
-         '<a href="../studio.html" style="background:#111;color:#fff;text-decoration:none;padding:8px 16px;border-radius:999px;font-weight:600">Make your own</a></div>\n')
+EXBAR = ('<style>.exbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(16px,4vw,40px);'
+         'background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font:500 14px var(--display);color:var(--ink)}'
+         '.exbar a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}'
+         '.exbar .exmk{border:1px solid var(--ink);padding:6px 16px;border-radius:999px;font-weight:600}'
+         '.exbar .exmk:hover,.exbar .exmk:focus-visible{background:var(--ink);color:var(--paper)}'
+         '.exbarn{color:var(--muted);font-size:13px} .exs{display:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;'
+         'background:var(--accent-soft);color:var(--ink2)}'
+         '@media (max-width:640px){.exbarn{display:none}.exs{display:inline}.exbar .exmk{padding:6px 12px}}</style>'
+         '<div class="exbar"><a href="../studio.html">&larr; Apartment Studio <span class="exs">Example</span></a>'
+         '<span class="exbarn">An example: the studio\'s sample plan, designed for a sample family</span>'
+         '<a class="exmk" href="../studio.html">Make your own</a></div>\n')
+EXAMPLE_COPY = (                                               # on the example, the reader is not the family it was made for
+    ('<title>Sample apartment</title>', '<title>Sample apartment · an example from Apartment Studio</title>'),
+    ('What you told the studio', 'What the family told the studio'),
+    ('Every room, furnished for how you live', 'Every room, furnished for how this family lives'),
+)
 
 
 if __name__ == '__main__':
