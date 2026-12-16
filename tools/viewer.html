@@ -579,6 +579,31 @@ h3{font-weight:600}
   .panel .plans button small{font-size:11px}
   #sharebtn,.cmplink{min-height:40px;display:inline-flex;align-items:center}
 }
+
+.app:has(#fintray:not([hidden])) .status{display:none}
+/* 3D viewer · design-psychology review (16 Dec) */
+.hint{color:#4A4F54;font-size:12.5px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hint{color:var(--muted)}}
+.coarse{display:none} @media (hover:none) and (pointer:coarse){ .fine{display:none} .coarse{display:inline} #keysbtn,#keysbtn2,.sk,.wbtn kbd{display:none!important} }
+.fmore>summary{cursor:pointer;font:500 12.5px var(--font);color:var(--ink2,#4A4F54);padding:4px 0;list-style:none} .fmore>summary::before{content:'+ '} .fmore[open]>summary::before{content:'– '} .fmore>summary::-webkit-details-marker{display:none}
+#fmode{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)} #fmode[aria-pressed="true"]{filter:brightness(.92)}
+#fclear.danger{margin-left:auto;color:#B03A2E}
+.zoomui .home:not(.away){background:var(--sheet,#FBFAF7);color:var(--ink,#1D2125);border-color:var(--line2,rgba(0,0,0,.18))}
+.zoomui .home:not(.away):hover{filter:none;border-color:var(--ink,#1D2125)}
+details.hq>summary{cursor:pointer;list-style:none} details.hq>summary::-webkit-details-marker{display:none} details.hq>summary::after{content:'+';margin-left:auto;font-weight:500} details.hq[open]>summary::after{content:'–'}
+details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
+.hqwarn{background:none!important;border:0!important;padding:0!important;color:#4A4F54}
+.fmiss{margin-top:4px}
+#lyopen:disabled,#lyclose:disabled{display:none}
+.picdlg[open]{max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:auto}
+#picimg{flex:1 1 auto;min-height:0;max-height:62dvh;width:100%;object-fit:contain}
+.picdlg .ftools{position:sticky;bottom:0;background:#FBFAF7;padding-top:8px}
+.ftray .fthead{flex-wrap:nowrap} .ftray .ftnote{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){ .ftray .ftnote{display:none} }
+.app.hidepanel .ptoggle{width:auto;height:40px;padding:0 14px;border-radius:999px;font:600 13px var(--font)}
+.app.hidepanel .ptoggle::after{content:' Controls';white-space:pre}
+@media (max-width:1000px) and (min-width:761px){ .hud{max-width:calc(100% - var(--pw) - 90px);overflow:hidden} #hudahead{display:none} }
+@media (max-width:760px){ .app:not(.hidepanel) .minimap{display:none} .app.hidepanel .hud{left:auto} #hudahead{display:none} }
 </style>
 
 <div class="app">
@@ -596,7 +621,7 @@ h3{font-weight:600}
         <button type="button" class="wide" data-view="overview" aria-pressed="true"><span>Overview</span><kbd class="sk" data-k="0"></kbd></button>
         <button type="button" data-view="entrance"><@v14>Front</@v14> door</button><@v15></@v15>
       </div>
-      <p class="hint">Click anything in the model for its name and real size. Standing, double-click the floor or the small plan to walk there. On a phone, double-tap the floor or use the thumb pad.</p>
+      <p class="hint"><span class="fine">Click anything in the model for its name and real size. Standing, double-click the floor or the small plan to walk there.</span><span class="coarse">Tap anything for its name and real size. Double-tap the floor to walk there, or use the thumb pad at the bottom left.</span></p>
       <button type="button" class="wbtn" id="pego"><span>Edit the plan in 2D<small class="pegos">move walls, doors and windows</small></span><kbd>P</kbd></button>
       <div class="ftools"><button type="button" id="sharebtn" title="A link that opens this plan, standing where you stand, looking where you look, at this time of day">Copy a link to this view</button><button type="button" id="picbtn" title="This view at full quality, with a strip naming each finish in it">Save as a picture</button><a class="cmplink" id="cmplink" href="compare.html" hidden>Compare two plans side by side ↗</a></div>
       <p class="hint" id="sharenote" hidden></p>
@@ -626,7 +651,7 @@ h3{font-weight:600}
       <div class="ftools" id="finschemes" hidden></div>
       <p class="hint finmeter" id="finmeter" hidden></p>
       <div class="finsrc" id="finsrc" hidden></div>
-      <div class="ftools"><button type="button" id="finlbl" aria-pressed="true" title="Cards above the model, with a line to each surface (from above)">Labels on the model</button><button type="button" id="finreset">Back to the design</button><button type="button" id="fincopy">Copy my picks</button></div>
+      <div class="ftools"><button type="button" id="finlbl" aria-pressed="true" title="Cards above the model, with a line to each surface (from above)">Labels on the model</button><button type="button" id="finreset">Back to the design</button><button type="button" id="fincopy" title="Each finish you picked, to paste into an email or a chat">Copy my finishes</button></div>
       <p class="hint">Drag a sample onto the model to see it in place, then let go to keep it, or just click it. Click a surface in the model to see its samples.</p>
     </section>
 
@@ -639,7 +664,7 @@ h3{font-weight:600}
         <p class="sunnote" id="sunnote"></p>
         <div class="dayviews" id="dayviews" role="group" aria-label="Your view at four times of day"></div>
         <p class="dvnote" id="dvnote">Your view right now, through the day. They follow you as you move; tap one to go to that time.</p>
-        <button type="button" class="wbtn dvshow" id="dvshow"><span>Show my view at four times of day</span><small>slower</small></button></div>
+        <button type="button" class="wbtn dvshow" id="dvshow"><span>Show my view at four times of day</span><small>takes a few seconds</small></button></div>
       <div class="ctl"><div class="cl"><span>Sun path</span></div><div class="bt" data-state="sp"><button type="button" data-v="on" aria-pressed="true" title="From above: the sun's path for the chosen date over the model; drag the sun along it">Show</button><button type="button" data-v="off" aria-pressed="false">Hide</button></div></div>
       <div class="ctl"><div class="cl"><span>Lighting scene</span><kbd class="sk" data-k="7"></kbd></div>
         <select id="lxscene" class="sel" aria-label="Lighting scene"><option value="evening">Evening, all on</option><option value="cooking">Cooking</option><option value="dinner">Dinner / hosting</option><option value="film">Film</option><option value="night">Night path</option><option value="off">All off</option></select></div>
@@ -648,13 +673,14 @@ h3{font-weight:600}
       <div class="ctl" id="awrow"><div class="cl"><span>Shades A + B</span></div><div class="bt" data-state="aw"><button type="button" data-v="out" aria-pressed="true">Out</button><button type="button" data-v="in" aria-pressed="false">In</button></div></div>
       <div class="ctl"><div class="cl"><span>Shutters</span></div><div class="bt" data-state="sh"><button type="button" data-v="open" aria-pressed="true">Open</button><button type="button" data-v="half" aria-pressed="false">Half</button><button type="button" data-v="closed" aria-pressed="false">Closed</button></div></div>
       <div class="ctl<@v21>" id="uprow</@v21>"><div class="cl"><span>Neighbours</span></div><div class="bt" data-state="up"><button type="button" data-v="on" aria-pressed="true" title="The <@v22>neighbouring buildings in apartment.json</@v22> cast their shade">Shade on</button><button type="button" data-v="off" aria-pressed="false">None</button></div></div>
-      <div class="ctl" id="sndrow"><div class="cl"><span>Sound</span></div><div class="bt" data-state="snd"><button type="button" data-v="off" aria-pressed="true">Off</button><button type="button" data-v="on" aria-pressed="false" title="A soft ambience made in this page, no recordings: wind in the planting, birds by day, crickets on warm nights, the city far off; muffled indoors, less so with the garden doors open. It follows the time of day">On</button></div></div>
+      <div class="ctl" id="sndrow"><div class="cl"><span>Room sound</span></div><div class="bt" data-state="snd"><button type="button" data-v="off" aria-pressed="true">Off</button><button type="button" data-v="on" aria-pressed="false" title="A soft ambience made in this page, no recordings: wind in the planting, birds by day, crickets on warm nights, the city far off; muffled indoors, less so with the garden doors open. It follows the time of day">On</button></div></div>
     </section>
 
     <section class="tabp" id="tab-furnish" role="tabpanel" aria-labelledby="tb-furnish" hidden>
-      <div class="ftools"><button type="button" id="fmode" aria-pressed="false">Start furnishing</button><button type="button" id="ffr" title="In the 2D plan: a standard set for each room, shown before it is used; use it or skip it">Furnish room by room</button><button type="button" id="fcopy">Copy list</button><button type="button" id="fclear">Clear all</button><button type="button" id="fdesign" hidden title="Every designed piece you moved or removed goes back where the design has it">Put the design back</button><button type="button" id="fsolidb" aria-pressed="false" title="Pieces stop at walls and at each other instead of passing through">Solid</button><button type="button" id="fundo" disabled title="Undo (Ctrl+Z, ⌘Z on a Mac)">↶ Undo</button><button type="button" id="fredo" disabled title="Redo (Shift+Ctrl+Z, ⇧⌘Z)">↷ Redo</button></div>
+      <div class="ftools"><button type="button" id="fmode" aria-pressed="false">Start furnishing</button><button type="button" id="ffr" title="In the 2D plan: a standard set for each room, shown before it is used; use it or skip it">Furnish room by room</button><button type="button" id="fcopy" title="A list of every piece, to paste into an email or a chat">Copy the furniture list</button><button type="button" id="fdesign" hidden title="Every designed piece you moved or removed goes back where the design has it">Put the design back</button><button type="button" id="fsolidb" aria-pressed="false" title="Pieces stop at walls and at each other instead of passing through">Pieces stop at walls</button><button type="button" id="fundo" disabled title="Undo (Ctrl+Z, ⌘Z on a Mac)">↶ Undo</button><button type="button" id="fredo" disabled title="Redo (Shift+Ctrl+Z, ⇧⌘Z)">↷ Redo</button><button type="button" id="fclear" class="danger">Clear all</button></div>
       <p class="hint" id="sum-furnish">Place real-size pieces and check the walkways</p>
-      <p class="hint" id="fhint">Pick a piece and it lands on a clear spot near the middle of your view. Drag to move (5 cm steps); a face within 8 cm of a wall or piece closes up against it (hold <kbd>Alt</kbd> to place freely). The arrows nudge it 5 cm (<kbd>Shift</kbd> 1 cm), <kbd>R</kbd> turns it 90° (<kbd>Shift</kbd>+<kbd>R</kbd> 15°), <kbd>Delete</kbd> removes it, <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘Z</kbd>) undoes. Type a width and depth to size it. Drag a piece from the list straight onto the floor, and turn the chosen one with the mouse wheel. The designed furniture moves too: grab it and it comes out of the design as a trial, which Put the design back undoes. Lines show the gap on each side; under 75 cm turns amber. When you're happy, tell me and I draw the layout into the plan page and make it this plan's starting layout. Each plan keeps its own layout.</p>
+      <p class="hint fh1"><span class="fine">Pick a piece to place it. Drag it to move it, <kbd>R</kbd> turns it, <kbd>Delete</kbd> removes it.</span><span class="coarse">Tap a piece to place it, then drag it where you want it.</span></p>
+      <details class="fmore"><summary>More ways to place pieces</summary><p class="hint" id="fhint">Pick a piece and it lands on a clear spot near the middle of your view. Drag to move (5 cm steps); a face within 8 cm of a wall or piece closes up against it (hold <kbd>Alt</kbd> to place freely). The arrows nudge it 5 cm (<kbd>Shift</kbd> 1 cm), <kbd>R</kbd> turns it 90° (<kbd>Shift</kbd>+<kbd>R</kbd> 15°), <kbd>Delete</kbd> removes it, <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘Z</kbd>) undoes. Type a width and depth to size it. Drag a piece from the list straight onto the floor, and turn the chosen one with the mouse wheel. The designed furniture moves too: grab it and it comes out of the design as a trial, which Put the design back undoes. Lines show the gap on each side; under 75 cm turns amber. Your layout saves itself in this browser, and each plan keeps its own.</p></details>
       <div class="fcat" id="fcat"></div>
     </section>
 
@@ -662,15 +688,15 @@ h3{font-weight:600}
       <button type="button" class="wbtn" id="howbtn"><span>How it works</span></button>
       <button type="button" class="wbtn" id="keysbtn2"><span>Keyboard shortcuts</span><kbd>?</kbd></button>
       <button type="button" class="wbtn" id="cleanbtn"><span>Just the model: hide the controls and labels</span><kbd>I</kbd></button>
-      <div class="ctl hq" id="hqbox"><div class="cl"><span>Extra quality</span><button type="button" class="hqall" id="hqall">All on</button></div>
-        <p class="hqwarn" role="note"><b>Slower.</b> Each of these makes moving and every click slower, a lot on older or smaller computers and phones. They are off so the 3D stays quick; turn one on for a closer look or a picture. Remembered in this browser.</p>
-        <div class="hqrows" id="hqrows"></div></div>
       <div class="ctl"><div class="cl"><span>True size</span></div>
         <p class="hint" id="sum-true"></p>
         <p class="hint">At 1:1, standing, things look their real size from where you sit. Set your screen and how far your eyes are from it (most people sit 50–60 cm from a laptop).</p>
-        <select id="tsScreen" class="sel" aria-label="Your screen"><option value="0">Screen not set</option><option value="13.3">13" laptop</option><option value="14.2">14" laptop</option><option value="15.3">15" laptop</option><option value="16.2">16" laptop</option><option value="21.5">21.5" monitor</option><option value="24">24" monitor</option><option value="27">27" monitor</option><option value="32">32" monitor</option></select>
+        <select id="tsScreen" class="sel" aria-label="Your screen"><option value="0">Pick your screen size</option><option value="13.3">13" laptop</option><option value="14.2">14" laptop</option><option value="15.3">15" laptop</option><option value="16.2">16" laptop</option><option value="21.5">21.5" monitor</option><option value="24">24" monitor</option><option value="27">27" monitor</option><option value="32">32" monitor</option></select>
         <div class="timebox"><span class="tsl">You sit</span><input type="range" id="tsDist" min="30" max="120" step="5" value="55" aria-label="Distance from your eyes to the screen, cm"><output id="tsOut" for="tsDist">55 cm</output></div>
         <p class="hint" id="tsNote"></p></div>
+      <details class="ctl hq" id="hqbox"><summary class="cl"><span>Extra quality <small class="hqn" id="hqn">· slower</small></span></summary><div class="hqtop"><button type="button" class="hqall" id="hqall">Turn all on (slow)</button></div>
+        <p class="hqwarn" role="note">Each one makes the 3D slower, a lot on older computers and phones. Turn one on for a closer look or a picture. Remembered in this browser.</p>
+        <div class="hqrows" id="hqrows"></div></details>
       <div class="help">
         <b>Mouse and touch.</b> From above, drag to orbit, right-drag to pan, scroll to zoom. From above, drag the sun along its path to change the time of day. Standing, drag to look around, double-click the floor to walk there, scroll to widen or narrow the view. On a touch screen, double-tap the floor to walk there, or hold the thumb pad at the bottom left: up walks forward, down steps back, left and right turn.<br>
         <b>What is it?</b> Click any piece for its name, real size and finish; click a floor for the room's size.<br>
@@ -690,10 +716,10 @@ h3{font-weight:600}
   </div></div>
   <div class="kguide howto" id="howto" hidden role="dialog" aria-modal="true" aria-labelledby="howtitle"><div class="kbox">
     <header><h2 id="howtitle">How it works</h2><button type="button" class="iconbtn" id="howclose" aria-label="Close" style="margin:0">×</button></header>
-    <p><b>One drawing, to the centimetre.</b> Everything here is built from the architect's drawing: every wall, door, window and room where the drawing puts it. A lock checks the measurements on every build, so nothing moves by accident.</p>
-    <p><b>True size.</b> Standing in a room at 1:1, things look their real size. For the closest match, set your screen and how far you sit in More, True size.</p>
+    <p><b>One drawing, to the centimetre.</b> Everything here is built from the architect's drawing: every wall, door, window and room where the drawing puts it. Every measurement stays exactly as drawn, so nothing moves by accident.</p>
+    <p><b>True size.</b> Standing in a room at 1:1, things look their real size. For the closest match, set your screen and how far you sit in More, under True size.</p>
     <p><b>The real sun.</b> The sun follows its true path over the site for the day and hour you pick, and the shadows fall where they would.</p>
-    <p><b>Trials stay trials.</b> Finishes you try, furniture you place and designed pieces you move are kept apart from the design. Back to the design and Put the design back restore it, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘Z</kbd>) undoes any step.</p>
+    <p><b>Trials stay trials.</b> Finishes you try, furniture you place and designed pieces you move are kept apart from the design. “Back to the design” (Finishes) and “Put the design back” (Furnish) restore it, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘Z</kbd>) undoes any step.</p>
     <p><b>Yours to share.</b> What you try stays in this browser. Copy a link to this view and the next person sees the same view, finishes and furniture. Save as a picture keeps the view with its finishes named.</p>
   </div></div>
   <div class="stage" id="stage">
@@ -704,7 +730,7 @@ h3{font-weight:600}
     <div class="aim" id="aim" hidden aria-hidden="true"></div>
     <canvas class="minimap" id="minimap" hidden tabindex="0" aria-label="Plan of the apartment showing where you stand and which way you face. Click a spot to walk there."></canvas>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <dialog class="picdlg" id="picdlg" aria-label="Picture of this view"><img id="picimg" alt="This view, with its finishes"><div class="ftools"><a id="picdl" download>Download</a><button type="button" id="picdxf" hidden title="The plan as a DXF in centimetres, for CAD: walls, glazing, doors, rooms with their areas, furniture">DXF for CAD</button><button type="button" id="picshare" hidden>Share</button><button type="button" id="picclose">Close</button></div><p class="hint">If Download does nothing here, right-click or long-press the picture to save it.</p></dialog>
+    <dialog class="picdlg" id="picdlg" aria-label="Picture of this view"><img id="picimg" alt="This view, with its finishes"><div class="ftools"><a id="picdl" download>Download</a><button type="button" id="picdxf" hidden title="The plan as a DXF in centimetres, for CAD: walls, glazing, doors, rooms with their areas, furniture">DXF for CAD</button><button type="button" id="picshare" hidden>Share</button><button type="button" id="picclose">Close</button></div><p class="hint" id="picframe" hidden>If Download does nothing here, right-click or long-press the picture to save it.</p></dialog>
     <div class="story" id="story" hidden role="region" aria-label="Walkthrough"><div class="sk2" id="stk"></div><h2 id="sth"></h2><p id="stp"></p><div class="sdots" id="stdots" aria-hidden="true"></div>
       <div class="sbtns"><button type="button" id="stexit">Explore freely</button><button type="button" id="stprev">‹ Back</button><button type="button" id="stauto" aria-pressed="false">▶ Play</button><button type="button" class="pri" id="stnext">Next ›</button></div></div>
     <div class="sunh" id="sunh" hidden role="slider" tabindex="0" aria-label="The sun: drag it along its path to change the time of day" aria-valuemin="5" aria-valuemax="22.5" aria-valuenow="12"></div>
@@ -742,7 +768,7 @@ h3{font-weight:600}
         <div class="pecatl" id="pecatl"><button type="button" class="pefrgo" id="pefrgo" title="A standard set for each room, shown before it is used: use it or skip it, room by room">Furnish room by room</button><p>Click a piece, then click the plan where it goes; or drag it there. It turns its back to the nearest wall and closes up to it. It shows in the 3D too.</p></div></div>
     </div>
     <div class="zoomui" role="group" aria-label="Zoom">
-      <button type="button" class="home" id="zhome" title="Stand at the main door at true size (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.2l7-1v14.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r=".9" fill="currentColor"/><path d="M1.5 14.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>At the door · 1:1</button>
+      <button type="button" class="home" id="zhome" title="Stand at the main door at true size (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.2l7-1v14.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r=".9" fill="currentColor"/><path d="M1.5 14.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="zhl">At the door · 1:1</span></button>
       <button type="button" id="zmeas" aria-pressed="false" aria-label="Tape measure" title="Tape measure (M): click two points"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="6" width="17" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6v3.5M8 6v2M11 6v3.5M14 6v2" stroke="currentColor" stroke-width="1.3"/></svg></button>
       <button type="button" id="zundo" aria-label="Undo" title="Undo (Ctrl+Z, ⌘Z on a Mac)" hidden>↶</button>
       <button type="button" class="z2d" id="z2d" aria-pressed="false" title="Edit the plan in 2D: move walls, doors and windows">2D</button>
@@ -2217,7 +2243,7 @@ function tickTod(now){
   if(t>=1)TOD=null;
 }
 todBtns.forEach(function(b){ b.addEventListener('click',function(){ todTo(b.getAttribute('data-p')); }); });
-function todPressed(){ if(!todBtns)return; var t=dvTimes(); todBtns.forEach(function(b){ b.setAttribute('aria-pressed',Math.abs(state.hour-t[b.getAttribute('data-p')])<.13?'true':'false'); }); }
+function todPressed(){ if(!todBtns)return; var t=dvTimes(); todBtns.forEach(function(b){ var p=b.getAttribute('data-p'); b.setAttribute('aria-pressed',Math.abs(state.hour-t[p])<(p==='midday'?.75:.13)?'true':'false'); }); }
 
 // ---------- <@v55>numbered notes</@v55> pinned in the model (<@v56>scene.changes; none in this template</@v56>)
 var chgEls=(ALL.changes||[]).map(function(c){ var b=document.createElement('button'); b.type='button'; b.className='chg'; b.textContent=c.n; b.hidden=true;
@@ -2552,8 +2578,8 @@ function summarize(){
   if(LAYOUT==='p1'&&state.isl==='trial')fin.push('island trial');
   document.getElementById('sum-fin').textContent=fin.join(' · ');
   var gsl={pergola:'pergola',awning:'shades '+state.aw,none:'no garden shade'}[state.gs];
-  document.getElementById('sum-sun').textContent=[SEASON_SHORT[state.season]+' '+document.getElementById('sunclock').textContent, gsl, 'shutters '+state.sh].concat(state.up==='on'?[]:['no neighbours']).join(' · ');
-  document.getElementById('hint').textContent=<@v80></@v80>state.fu==='none'?'Bare rooms: no furniture<@v81> or doors</@v81>. Pick All <@v82>to bring them back.':'Furniture is what you place in the Furnish tab.'</@v82>;
+  var gsRow=document.querySelector('[data-state="gs"]'), gsOn=gsRow&&!gsRow.closest('.ctl').hidden; document.getElementById('sum-sun').textContent=[SEASON_SHORT[state.season]+' '+document.getElementById('sunclock').textContent].concat(gsOn?[gsl]:[],[{open:'shutters open',half:'shutters half shut',closed:'shutters shut'}[state.sh]||'shutters '+state.sh]).concat(state.up==='on'?[]:['no neighbours']).join(' · ');
+  document.getElementById('hint').textContent=<@v80></@v80>state.fu==='none'?'Bare rooms: no furniture<@v81> or doors</@v81>. Pick All <@v82>to bring them back.':'Built-in: only the kitchen, wardrobes and bathroom fittings. None: bare rooms. Walls on Auto turn see-through only when one blocks your view.'</@v82>;
   document.getElementById('wallrow').hidden=(mode==='eye');
 }
 
@@ -2564,7 +2590,7 @@ var SIT=120;                                   // seated on a sofa or at the des
 var GSIDE=(function(){ var g=SCENE.garden||[]; if(!g.length)return 1; var y=0; g.forEach(function(q){y+=q[1];}); return y/g.length<CY?-1:1; })();
 </@v83>var VIEWS={
   overview:{pos:[<@v84>BND[2]+.06*SPAN,GSIDE<0?BND[1]-.3*SPAN:BND[3]+.3*SPAN,.75*SPAN</@v84>],look:[<@v85>CX,CY</@v85>,0],mode:'overview',msg:'Overview. Drag to orbit.'},
-  entrance:{pos:[<@v86>ALL.entry.pos[0],ALL.entry.pos[1]</@v86>,EYE],look:[<@v87>ALL.entry.look[0],ALL.entry.look[1],120]</@v87>,msg:'Just inside the front door, <@v88>wider than life. Press 1:1 for</@v88> true size.'}<@v89></@v89>
+  entrance:{pos:[<@v86>ALL.entry.pos[0],ALL.entry.pos[1]</@v86>,EYE],look:[<@v87>ALL.entry.look[0],ALL.entry.look[1],120]</@v87>,msg:'Just inside the front door, <@v88>in a wide view so you see more of the room. Press 1:1 for</@v88> true size.'}<@v89></@v89>
 };
 <@v90>(function(){   // one view per room, framed as a photographer would (composeRoom), and one from the garden
   var host=document.getElementById('views');
@@ -2574,7 +2600,7 @@ var GSIDE=(function(){ var g=SCENE.garden||[]; if(!g.length)return 1; var y=0; g
   if(SCENE.garden&&SCENE.garden.length){ var gx=0,gy=0; SCENE.garden.forEach(function(q){gx+=q[0];gy+=q[1];}); gx/=SCENE.garden.length; gy/=SCENE.garden.length;
     var gxs=SCENE.garden.map(function(q){return q[0];}), gys=SCENE.garden.map(function(q){return q[1];}), dx=gx-CX, dy=gy-CY, L=Math.hypot(dx,dy)||1, t=1e9;
     [[Math.min.apply(null,gxs),Math.max.apply(null,gxs),dx,gx],[Math.min.apply(null,gys),Math.max.apply(null,gys),dy,gy]].forEach(function(a){ if(Math.abs(a[2])>1e-6)t=Math.min(t,((a[2]>0?a[1]:a[0])-a[3])/(a[2]/L)); });
-    t=Math.max(0,(t<1e8?t:0)-60); VIEWS.garden={pos:[gx+dx/L*t,gy+dy/L*t,EYE],look:[CX,CY,110],z:.55,msg:'At the far end of the garden, looking back at the apartment, wider than life. Press 1:1 for true size.'};
+    t=Math.max(0,(t<1e8?t:0)-60); VIEWS.garden={pos:[gx+dx/L*t,gy+dy/L*t,EYE],look:[CX,CY,110],z:.55,msg:'At the far end of the garden, looking back at the apartment. The view is wide so you see more; press 1:1 for true size.'};
     var b=document.createElement('button'); b.type='button'; b.setAttribute('data-view','garden'); b.textContent='Garden'; host.appendChild(b); }
 })();
 </@v90>var mode='overview', anim=null;
@@ -2721,11 +2747,16 @@ function goto(name,dur){
   controls.enableZoom=!eye; controls.enablePan=!eye; controls.rotateSpeed=eye?eyeTurn():0.8;
   controls.minDistance=eye?0.01:2; controls.maxDistance=eye?0.2:140; controls.maxPolarAngle=eye?Math.PI:Math.PI*0.49;
   [].forEach.call(document.querySelectorAll('#views button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===name?'true':'false');});
+  VIEWAT={p:toP.clone(),d:toT.clone().sub(toP).normalize(),t:performance.now()+anim.dur,name:name}; document.getElementById('zhome').classList.toggle('away',name!=='entrance');
   statusEl.hidden=false; statusEl.textContent=(LAYOUT==='p1'&&state.isl==='trial'&&VIEWS[name]&&VIEWS[name].msgT)||v.msg;
   applyState();
   try{history.replaceState(null,'',name==='overview'?location.pathname+location.search:location.pathname+location.search+'#'+name);}catch(e){}
 }
 [].forEach.call(document.querySelectorAll('#views button'),function(b){b.addEventListener('click',function(){goto(b.getAttribute('data-view'));});});
+try{ if(window.top!==window)document.getElementById('picframe').hidden=false; }catch(e){ document.getElementById('picframe').hidden=false; }
+var VIEWAT=null;   // the view a button took her to: once she walks or turns away, no button stays lit, and the door button asks to be used
+setInterval(function(){ if(!VIEWAT||performance.now()<VIEWAT.t+400)return; var d=controls.target.clone().sub(camera.position).normalize();
+  if(camera.position.distanceTo(VIEWAT.p)>.3||d.dot(VIEWAT.d)<Math.cos(15*Math.PI/180)){ [].forEach.call(document.querySelectorAll('#views button'),function(b){ b.setAttribute('aria-pressed','false'); }); document.getElementById('zhome').classList.add('away'); VIEWAT=null; } },500);
 
 // walk: double-click floor, keys
 var ray=new T.Raycaster(), ndc=new T.Vector2();
@@ -3027,7 +3058,7 @@ function hud(){
   else { hudZoom.textContent='Overview'; hudZl.textContent=' · '+Math.round(L)+' m away'; }
   var b=((SITE.facing+Math.atan2(v.x,-v.z)*180/Math.PI)%360+360)%360, tilt=Math.round(Math.asin(v.y/L)*180/Math.PI);
   var t=Math.abs(tilt)<3?' · level':' · '+Math.abs(tilt)+'° '+(tilt<0?'down':'up');
-  hudHead.textContent='Looking '+compass(b)+' · '+Math.round(b)+'°'+t;
+  hudHead.textContent='Facing '+compass(b)+t; hudHead.title='Facing '+compass(b)+', '+Math.round(b)+'° from north';
   var here='';
   if(mode==='eye'){ var rmh=roomAt(camera.position.x/S,camera.position.z/S); here=rmh?rmh.n.split(' · ')[0]+' · '+rmh.d+' m':inPoly(camera.position.x/S,camera.position.z/S,SCENE.garden)?'Garden':''; }
   hudRoom.textContent=here; hudRoom.hidden=!here;
@@ -3037,7 +3068,7 @@ function hud(){
   if(mode==='eye'){ aimRay.set(camera.position,v.clone().normalize()); aimRay.far=60;
     hit=aimRay.intersectObjects(walls.concat(floors,furnMeshes).filter(function(o){return o.visible&&o.isMesh;}),false)[0]; }
   hudAhead.hidden=!hit; aimEl.hidden=mode!=='eye';
-  if(hit)hudAhead.innerHTML='<b>'+hit.distance.toFixed(2)+' m</b> ahead';
+  if(hit){ hudAhead.innerHTML='<b>'+hit.distance.toFixed(2)+' m</b> in front of you'; hudAhead.title='The distance to what is straight ahead'; }
   if(mode==='eye'){ aimEl.style.left=((VW||LAY.w)/2)+'px'; aimEl.style.top=(LAY.h/2)+'px'; }
 }
 
@@ -3564,7 +3595,7 @@ function setFurnish(on){
 function fCatUI(host,o){ var q=document.createElement('input'); q.type='search'; q.className='fsearch'; q.placeholder='Find a piece: sofa, WC, 60…'; q.setAttribute('aria-label','Find a piece in the catalogue');
   host.appendChild(q); var secs=[];
   FCAT.forEach(function(c,ci){ var sec=document.createElement('details'), h=document.createElement('summary'), it=document.createElement('div'); sec.className='fgrp'; sec.open=ci<(o.open||0);
-    h.innerHTML=fEsc(c[0])+' <i>'+c[1].length+'</i>'; it.className='items';
+    h.innerHTML=fEsc(c[0])+' <i>· '+c[1].length+' to choose from</i>'; it.className='items';
     c[1].forEach(function(d){ var b=document.createElement('button'); b.type='button'; b.setAttribute('data-t',d[0]); var D=FDEF[d[0]];
       if(o.sym){ var bb=Math.max(D.w,D.d)+8; b.innerHTML='<svg viewBox="'+(-bb/2)+' '+(-bb/2)+' '+bb+' '+bb+'" class="fsym" aria-hidden="true">'+fSym(D,d[0])+'</svg>'; }
       b.appendChild(document.createTextNode(d[1])); var sm=document.createElement('small'); sm.textContent=d[2]+' × '+d[3]+(d[4]>2?' × '+d[4]:'')+' cm'+(D.y?' · at '+D.y:''); b.appendChild(sm);
@@ -3856,16 +3887,18 @@ function finExtras(){
     var fl=wet?srgbLum('#'+M.stone.color.getHexString()):srgbLum(finColour(state.fl==='wood'?'oakfloor':'porcelain'));
     rows.push([r.n,Math.round(100*(A*fl+A*ceil+Aw*walls)/(2*A+Aw))]); });
   me.hidden=!rows.length;
-  me.textContent=rows.length?'How much light the surfaces give back (walls, floor and ceiling, by area): '+rows.map(function(q){ return q[0]+' '+q[1]+'%'; }).join(' · ')+'. Above 60% reads bright; below 45% the room needs more light.':'';
+  var dim=rows.filter(function(q){ return q[1]<60; }).sort(function(a,b){ return a[1]-b[1]; }), lo=Math.min.apply(null,rows.map(function(q){ return q[1]; })), hi=Math.max.apply(null,rows.map(function(q){ return q[1]; }));
+  me.textContent=!rows.length?'':!dim.length?'Every room’s surfaces read bright ('+(lo===hi?lo:lo+'–'+hi)+'% of the light given back).':dim.map(function(q){ return q[0]+' reads '+(q[1]<45?'dark':'a little dim')+' ('+q[1]+'%)'; }).join(' · ')+'. Try a lighter floor or wall there. Other rooms read bright.';
 }
 function finUI(){ if(!FIN_ON)return;
-  fboard.textContent='';
+  fboard.textContent=''; var miss=[];
   FIN_S.forEach(function(s){ var t=finActive(s), id=finCur(t), x=FIN_BY[id], b=document.createElement('button'), here=finPresent(s);
     b.type='button'; b.className='fcard'; b.setAttribute('aria-pressed',finTab&&!finTrayOff&&finSel===s.id?'true':'false'); b.disabled=!here;
     b.appendChild(finSw(id,88,88)); var l=document.createElement('span'); l.className='fl'; l.textContent=s.n; b.appendChild(l);
     var n=document.createElement('b'); n.textContent=x.n; b.appendChild(n);
     var sm=document.createElement('small'); sm.textContent=!here?'not in this plan':x.d?'the design':(x.src&&x.src.length?'on trial · from '+finFromShort(x):'on trial · '+(x.sub||'')); if(!x.d&&here)sm.className='tr'; b.appendChild(sm);
-    b.addEventListener('click',function(){ finOpen(s.id); }); fboard.appendChild(b); });
+    b.addEventListener('click',function(){ finOpen(s.id); }); if(here)fboard.appendChild(b); else miss.push(s.n.toLowerCase()); });
+  if(miss.length){ var mm=document.createElement('p'); mm.className='hint fmiss'; mm.textContent='Not in this plan: '+miss.join(', ')+'.'; fboard.appendChild(mm); }
   var fs=document.getElementById('finsrc'), on=FIN_S.filter(finPresent).map(function(s){ return {s:s,x:FIN_BY[finCur(finActive(s))]}; }).filter(function(q){ return !q.x.d; });
   fs.textContent=''; fs.hidden=!on.length;
   if(on.length){ var hd=document.createElement('b'); hd.textContent='Where these colours come from'; fs.appendChild(hd);
@@ -3987,7 +4020,7 @@ var GUIDE=[
   ['Move',[['Walk forward, back, sideways',['↑','↓','←','→']],['Turn left or right',['A','D']],['Tilt up or down',['W','S']],['Zoom in or out',[MODK+'+',MODK+'−']],
     ['Back to the front door, true size',['H']],['Overview, then back where you stood',[MODK+'0']]]],
   ['Switch',[['Plan<@v124>, when there are several</@v124>',[MODK+'1']],['Furniture: all, built-in, none',[MODK+'2']],['Walls: auto, glass, solid',[MODK+'3']],
-    ['Doors and windows: open, closed, none',[MODK+'4']],['Look: finishes or white model',[MODK+'5']],['Midday or evening',[MODK+'6']],['Lighting scene, next',[MODK+'7']],
+    ['Doors and windows: open, closed, none',[MODK+'4']],['Look: finishes or white model',[MODK+'5']],['Time of day: day, golden, night',[MODK+'6']],['Lighting scene, next',[MODK+'7']],
     ['Dimensions on or off',[MODK+'8']],['Height from above: <@v125>full</@v125> or cut',[MODK+'9']],['Show or hide the controls',[MODK+'S']]]],
   ['Tools',[['Tape measure',['M']],['Close a card or clear measurements',['Esc']],['Furnishing: turn the piece 90° (15°)',['R','Shift R']],['Furnishing: remove the piece',['Delete']],['Furnishing: turn the chosen piece',['Wheel']],
     ['Undo, redo',[IS_MAC?'⌘Z':'Ctrl Z',IS_MAC?'⇧⌘Z':'Shift Ctrl Z']],['Just the model: hide the controls and labels',['I']],['This guide',['?']]]],
@@ -4143,8 +4176,9 @@ function picture(cb){
   g.drawImage(src,0,0); g.fillStyle='#FBFAF7'; g.fillRect(0,H,W,SH); g.fillStyle='#D9D6CF'; g.fillRect(0,H,W,Math.max(1,k));
   var place=mode==='eye'?(hudRoom.textContent||'Standing in the rooms'):'From above', when=hhmm(state.hour)+' · '+(SEASON_SHORT[state.season]||'');
   g.textBaseline='middle'; g.fillStyle='#1D2125'; g.font='600 '+Math.round(16*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif';
-  g.fillText(SCENE.name+' · '+place,pad,H+pad+head/2);
-  g.textAlign='right'; g.fillStyle='#4A4F54'; g.font='500 '+Math.round(13*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif'; g.fillText(when+' · true size from the plan',W-pad,H+pad+head/2); g.textAlign='left';
+  g.fillText(SCENE.name+' · '+place,pad,H+pad+head/2); var placeW=g.measureText(SCENE.name+' · '+place).width;
+  g.font='500 '+Math.round(13*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif'; var whenT=when+' · true size from the plan'; if(placeW+g.measureText(whenT).width>W-3*pad)whenT=when; var narrow=placeW+g.measureText(whenT).width>W-3*pad;   // a narrow picture: the time alone, or nothing, never over the place
+  g.textAlign='right'; g.fillStyle='#4A4F54'; g.font='500 '+Math.round(13*k)+'px "Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif'; if(!narrow)g.fillText(whenT,W-pad,H+pad+head/2); g.textAlign='left';
   var cw=(W-pad*2)/cols;
   surf.forEach(function(s,i){ var x=FIN_BY[finCur(finActive(s))], X=pad+(i%cols)*cw, Y=H+pad+head+Math.floor(i/cols)*row, sw=Math.round(row*.78);
     g.drawImage(finSw(x.id,96,96),X,Y+(row-sw)/2-2*k,sw,sw); g.strokeStyle='rgba(0,0,0,.12)'; g.lineWidth=k; g.strokeRect(X+.5,Y+(row-sw)/2-2*k+.5,sw-1,sw-1);
@@ -5961,7 +5995,7 @@ HQ_KEYS.forEach(function(k){ if(k==='win'&&(LOWEND||Q.get('win')==='0'))return;
 function hqUI(){
   [].forEach.call(document.querySelectorAll('[data-hq]'),function(g){ var on=HQ[g.getAttribute('data-hq')];
     [].forEach.call(g.querySelectorAll('button'),function(b){ b.setAttribute('aria-pressed',String((b.getAttribute('data-v')==='on')===on)); }); });
-  var all=HQ_KEYS.every(function(k){ return HQ[k]; }); document.getElementById('hqall').textContent=all?'All off':'All on';
+  var all=HQ_KEYS.every(function(k){ return HQ[k]; }); document.getElementById('hqall').textContent=all?'Turn all off':'Turn all on (slow)'; var hqc=HQ_KEYS.filter(function(k){ return HQ[k]; }).length, hqn=document.getElementById('hqn'); if(hqn)hqn.textContent=hqc?'· '+hqc+' of '+HQ_KEYS.length+' on':'· slower';
   dvBox.hidden=!HQ.dv; dvNote.hidden=!HQ.dv; dvShow.hidden=HQ.dv;
 }
 function hqSet(k,on,quiet){
