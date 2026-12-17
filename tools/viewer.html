@@ -95,6 +95,7 @@ kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .dlbl{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);color:#fff;background:#2E5A74;padding:1px 5px;border-radius:3px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lbl.north{border-radius:999px;width:22px;height:22px;padding:0;display:grid;place-items:center;background:#1D2125;color:#fff;letter-spacing:0}
+@media (max-width:900px){.lbl{font-size:10px;padding:2px 5px}}
 .lbl small{display:block;font-weight:500;letter-spacing:0;text-transform:none;text-align:center}
 .lbl{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#1D2125;background:rgba(251,250,247,.82);padding:2px 6px;border-radius:3px;pointer-events:none;white-space:nowrap}
 .hud{position:absolute;z-index:4;top:12px;right:calc(12px + var(--rint,0px));transition:right .35s ease;display:flex;align-items:center;gap:10px;background:rgba(251,250,247,.9);color:#1D2125;padding:6px 10px 6px 6px;border-radius:6px;font:500 12px var(--mono);box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none;font-variant-numeric:tabular-nums}
@@ -139,7 +140,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .minimap:focus-visible{outline:2px solid #2E5A74;outline-offset:2px}
 .hud #hudroom{font-weight:700;padding-right:10px;border-right:1px solid rgba(29,33,37,.18)}
 .zoomui button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.zoomui #zmeas svg{width:20px;height:20px}
+.zoomui #zmeas svg,.zoomui #zlbl svg{width:20px;height:20px}
 .mlbl{position:absolute;transform:translate(-50%,-50%);font:600 13px var(--mono);color:#fff;background:#2E5A74;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:3}
 .mlbl small{font-weight:500;opacity:.85;margin-left:6px}
 .fcat{display:grid;gap:10px}
@@ -648,6 +649,7 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
       <div id="xsw"></div>
       <div class="ctl"><div class="cl"><span>Look</span><kbd class="sk" data-k="5"></kbd></div><div class="bt" data-state="look"><button type="button" data-v="natural" aria-pressed="true" title="Your finishes: oak, porcelain, stone, fabrics">Finishes</button><button type="button" data-v="model" aria-pressed="false" title="A clean white architectural model with the oak kept">White model</button></div></div>
       <div class="ctl"><div class="cl"><span>Floors</span></div><div class="bt" data-state="fl"><button type="button" data-v="stone" aria-pressed="true" title="Large porcelain in the living areas, oak in the bedrooms">Porcelain</button><button type="button" data-v="wood" aria-pressed="false" title="Oak wood flooring in every room except the bathrooms, WCs and utility">Oak</button></div></div>
+      <div class="ctl"><div class="cl"><span>Room names from above</span></div><div class="bt" data-state="rn"><button type="button" data-v="fit" aria-pressed="true" title="Only the names that have room: a name that would cover another stays hidden">Tidy</button><button type="button" data-v="all" aria-pressed="false" title="Every room's name, even where they overlap">All</button><button type="button" data-v="off" aria-pressed="false" title="No names over the model">Off</button></div></div>
       <div class="ctl"><div class="cl"><span>Dimensions</span><kbd class="sk" data-k="8"></kbd></div><div class="bt" data-state="dim"><button type="button" data-v="off" aria-pressed="true">Off</button><button type="button" data-v="on" aria-pressed="false" title="Room widths and lengths in metres, from the survey">On</button></div></div>
       <div class="ctl" id="wallrow"><div class="cl"><span>Height from above</span><kbd class="sk" data-k="9"></kbd></div><div class="bt" data-state="cut"><button type="button" data-v="full" aria-pressed="true" title="Real height: 2.80 m to the slab">2.80 m</button><button type="button" data-v="cut" aria-pressed="false" title="Cut at 1.25 m to see into the rooms">Cut at 1.25 m</button></div></div>
       <div class="ctl" id="strow"><div class="cl"><span>Styling</span></div><div class="bt" data-state="st"><button type="button" data-v="off" aria-pressed="true" title="The design as drawn">Off</button><button type="button" data-v="on" aria-pressed="false" title="Cushions, a throw, books, a vase and a lamp: the rooms as they look lived in. Props only, not part of the design">On</button></div></div>
@@ -783,6 +785,7 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
     <div class="zoomui" role="group" aria-label="Zoom">
       <button type="button" class="home" id="zhome" title="Stand at the main door at true size (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.2l7-1v14.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r=".9" fill="currentColor"/><path d="M1.5 14.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="zhl">At the door · 1:1</span></button>
       <button type="button" id="zmeas" aria-pressed="false" aria-label="Tape measure" title="Tape measure (M): click two points"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="6" width="17" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6v3.5M8 6v2M11 6v3.5M14 6v2" stroke="currentColor" stroke-width="1.3"/></svg></button>
+      <button type="button" id="zlbl" aria-pressed="true" aria-label="Room names" title="Room names on or off (N)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 4.5h9.2l5.8 5.5-5.8 5.5H2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.3" fill="currentColor"/></svg></button>
       <button type="button" id="zundo" aria-label="Undo" title="Undo (Ctrl+Z, ⌘Z on a Mac)" hidden>↶</button>
       <button type="button" class="z2d" id="z2d" aria-pressed="false" title="Edit the plan in 2D: move walls, doors and windows">2D</button>
       <button type="button" id="zin" aria-label="Zoom in" title="Zoom in (⌥+)">+</button>
@@ -1853,7 +1856,7 @@ function clearModel(){
 }
 
 // ---------- states (needed by the material factory, so declared before the first build)
-var state={snd:'off',pl:Q.get('planting')==='proposal'?'prop':'design',st:'off',pw:'off',dof:'on',chg:'on',sp:'on',isl:'design',k:'open',p:'open',d:'open',v:'now',season:'mar',hour:12,cut:'full',up:'on',sh:'open',gs:'pergola',aw:'out',fu:'all',fl:'stone',dim:'off',
+var state={snd:'off',pl:Q.get('planting')==='proposal'?'prop':'design',st:'off',pw:'off',dof:'on',chg:'on',sp:'on',isl:'design',k:'open',p:'open',d:'open',v:'now',season:'mar',hour:12,cut:'full',up:'on',sh:'open',gs:'pergola',aw:'out',fu:'all',fl:'stone',dim:'off',rn:(function(){ try{ return localStorage.getItem('apt3d-rn')||'fit'; }catch(e){ return 'fit'; } })(),
            wm:Q.get('walls')==='solid'?'solid':Q.get('walls')==='glass'?'glass':'auto',look:Q.get('look')==='model'?'model':'natural'};
 // designed furniture moved as a trial: the piece's triangles in the merged model fold to a point (nothing is rebuilt)
 // and an exact copy becomes a Furnish piece ('@' and its number) that drags, turns and measures like the others
@@ -2535,6 +2538,7 @@ function setKey(key,val,user){
   if(key==='d'&&user){ DOORS={}; DOORV++; }
   if(key==='d'&&val!=='none')prevD=val; if(key==='gs'&&val!=='none')prevGs=val;
   press(key,val);
+  if(key==='rn'){ try{ localStorage.setItem('apt3d-rn',val); }catch(e){} var zb=document.getElementById('zlbl'); if(zb)zb.setAttribute('aria-pressed',val==='off'?'false':'true'); dirty=true; }
   if(key==='fu'&&val!==was){ if(val==='none'){press('d','none');press('gs','none');} else if(was==='none'){press('d',prevD);press('gs',prevGs);} }
 }
 [].forEach.call(document.querySelectorAll('.bt[data-state]'),function(grp){
@@ -2542,7 +2546,9 @@ function setKey(key,val,user){
   [].forEach.call(grp.querySelectorAll('button'),function(b){b.addEventListener('click',function(){ var was=state[key], dw=JSON.stringify(DOORS), v=b.getAttribute('data-v');
     setKey(key,v,true); if(key==='dim')makeLabels(); applyState(); if(was!==v)hKey(key,was,v,dw); });});
 });
-press('wm',state.wm); press('look',state.look); press('pl',state.pl);
+press('wm',state.wm); press('look',state.look); press('pl',state.pl); press('rn',state.rn);
+function rnToggle(){ var was=state.rn, v=was==='off'?'fit':'off'; setKey('rn',v,true); if(typeof toast==='function')toast('N','Room names: '+(v==='off'?'off':'on')); }
+(function(){ var zb=document.getElementById('zlbl'); if(zb){ zb.setAttribute('aria-pressed',state.rn==='off'?'false':'true'); zb.addEventListener('click',rnToggle); } })();
 // ---- Sound (off until switched on, which is also what lets a browser play it): an ambience made here with the Web
 // Audio API, no recordings. Wind in the planting (filtered noise that swells), birds by day (busiest after sunrise and
 // before sunset, with a dove's coo), crickets on warm nights, the city far off. Standing indoors it is muffled, less
@@ -2879,6 +2885,7 @@ window.addEventListener('keydown',function(e){
   var k=keyOf(e);
   if(k==='m'){ setMeasuring(!measuring); e.preventDefault(); return; }
   if(k==='h'){toDoor();e.preventDefault();return;}
+  if(k==='n'&&!e.repeat&&mode==='overview'){ rnToggle(); e.preventDefault(); return; }
   if(k==='i'&&!e.repeat){ setClean(!document.documentElement.classList.contains('clean')); e.preventDefault(); return; }
   if(KEYS.indexOf(k)<0)return;
   e.preventDefault();
@@ -2953,8 +2960,13 @@ function drawDims(){
 }
 function makeLabels(){ makeDims(); labelEls.forEach(function(L){L.el.remove();});
   var src=state.dim==='on'&&SCENE.rooms&&SCENE.rooms.length?SCENE.rooms.map(function(r){return [r.n,r.at[0],r.at[1],r.d];}):SCENE.labels;
-  labelEls=src.map(function(l){var d=document.createElement('div');d.className='lbl';d.textContent=l[0];if(l[3]){var sm=document.createElement('small');sm.textContent=l[3]+' m';d.appendChild(sm);}stage.appendChild(d);return {el:d,p:P(l[1],l[2],60)};});
-  var n=document.createElement('div');n.className='lbl north';n.textContent='N';n.title='North';stage.appendChild(n);<@v97>var na=(180-SITE.facing)*Math.PI/180, nr=Math.hypot(BND[2]-BND[0],BND[3]-BND[1])/2+120; </@v97>labelEls.push({el:n,p:P(<@v98>CX-Math.sin(na)*nr,CY+Math.cos(na)*nr</@v98>,5)}); }   // north, outside the home, so it never reads as a room's name
+  labelEls=src.map(function(l){var d=document.createElement('div');d.className='lbl';d.textContent=l[0];if(l[3]){var sm=document.createElement('small');sm.textContent=l[3]+' m';d.appendChild(sm);}stage.appendChild(d);
+    var a=0; (SCENE.rooms||[]).forEach(function(r){ if(r.r&&l[1]>=r.r[0]&&l[1]<=r.r[2]&&l[2]>=r.r[1]&&l[2]<=r.r[3]){ var q=(r.r[2]-r.r[0])*(r.r[3]-r.r[1]); if(!a||q<a)a=q; } });
+    return {el:d,p:P(l[1],l[2],60),a:a||(/garden/i.test(l[0])?1e9:0)};});
+  labelEls.sort(function(x,y){ return y.a-x.a; });   // the larger the room, the first its name is placed
+  lblMeasure();
+  var n=document.createElement('div');n.className='lbl north';n.textContent='N';n.title='North';stage.appendChild(n);<@v97>var na=(180-SITE.facing)*Math.PI/180, nr=Math.hypot(BND[2]-BND[0],BND[3]-BND[1])/2+120; </@v97>labelEls.unshift({el:n,p:P(<@v98>CX-Math.sin(na)*nr,CY+Math.cos(na)*nr</@v98>,5)}); n.dataset.w=24; n.dataset.h=24; n.north=1; }
+function lblMeasure(){ (labelEls||[]).forEach(function(L){ if(L.el.north)return; var hid=L.el.hidden; L.el.hidden=false; L.w=L.el.offsetWidth; L.h=L.el.offsetHeight; L.el.hidden=hid; }); }   // sizes read once, never in the frame loop   // north, outside the home, so it never reads as a room's name
 makeLabels();
 // layout switch: rebuild the model from the chosen plan
 function setLayout(k){
@@ -3019,8 +3031,18 @@ function cpBar(mode){ var g=document.getElementById('layout'); if(!g)return; var
 syncLayoutUI();
 function drawLabels(){
   var w=LAY.w,h=LAY.h,v=new T.Vector3();
-  labelEls.forEach(function(L){ if(mode!=='overview'){L.el.hidden=true;return;} v.copy(L.p).project(camera);
-    var vis=v.z<1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1; L.el.hidden=!vis; if(vis){L.el.style.left=((v.x+1)/2*w)+'px';L.el.style.top=((1-v.y)/2*h)+'px';}});
+  var rn=state.rn, placed=[], zl=document.getElementById('zlbl');
+  if(rn==='fit'&&typeof chgEls!=='undefined')chgEls.forEach(function(c){ if(!c.el.hidden)placed.push([parseFloat(c.el.style.left),parseFloat(c.el.style.top),13,13]); });   // the numbered changes keep their place
+  if(zl){ var zh=mode!=='overview'; if(zl.hidden!==zh)zl.hidden=zh; }
+  labelEls.forEach(function(L){ if(mode!=='overview'||(rn==='off'&&!L.el.north)){L.el.hidden=true;return;} v.copy(L.p).project(camera);
+    var vis=v.z<1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1, x=(v.x+1)/2*w, y=(1-v.y)/2*h;
+    if(vis&&rn==='fit'&&!L.el.north&&L.w){ var bw=L.w/2+3, bh=L.h/2+2;   // a name that would cover one already placed waits until you zoom in
+      var tries=[0,-(L.h+4),L.h+4], ok=false;   // at the room's centre, else just above or below it
+      for(var t=0;t<3&&!ok;t++){ var yy=y+tries[t]; ok=true;
+        for(var i=0;i<placed.length;i++){ var q=placed[i]; if(Math.abs(q[0]-x)<bw+q[2]&&Math.abs(q[1]-yy)<bh+q[3]){ ok=false; break; } }
+        if(ok)y=yy; }
+      vis=ok; if(vis)placed.push([x,y,bw,bh]); }
+    L.el.hidden=!vis; if(vis){L.el.style.left=x+'px';L.el.style.top=y+'px';}});
 }
 
 function panelCover(){                       // how much of the left of the view the floating panel covers
@@ -3028,7 +3050,7 @@ function panelCover(){                       // how much of the left of the view
   return panelEl.offsetWidth+24;
 }
 function resize(){
-  layRead();
+  layRead(); if(typeof labelEls!=='undefined'&&labelEls&&labelEls.length)lblMeasure();
   var w=stage.clientWidth,h=Math.max(stage.clientHeight,1),off=panelCover(),rin=Math.min(window.APT_RIN||0,w*.45); VW=w+off+rin;
   renderer.setSize(w,h,false); composer.setPixelRatio(DPR); composer.setSize(w,h); camera.aspect=VW/h;
   if(off||rin)camera.setViewOffset(VW,h,rin,0,w,h); else camera.clearViewOffset();   // centre the view in the free space (left of a card the studio floats on the right)
@@ -4056,7 +4078,7 @@ var GUIDE=[
   ['Switch',[['Plan<@v124>, when there are several</@v124>',[MODK+'1']],['Furniture: all, built-in, none',[MODK+'2']],['Walls: auto, glass, solid',[MODK+'3']],
     ['Doors and windows: open, closed, none',[MODK+'4']],['Look: finishes or white model',[MODK+'5']],['Time of day: day, golden, night',[MODK+'6']],['Lighting scene, next',[MODK+'7']],
     ['Dimensions on or off',[MODK+'8']],['Height from above: <@v125>full</@v125> or cut',[MODK+'9']],['Show or hide the controls',[MODK+'S']]]],
-  ['Tools',[['Tape measure',['M']],['Close a card or clear measurements',['Esc']],['Furnishing: turn the piece 90° (15°)',['R','Shift R']],['Furnishing: remove the piece',['Delete']],['Furnishing: turn the chosen piece',['Wheel']],
+  ['Tools',[['Tape measure',['M']],['Room names from above, on or off',['N']],['Close a card or clear measurements',['Esc']],['Furnishing: turn the piece 90° (15°)',['R','Shift R']],['Furnishing: remove the piece',['Delete']],['Furnishing: turn the chosen piece',['Wheel']],
     ['Undo, redo',[IS_MAC?'⌘Z':'Ctrl Z',IS_MAC?'⇧⌘Z':'Shift Ctrl Z']],['Just the model: hide the controls and labels',['I']],['This guide',['?']]]],
   ['2D plan',[['Open or close the 2D plan',['P']],['Move, + Wall, + Door, Measure',['V','W','D','M']],['The catalogue',['F']],['Step through walls, doors and pieces',['Tab','Shift Tab']],
     ['Nudge 1 cm (Shift 10)',['←','→','↑','↓']],['Several pieces, or a wall run',['Shift click','Double-click']],['All the pieces you placed',[IS_MAC?'⌘A':'Ctrl A']],
@@ -4189,7 +4211,7 @@ function loop(now){
   walk(dt); tickSun(dt); controls.update(); levelEye();
   placeWindowLights(false); placeLamps(false);
   var busy=moving||dirty; if(busy&&wasBusy)adaptQuality(raw,now); wasBusy=busy;    // dragging to look counts too
-  if(busy){ draw(false); drawLabels(); drawSunArc(); drawChanges(); drawLy(); drawDims(); hud(); drawMinimap(); placeCard(); drawMeasures(); drawFDims(); drawFinCards(); dirty=false; needFull=true; idleT=performance.now(); dvWant=true; dvNext=0; }
+  if(busy){ draw(false); drawChanges(); drawLabels(); drawSunArc(); drawLy(); drawDims(); hud(); drawMinimap(); placeCard(); drawMeasures(); drawFDims(); drawFinCards(); dirty=false; needFull=true; idleT=performance.now(); dvWant=true; dvNext=0; }
   else if(needFull&&!held&&now-idleT>200){ draw(true); needFull=false; idleT=performance.now();       // idle frames skip rendering entirely
     if(DV_FROM===Infinity)DV_FROM=idleT+3000; }                         // the four times of day wait until 3 s after the first full frame
   else if(dvWant&&now>DV_FROM&&now-idleT>(dvNext?250:1200)&&dvVisible())renderDayViews();   // the four times of day, once the view has settled
