@@ -645,6 +645,7 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
       <p class="hint" id="hint"></p>
       <div class="ctl"><div class="cl"><span>Walls</span><kbd class="sk" data-k="3"></kbd></div><div class="bt" data-state="wm"><button type="button" data-v="auto" aria-pressed="true" title="Washed glass from above; solid walls when you stand in a room">Auto</button><button type="button" data-v="glass" aria-pressed="false" title="Washed, frosted glass walls everywhere">Glass</button><button type="button" data-v="solid" aria-pressed="false" title="Painted plaster walls, as built">Solid</button></div></div>
       <div class="ctl"><div class="cl"><span>Doors and windows</span><kbd class="sk" data-k="4"></kbd></div><div class="bt" data-state="d"><button type="button" data-v="open" aria-pressed="true">Open</button><button type="button" data-v="closed" aria-pressed="false">Closed</button><button type="button" data-v="none" aria-pressed="false" title="No door leaves, just the openings">None</button></div></div>
+      <div id="xsw"></div>
       <div class="ctl"><div class="cl"><span>Look</span><kbd class="sk" data-k="5"></kbd></div><div class="bt" data-state="look"><button type="button" data-v="natural" aria-pressed="true" title="Your finishes: oak, porcelain, stone, fabrics">Finishes</button><button type="button" data-v="model" aria-pressed="false" title="A clean white architectural model with the oak kept">White model</button></div></div>
       <div class="ctl"><div class="cl"><span>Floors</span></div><div class="bt" data-state="fl"><button type="button" data-v="stone" aria-pressed="true" title="Large porcelain in the living areas, oak in the bedrooms">Porcelain</button><button type="button" data-v="wood" aria-pressed="false" title="Oak wood flooring in every room except the bathrooms, WCs and utility">Oak</button></div></div>
       <div class="ctl"><div class="cl"><span>Dimensions</span><kbd class="sk" data-k="8"></kbd></div><div class="bt" data-state="dim"><button type="button" data-v="off" aria-pressed="true">Off</button><button type="button" data-v="on" aria-pressed="false" title="Room widths and lengths in metres, from the survey">On</button></div></div>
@@ -1710,9 +1711,11 @@ function clean(g){ // the merge needs indexed geometry with position, normal and
 // designed piece moved as a trial)
 function itemShape(it){ var geo=null, tall=false;
   if(it.t==='b'){
-    var b=it.b,w=b[3]-b[0],d=b[4]-b[1],h=b[5]-b[2], r=bevelFor(it,w,d,h);
+    var b=it.b,w=b[3]-b[0],d=b[4]-b[1],h=b[5]-b[2], r=it.dz?0:bevelFor(it,w,d,h);
     geo=r>0?new RoundedBoxGeometry(w*S,h*S,d*S,r>=2?3:1,r*S):new T.BoxGeometry(w*S,h*S,d*S);
     geo.translate((b[0]+w/2)*S,(b[2]+h/2)*S,(b[1]+d/2)*S);
+    if(it.dz){ var ps=geo.attributes.position; for(var i=0;i<ps.count;i++)ps.setY(i,ps.getY(i)+it.dz*((ps.getZ(i)/S-b[1])/d)*S);   // a sloping piece (a glass roof, a rafter, a louvre): its heights rise by dz from its -y face to its +y face
+      ps.needsUpdate=true; geo.computeVertexNormals(); }
     tall=b[5]>130&&it.g!=='ceiling'&&it.g!=='floor';
   }else if(it.t==='c'){
     var hh=it.z[1]-it.z[0]; geo=new T.CylinderGeometry(it.r*S,it.r*S,hh*S,it.r>12?40:24); geo.translate(it.c[0]*S,(it.z[0]+hh/2)*S,it.c[1]*S);
@@ -2471,6 +2474,7 @@ var smaaPass=Q.get('smaa')==='0'?null:new SMAAPass(1,1); if(smaaPass){ smaaPass.
 progress(.75,'Lighting…'); await tick();
 
 function applyState(){
+  (SCENE.switches||[]).forEach(function(w){ if(state[w.k]==null)state[w.k]=w.o[0][0]; });
   furnMeshes.forEach(function(m){m.visible=true;});
   materialsForState();
   Object.keys(groups).forEach(function(g){
@@ -2485,6 +2489,7 @@ function applyState(){
     if(g==='v-now')on=state.v==='now'; if(g==='v-later')on=state.v==='later';
     if(g==='i-design')on=state.isl==='design'; if(g==='i-trial')on=state.isl==='trial';
     if(g==='sh-half')on=state.sh==='half'; if(g==='sh-closed')on=state.sh==='closed';
+    if(g.indexOf('if:')===0)on=g.slice(3).split(',').every(function(c){ var kv=c.split('='); return kv[1].split('|').indexOf(String(state[kv[0]]))>=0; });   // 'if:key=a|b,key2=c': shown while every switch named has one of those values
     if(g==='sh-pergola')on=state.gs==='pergola'; if(g==='aw-frame')on=state.gs==='awning'; if(g==='aw-out')on=state.gs==='awning'&&state.aw==='out';
     groups[g].forEach(function(o){o.visible=on;o.userData.grpOn=on;});
   });
@@ -2497,6 +2502,7 @@ function applyState(){
   document.getElementById('awrow').hidden=state.gs!=='awning';
   document.getElementById('strow').hidden=!groups['st-on']; document.getElementById('pwrow').hidden=!groups['pw'];
   document.getElementById('plrow').hidden=!groups['pl-prop'];
+  xswShow();
   sndSync();
   setSun();
   var cut=state.cut==='cut'&&mode==='overview';
@@ -2962,7 +2968,20 @@ function setLayout(k){
   if(typeof PE!=='undefined'&&PE.on){ PE.undo=[]; PE.redo=[]; PE.sel=null; peFit(); peDraw(); peBadge(); }
 }
 function cpLock(){ var lk=!cpIs(LAYOUT); document.documentElement.classList.toggle('lockedplan',lk); }
-function syncLayoutUI(){ cpLock(); if(typeof cpBar==='function')cpBar();
+// a layout's own switches (SCENE.switches: [{k, n, o: [[value, label, tip], ...], show: 'key=a|b'}]), shown under Doors
+// and windows; the items they choose between carry 'if:' groups
+function xswUI(){ var box=document.getElementById('xsw'); if(!box)return; box.innerHTML='';
+  (SCENE.switches||[]).forEach(function(w){ if(state[w.k]==null||!w.o.some(function(o){ return o[0]===state[w.k]; }))state[w.k]=w.o[0][0];
+    var row=document.createElement('div'); row.className='ctl'; row.setAttribute('data-xshow',w.show||'');
+    var cl=document.createElement('div'); cl.className='cl'; var sp=document.createElement('span'); sp.textContent=w.n; cl.appendChild(sp); row.appendChild(cl);
+    var bt=document.createElement('div'); bt.className='bt'; bt.setAttribute('data-state',w.k); row.appendChild(bt);
+    w.o.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.setAttribute('data-v',o[0]); b.setAttribute('aria-pressed',state[w.k]===o[0]?'true':'false'); b.textContent=o[1]; if(o[2])b.title=o[2];
+      b.addEventListener('click',function(){ press(w.k,o[0]); applyState(); }); bt.appendChild(b); });
+    box.appendChild(row); });
+  xswShow(); }
+function xswShow(){ [].forEach.call(document.querySelectorAll('#xsw [data-xshow]'),function(r){ var c=r.getAttribute('data-xshow');
+  r.hidden=!!c&&!c.split(',').every(function(q){ var kv=q.split('='); return kv[1].split('|').indexOf(String(state[kv[0]]))>=0; }); }); }
+function syncLayoutUI(){ cpLock(); if(typeof cpBar==='function')cpBar(); xswUI();
   [].forEach.call(document.querySelectorAll('#layout button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===LAYOUT?'true':'false');});
   [].forEach.call(document.querySelectorAll('[data-only]'),function(el){el.hidden=el.getAttribute('data-only').split(' ').indexOf(LAYOUT)<0;});
   var nm=document.getElementById('layoutname'); if(nm)nm.textContent=SCENE.name;

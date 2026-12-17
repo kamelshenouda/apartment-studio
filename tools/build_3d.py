@@ -39,11 +39,14 @@ def furn_class(r):
         return 'loose'
     return 'built'
 
-def box(x0, y0, x1, y1, z0, z1, mat, ctx=None, tag=None):
+def box(x0, y0, x1, y1, z0, z1, mat, ctx=None, tag=None, dz=None):
+    """A box in plan cm. dz slopes it: its heights rise by dz from its -y face to its +y face (a glass roof, a rafter)."""
     x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1))
     if x1 - x0 < 0.5 or y1 - y0 < 0.5 or z1 - z0 < 0.5:
         return
     d = {'t': 'b', 'b': [round(v, 1) for v in (x0, y0, z0, x1, y1, z1)], 'm': mat}
+    if dz:
+        d['dz'] = round(dz, 2)
     if ctx:
         d['v'] = ctx
     if tag:
