@@ -101,6 +101,9 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Saving.** Every saved item (copies list, trials of copies, furniture, the trial index, the bin) is mirrored into
     the artifact's store as `saves/<key>` (`lsmPush`) and restored on opening when the browser lacks it (`lsmPull`,
     `cpRehydrate`, `cpFromFurnish`); `plan_trial.js` does the same for the plan page. Without a store nothing changes.
+  - **Switches and slopes.** A box with `dz` slopes (its heights rise by dz from its -y face to its +y face). A
+    variant group `if:key=a|b,key2=c` shows only when every key in `state` has one of its values; a project can list
+    its own switches in `SCENE.switches` (`[{k, n, o: [[value, label, tip]]}]`), drawn under the View tab (`xswUI`).
   - **Test handle.** `APT_PLAN.ev(src)` evaluates inside the page, so tests can reach these functions.
 - **A trial sent to you** ("Send to Claude" in the 2D plan) arrives three ways:
   - in the 3D artifact's store, under the `trials` collection with the plan as the document (read it with the artifact data tool: `get`, collection `trials`, document `c`);
