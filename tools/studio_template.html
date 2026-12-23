@@ -605,7 +605,7 @@ footer .credits{font-size:12px}
 (function(){
   var PYO='https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
   var $=function(id){ return document.getElementById(id); };
-  var py=null, FILES=null, upload=null, draft=null, site=null, booting=null, filesP=null, dwgP=null, drawing=null, pdfLoaded=false, plansel=null, toolsV=null, checkHTML=null;
+  var booted=false, py=null, FILES=null, upload=null, draft=null, site=null, booting=null, filesP=null, dwgP=null, drawing=null, pdfLoaded=false, plansel=null, toolsV=null, checkHTML=null;
   var STORY_URL='{{STORY_URL}}', LINES=[];
   var CITIES=null, STYLES=null, CH=null, view='3d', building=false, pdfScale=null;
   var A={brief:{style:'warm-minimal'},setup:{},name:''};      // everything the owner told the studio
@@ -716,13 +716,21 @@ footer .credits{font-size:12px}
   // ---------- Python in the page, with the studio's own tools
   function boot(){ if(booting)return booting; booting=(async function(){
     await files();
-    say(window.loadPyodide?'Getting the studio ready':'Getting the studio ready: about 15\u201330 s the first time, then instant'+((matchMedia('(max-width:640px)').matches||(navigator.connection&&navigator.connection.saveData))?'. This loads about 35 MB once; Wi\u2011Fi is best.':''));
     if(!window.loadPyodide){ try{ await loadScript(PYO+'pyodide.js'); }catch(e){ await new Promise(function(ok){ setTimeout(ok,1500); }); await loadScript(PYO+'pyodide.js'); } }
     py=await loadPyodide({indexURL:PYO});
     await py.loadPackage(['numpy','scipy','pillow','shapely','micropip','pyparsing','typing-extensions','fonttools']);
     await py.runPythonAsync("import micropip\nawait micropip.install('"+new URL('studio/'+FILES.wheel,location.href).href+"', deps=False)");
     py.FS.mkdirTree('/app/tools'); py.FS.mkdirTree('/app/drawings');
-    await loadTools(); return py; })(); booting.catch(function(){ booting=null; }); return booting; }
+    await loadTools(); booted=true; return py; })(); booting.catch(function(){ booting=null; }); return booting; }
+  function bootSay(){ if(!booted)say(booting?'Getting the studio ready':(window.loadPyodide?'Getting the studio ready':'Getting the studio ready: about 15\u201330 s the first time, then instant'+((matchMedia('(max-width:640px)').matches||(navigator.connection&&navigator.connection.saveData))?'. This loads about 35 MB once; Wi\u2011Fi is best.':''))); }
+  // start the studio's Python early, quietly, as soon as the visitor shows they are about to use it (or after 6 s on a
+  // computer whose browser reports a fast connection), so the first look comes seconds after the drop instead of half a minute
+  function prewarm(){ if(booting||booted)return; boot().catch(function(){}); }
+  (function(){ var c=navigator.connection||{}, frugal=c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'');
+    ['pointerenter','pointerdown','focusin','dragenter'].forEach(function(k){ var d=$('drop'); if(d)d.addEventListener(k,function(){ if(!frugal||k!=='pointerenter')prewarm(); },{passive:true}); });
+    var sb=$('samplebtn'); if(sb)['pointerenter','pointerdown','focus'].forEach(function(k){ sb.addEventListener(k,function(){ if(!frugal||k!=='pointerenter')prewarm(); },{passive:true}); });
+    window.addEventListener('dragenter',function(){ prewarm(); },{passive:true});
+    if(!frugal&&c.effectiveType==='4g'&&!matchMedia('(max-width:640px)').matches)setTimeout(function(){ if(document.visibilityState==='visible'&&!/[#&]d=/.test(location.hash))prewarm(); },6000); })();
   async function loadTools(){ var q='?v='+(FILES.v||'');
     for(var i=0;i<FILES.tools.length;i++)py.FS.writeFile('/app/tools/'+FILES.tools[i],await bytes('studio/tools/'+FILES.tools[i]+q));
     py.runPython(new TextDecoder().decode(await bytes('studio/driver.py'+q))); toolsV=FILES.v; }
@@ -738,7 +746,7 @@ footer .credits{font-size:12px}
     if(ext!=='dxf'&&ext!=='dwg'&&ext!=='pdf'){ wrongFile(f,ext); return; }
     $('fname').classList.remove('err'); $('fileerr').hidden=true;
     if(ext==='dwg')dwgLoad().catch(function(){});
-    clearTimeout(cloudT); cloudKey=null; upload=f; $('fname').textContent=f.name+' · '+mbs(f.size);
+    clearTimeout(cloudT); cloudKey=null; guest=false; upload=f; $('fname').textContent=f.name+' · '+mbs(f.size);
     var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
     $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); this.value=''; });
@@ -758,7 +766,7 @@ footer .credits{font-size:12px}
   $('samplebtn').addEventListener('click',async function(){ try{ var b=await bytes('studio/sample.dxf'); pick(new File([b],'Sample apartment.dxf')); }catch(e){ $('fname').textContent='The sample could not be loaded: '+e.message; } });
   async function readIt(){ $('log').textContent=''; $('hname').textContent='Reading your plan\u2026'; $('pbar').style.width='0'; $('pbar').parentNode.classList.remove('bad'); var ag=document.querySelector('.side .again'); if(ag)ag.remove(); $('readlog').hidden=true; $('qcard').hidden=true; $('donecard').hidden=true; site=null; $('seg').hidden=true; $('hname').textContent='Reading your plan…'; $('nums').textContent='';
     try{
-      await boot(); await freshTools();
+      bootSay(); await boot(); await freshTools();
       var data=new Uint8Array(await upload.arrayBuffer()), stem=upload.name.replace(/\.[^.]+$/,'').replace(/[\/\\\0]+/g,'_')||'plan', conv='', tool='dxf_import.py', ext='.dxf';
       if(/\.pdf$/i.test(upload.name)){ say('Loading the PDF reader'+(pdfLoaded?'':' (about 17 MB the first time)')); await py.loadPackage(['pymupdf']); pdfLoaded=true; tool='pdf_import.py'; ext='.pdf'; }
       else if(/\.dwg$/i.test(upload.name)){ say('Opening the DWG'); await tick(); var d=await dwgToDxf(data);
@@ -1122,12 +1130,12 @@ footer .credits{font-size:12px}
   $('sharecopy').addEventListener('click',async function(){ var i=$('shareurl'); i.select(); var me=this; try{ await navigator.clipboard.writeText(i.value); me.textContent='Copied ✓'; setTimeout(function(){ me.textContent='Copy'; },2500); }catch(e){ document.execCommand&&document.execCommand('copy'); } });
   function shareSaves(){ var o={}, n=0; Object.keys(STORE).forEach(function(k){ if(/^apt3d-(copies|trials|plan|furnish|fin)$|^apt3d-trial2-/.test(k)){ o[k]=STORE[k]; n++; } }); return n?o:null; }   // her copies and changes go with the link
   async function openShared(code){ var D; try{ D=await unpack(code); }catch(e){ D=null; } return openDesign(D,false); }
-  async function openDesign(D,mine){ $('sharedcard').hidden=true;
+  async function openDesign(D,mine,here){ guest=!mine; $('sharedcard').hidden=true;
     $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('design'); window.scrollTo(0,0);
     $('stepn').textContent=''; $('eyeb').textContent=mine?'Your design':'A shared design'; $('hname').textContent='Opening the design…'; $('veil').hidden=false;
     if(!D||D.v!==1||!D.apartment||!Array.isArray(D.apartment.plan)){ fail('This link is not complete: ask for it again, and copy all of it.'); return; }
     var X=D.apartment; A.name=X.name||'A shared design'; tips(true); storeOpen(X.plan); if(mine&&cloudKey)STKEY=cloudKey; if(D.saves&&typeof D.saves==='object'){ Object.keys(D.saves).forEach(function(k){ if((mine||!(k in STORE))&&typeof D.saves[k]==='string')STORE[k]=D.saves[k]; }); storeSave(); }   // from her account, its saves are hers; from a link, hers on this device stay
-    try{ await boot(); await freshTools(); building=true;
+    try{ bootSay(); await boot(); await freshTools(); building=true;
       py.globals.get('write_text')('/app/apartment.json',JSON.stringify(X,null,1));
       py.runPython("import os, shutil\nos.path.exists('/app/furnish.json') and os.remove('/app/furnish.json')\nshutil.rmtree('/app/site/renders', ignore_errors=True)");
       if(D.furnish)py.globals.get('write_text')('/app/furnish.json',JSON.stringify(D.furnish,null,1));
@@ -1136,7 +1144,7 @@ footer .credits{font-size:12px}
       done(); tips(false); $('hname').textContent=A.name; var R=(X.plan||[]).filter(function(e){ return e.k==='room'&&e.rect; });
       $('nums').textContent=''; num(Math.round(R.reduce(function(s,e){ var r=e.rect; return s+(r[2]-r[0])*(r[3]-r[1]); },0)/1e4)+' m²',' of rooms'); num(R.length,R.length===1?' room':' rooms');
       $('seg').hidden=false; preview('3d'); $('veil').hidden=true; $('sharedcard').hidden=false;
-      actsTo(mine?'shared':'done'); $('sharehint').textContent='Anyone with the link sees the 3D, the plan and the home page.'; $('sharelink').hidden=true; $('sharedq').textContent=mine?'Your design':'A shared design for you'; $('sharedwhy').textContent=mine?'From your account, with all your changes. Keep working: every change saves itself.':'Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect\'s drawing.';
+      actsTo(mine?'shared':'done'); $('sharehint').textContent='Anyone with the link sees the 3D, the plan and the home page.'; $('sharelink').hidden=true; $('sharedq').textContent=mine?'Your design':'A shared design for you'; $('sharedwhy').textContent=here?'Kept in this browser, with all your changes. Keep working: every change saves itself.':mine?'From your account, with all your changes. Keep working: every change saves itself.':'Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect\'s drawing.';
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('The design could not be opened: '+(e&&e.message||e)); }
     building=false; }
   $('sharedzip').addEventListener('click',function(){ $('zipbtn').click(); });
@@ -1153,19 +1161,32 @@ footer .credits{font-size:12px}
   function keepUpdate(){ var k=$('keepline'); if(!k)return; k.hidden=!SB_ON; $('keepsay').textContent=ME?'Kept in your account: every change saves itself.':'Saved on this device. Sign in to open it anywhere.'; $('keepbtn').hidden=!!ME; }   // where her design lives, said at the moment it is hers
   var keepAsk=false; $('keepbtn').addEventListener('click',function(){ keepAsk=true; $('acct').click(); });
   var resumeFor=null;   // signed in, on the front page: her latest designs, one tap away
-  async function resumeShow(){ var box=$('resume'); if(!ME||!sb){ box.hidden=true; resumeFor=null; return; } if(resumeFor===ME.id)return; resumeFor=ME.id;
-    var r=await sb.from('designs').select('key,name,updated_at').order('updated_at',{ascending:false}); if(r.error||!r.data||!r.data.length){ box.hidden=true; return; }
+  async function resumeShow(){ var box=$('resume'); if(!ME||!sb){ resumeFor=null; localResume(); return; } if(resumeFor===ME.id)return; resumeFor=ME.id;
+    var r=await sb.from('designs').select('key,name,updated_at').order('updated_at',{ascending:false}); if(r.error||!r.data||!r.data.length){ localResume(); return; }
     var tx=$('accttx'); if(tx)tx.textContent='Your designs \u00b7 '+r.data.length;
     var isS=function(d){ return /^sample apartment$/i.test(d.name||''); }, own=r.data.filter(function(d){ return !isS(d); }), L=own.length?own:r.data;
-    function ago(t){ var m=(Date.now()-new Date(t))/6e4; return m<2?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'; }
-    var l=$('resumel'); l.textContent=''; L.slice(0,3).forEach(function(d){ var b=document.createElement('button'); b.type='button'; b.className='rrow'; var a=document.createElement('span'), n=document.createElement('b'); n.textContent=d.name||'My apartment';
+    var l=$('resumel'), lj=localLast(); l.textContent=''; if(lj&&!r.data.some(function(d){ return d.key===lj.key; })&&!isS(lj))localRow(lj); L.slice(0,3).forEach(function(d){ var b=document.createElement('button'); b.type='button'; b.className='rrow'; var a=document.createElement('span'), n=document.createElement('b'); n.textContent=d.name||'My apartment';
       if(isS(d)){ var tg=document.createElement('span'); tg.className='tag'; tg.textContent='Sample'; n.appendChild(tg); } var sm=document.createElement('small'); sm.textContent='Edited '+ago(d.updated_at); a.appendChild(n); a.appendChild(sm); b.appendChild(a);
       var o=document.createElement('em'); o.textContent='Open \u2192'; b.appendChild(o); b.title='Saved '+new Date(d.updated_at).toLocaleString(); b.addEventListener('click',function(){ cloudOpen(d.key); }); l.appendChild(b); });
     if(r.data.length>3){ var m=document.createElement('button'); m.type='button'; m.className='btn ghost'; m.textContent='All '+r.data.length; m.addEventListener('click',function(){ $('acct').click(); }); l.appendChild(m); }
     box.hidden=false; }
   async function cloudPayload(){ var X=null, F=null; try{ X=JSON.parse(py.FS.readFile('/app/apartment.json',{encoding:'utf8'})); delete X['import']; }catch(e){ return null; } try{ F=JSON.parse(py.FS.readFile('/app/furnish.json',{encoding:'utf8'})); }catch(e){}
     return {v:1,apartment:X,furnish:F,saves:STORE}; }
-  function cloudSoon(){ if(!ME||!sb||!site||!site.index||!STKEY)return; clearTimeout(cloudT); cloudT=setTimeout(cloudSave,2000); }
+  // the last design is also kept in this browser, signed in or not, so coming back to the front page offers it again
+  // (a design someone shared never replaces it, and one made while signed in shows only to that account)
+  var LASTK='apt-studio-last', localT=null, guest=false;
+  function localSoon(){ if(guest||!site||!site.index||!STKEY)return; clearTimeout(localT); var key=STKEY, nm=A.name, u=ME?ME.id:null;
+    localT=setTimeout(async function(){ if(building||key!==STKEY)return; var D=await cloudPayload(); if(!D||key!==STKEY)return;
+      try{ localStorage.setItem(LASTK,JSON.stringify({key:key,name:nm||(D.apartment&&D.apartment.name)||'My apartment',t:Date.now(),u:u,d:D})); }catch(e){} },2000); }
+  function localLast(){ try{ var j=JSON.parse(localStorage.getItem(LASTK)||'null'); return j&&j.d&&j.d.v===1&&j.d.apartment&&Array.isArray(j.d.apartment.plan)&&(!j.u||(ME&&ME.id===j.u))?j:null; }catch(e){ return null; } }
+  function ago(t){ var m=(Date.now()-new Date(t))/6e4; return m<2?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'; }
+  function localResume(){ var box=$('resume'), j=localLast(); $('resumel').textContent=''; if(!j){ box.hidden=true; return; } localRow(j); box.hidden=false; }
+  function localRow(j){ var l=$('resumel'), b=document.createElement('button'); b.type='button'; b.className='rrow'; var a=document.createElement('span'), n=document.createElement('b'); n.textContent=j.name;
+    if(/^sample apartment$/i.test(j.name)){ var tg=document.createElement('span'); tg.className='tag'; tg.textContent='Sample'; n.appendChild(tg); }
+    var sm=document.createElement('small'); sm.textContent='Edited '+ago(j.t)+' \u00b7 kept in this browser'; a.appendChild(n); a.appendChild(sm); b.appendChild(a);
+    var o=document.createElement('em'); o.textContent='Open \u2192'; b.appendChild(o); b.title='Saved '+new Date(j.t).toLocaleString();
+    b.addEventListener('click',function(){ cloudKey=null; openDesign(j.d,true,true); }); l.appendChild(b); }
+  function cloudSoon(){ localSoon(); if(!ME||!sb||!site||!site.index||!STKEY)return; clearTimeout(cloudT); cloudT=setTimeout(cloudSave,2000); }
   async function cloudSave(){ if(!ME||!sb||!STKEY||!site||!site.index||building)return; var key=cloudKey||STKEY; if(GONE[key])return; var nm=A.name; var D=await cloudPayload(); if(!D||key!==(cloudKey||STKEY))return;   // a drawing dropped meanwhile is not saved under this one's name
     var r=await sb.from('designs').upsert({user_id:ME.id,key:key,name:nm||(D.apartment&&D.apartment.name)||'My apartment',data:D,updated_at:new Date().toISOString()},{onConflict:'user_id,key'});
     if(r.error)console.warn('cloud save',r.error.message); }
@@ -1201,6 +1222,7 @@ footer .credits{font-size:12px}
     if(ME){ var md=ME.user_metadata||{}, nm=md.full_name||md.name||'', av=$('acav'); $('acname').textContent=nm||'Signed in'; $('acwho').textContent=ME.email||'';
       av.textContent=(nm||ME.email||'?').trim().charAt(0).toUpperCase(); av.style.backgroundImage=''; if(md.avatar_url){ var im=new Image(); im.onload=function(){ av.textContent=''; av.style.backgroundImage='url("'+md.avatar_url.replace(/"/g,'')+'")'; }; im.src=md.avatar_url; }
       acctList(); } else { $('acsent').hidden=true; $('acmail').hidden=false; $('acsay').textContent=''; } }
+  if(!SB_ON)localResume();
   if(SB_ON){ acctShow();
     $('acct').addEventListener('click',async function(){ $('acttl').innerHTML=keepAsk?'Keep this design,<br>on every device.':'Keep every design,<br>on every device.'; keepAsk=false; try{ await sbInit(); }catch(e){ alert('Sign-in is not available right now: '+e.message); return; } acctUI(); $('acctdlg').showModal(); });
     $('acclose').addEventListener('click',function(){ $('acctdlg').close(); }); $('acnot').addEventListener('click',function(){ $('acctdlg').close(); });

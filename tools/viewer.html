@@ -1491,7 +1491,9 @@ var SCENE=ALL.layouts[LAYOUT];
 // the sizes the overlays need each frame, read once here (on resize) rather than every moving frame, where reading
 // layout right after the last frame's label moves makes the browser lay the page out again several times a frame
 var LAY={w:1,h:1,mw:0,mh:0};
-function layRead(){ LAY.w=stage.clientWidth||1; LAY.h=stage.clientHeight||1; LAY.mw=0; }
+function layRead(){ LAY.w=stage.clientWidth||1; LAY.h=stage.clientHeight||1; LAY.mw=0;
+  var sr=stage.getBoundingClientRect(); LAY.ob=[];                 // what room names keep clear of: the compass box and each zoom button
+  [].forEach.call(document.querySelectorAll('#hud,.zoomui button'),function(e){ var r=e.getBoundingClientRect(); if(r.width&&r.height)LAY.ob.push([r.left-sr.left-4,r.top-sr.top-4,r.right-sr.left+4,r.bottom-sr.top+4,e.id==='hud']); }); }
 if(window.ResizeObserver)new ResizeObserver(function(){ layRead(); dirty=true; }).observe(stage);
 layRead();
 var S=0.01; // cm -> m
@@ -2749,6 +2751,28 @@ function viewLabels(){   // view buttons named after this layout's rooms (Bedroo
     if(!b.dataset.name)b.dataset.name=b.textContent;
     var rm=v&&v.room&&roomAt(v.pos[0],v.pos[1]); b.textContent=rm&&rm.n.indexOf(v.room)!==0?rm.n.split(' · ')[0]:b.dataset.name; });
 }
+// from above, the whole apartment has to be on the screen. Where it fits already, the view stays exactly as it was set.
+// Where it doesn't, stand further back and centre it; on an upright screen (a phone) also turn and look down a little more,
+// so the long side of the apartment runs up the screen and it shows as large as it can, clear of the buttons on the right.
+function fitAbove(pos,look){
+  var R=(SCENE.rooms||[]).filter(function(r){ return r.r&&!/garden|terrace|balcony|patio|yard/i.test(r.n||''); }); if(!R.length)return;
+  var pts=[], seen={}, v=new T.Vector3(), c=camera.clone(), W=LAY.w, H=LAY.h, hud=(LAY.ob||[]).filter(function(o){ return o[4]; })[0], top=hud?Math.min(hud[3]+4,H*.2):12, right=W-10, tall=W<H*.9;
+  R.forEach(function(r){ [r.r[0],r.r[2]].forEach(function(x){ [r.r[1],r.r[3]].forEach(function(y){ var k=x+','+y; if(seen[k])return; seen[k]=1; pts.push(P(x,y,0),P(x,y,280)); }); }); });
+  if(tall)(LAY.ob||[]).forEach(function(o){ if(!o[4]&&o[2]-o[0]<60)right=Math.min(right,o[0]-2); });
+  c.fov=55;
+  function box(p,l){ c.position.copy(p); c.lookAt(l); c.updateProjectionMatrix(); c.updateMatrixWorld(true); var b=[1e9,-1e9,1e9,-1e9];
+    pts.forEach(function(q){ v.copy(q).project(c); var x=(v.x+1)/2*W,y=(1-v.y)/2*H; b[0]=Math.min(b[0],x); b[1]=Math.max(b[1],x); b[2]=Math.min(b[2],y); b[3]=Math.max(b[3],y); }); return b; }
+  var b0=box(pos,look); if(b0[0]>=0&&b0[1]<=W&&b0[2]>=0&&b0[3]<=H)return;
+  function fit(dir,L){ var l=look.clone(), p=l.clone().addScaledVector(dir,L);      // dir: from the point looked at to the eye
+    for(var n=0;n<9;n++){ var b=box(p,l), m=2*L*Math.tan(55*Math.PI/360)/H, rt=new T.Vector3().setFromMatrixColumn(c.matrixWorld,0), up=new T.Vector3().setFromMatrixColumn(c.matrixWorld,1);   // m: metres in a pixel there
+      l.addScaledVector(rt,((b[0]+b[1])/2-(10+right)/2)*m).addScaledVector(up,-((b[2]+b[3])/2-(top+H-34)/2)*m);
+      L=Math.max(4,Math.min(130,L*Math.max((b[1]-b[0])/(right-10),(b[3]-b[2])/(H-34-top)))); p.copy(l).addScaledVector(dir,L); }
+    return {p:p,l:l,L:L}; }
+  var d0=pos.clone().sub(look), L0=d0.length(); d0.normalize(); var best=fit(d0,L0), sc=best.L;
+  if(tall){ var az=Math.atan2(d0.x,d0.z), el=Math.asin(d0.y); [el,Math.max(el,.96)].forEach(function(e,i){ for(var a=-180;a<180;a+=15){ if(!a&&!i)continue;
+    var t=az+a*Math.PI/180, f=fit(new T.Vector3(Math.sin(t)*Math.cos(e),Math.sin(e),Math.cos(t)*Math.cos(e)),L0), q=f.L*(1+Math.abs(a)/600); if(q<sc){ sc=q; best=f; } } }); }   // a small turn wins over a large one
+  pos.copy(best.p); look.copy(best.l);
+}
 function goto(name,dur){
   if(BA&&BA.on&&!BA.own)baEnd();
   if(LY&&LY.on&&!LY.own)lyEnd(true);
@@ -2758,6 +2782,7 @@ function goto(name,dur){
   mode=eye?'eye':'overview'; if(typeof clearCard==='function')clearCard();
   var from={p:camera.position.clone(),t:controls.target.clone()};
   var toP=P(v.pos[0],v.pos[1],v.pos[2]), look=P(v.look[0],v.look[1],v.look[2]);
+  if(!eye)fitAbove(toP,look);
   var toT=eye?toP.clone().add(look.clone().sub(toP).normalize().multiplyScalar(0.05)):look;
   anim={t0:performance.now(),dur:dur||900,from:from,toP:toP,toT:toT};
   var hop=from.p.distanceTo(toP); if(eye&&wasEye&&hop>4){ anim.arc=Math.min(5,hop*.45); anim.dur=Math.max(anim.dur,1500); }   // lift over the walls between rooms
@@ -3014,10 +3039,12 @@ function drawLabels(){
   var w=LAY.w,h=LAY.h,v=new T.Vector3();
   var rn=state.rn, placed=[], zl=document.getElementById('zlbl');
   if(rn==='fit'&&typeof chgEls!=='undefined')chgEls.forEach(function(c){ if(!c.el.hidden)placed.push([parseFloat(c.el.style.left),parseFloat(c.el.style.top),13,13]); });   // the numbered changes keep their place
-  if(zl){ var zh=mode!=='overview'; if(zl.hidden!==zh)zl.hidden=zh; }
+  if(zl){ var zh=mode!=='overview'; if(zl.hidden!==zh){ zl.hidden=zh; layRead(); } }   // the zoom column grew or shrank: measure it again, once
   labelEls.forEach(function(L){ if(mode!=='overview'||(rn==='off'&&!L.el.north)){L.el.hidden=true;return;} v.copy(L.p).project(camera);
     var vis=v.z<1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1, x=(v.x+1)/2*w, y=(1-v.y)/2*h;
     if(vis&&rn==='fit'&&!L.el.north&&L.w){ var bw=L.w/2+3, bh=L.h/2+2;   // a name that would cover one already placed waits until you zoom in
+      x=Math.max(8+bw,Math.min(w-8-bw,x)); y=Math.max(8+bh,Math.min(h-8-bh,y));   // whole names only: slide one in from the edge rather than cut it off
+      for(var k=0;k<LAY.ob.length;k++){ var o=LAY.ob[k]; if(x+bw>o[0]&&x-bw<o[2]&&y+bh>o[1]&&y-bh<o[3]){ if(o[4])y=o[3]+bh; else x=o[0]-bw; } }   // below the compass box, left of a button
       var tries=[0,-(L.h+4),L.h+4], ok=false;   // at the room's centre, else just above or below it
       for(var t=0;t<3&&!ok;t++){ var yy=y+tries[t]; ok=true;
         for(var i=0;i<placed.length;i++){ var q=placed[i]; if(Math.abs(q[0]-x)<bw+q[2]&&Math.abs(q[1]-yy)<bh+q[3]){ ok=false; break; } }
