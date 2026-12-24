@@ -96,7 +96,7 @@ When the owner asks for this (or anything like it), go through these steps in or
   (`.quiet` in `viewer.html`: add any new overlay there). `{studio:'snap'}` answers `snapped` with the picture on screen; the
   studio keeps it behind the building steps and the first photographs (`lastLook`, `lived`), so the home never disappears.
   On phones `cardInView` puts each question's heading just under the picture.
-- **Photographs, the details.** Mirrors take the room's exposure (`mirrored`), very bright things lose their colour in
+- **Photographs, the details.** By day the lamps are lit but add no light (they cast no shade and would glow through a table). Mirrors take the room's exposure (`mirrored`), very bright things lose their colour in
   `phDev`, and halls are not photographed. `3d.html` is a full document with a viewport line; without it phones lay it out 980 px wide.
 - **Where the 3D opens:** `opens` in the scene (a view's name), else the main door; studio homes open from above.
 - **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its

@@ -6030,6 +6030,7 @@ function phShoot(o,done){
   else { var b=SCENE.bounds||[0,0,1200,1200]; box.expandByPoint(P(b[0],b[1],0)); box.expandByPoint(P(b[2],b[3],300)); SCENE.garden&&SCENE.garden.forEach(function(q){ box.expandByPoint(P(q[0],q[1],0)); }); box.expandByPoint(camera.position.clone().lerp(controls.target,mode==='eye'?0:.9)); }
   var ball=box.getBoundingSphere(new T.Sphere()), rad=ball.radius+.5, G=indoor?phLights(obs,wins,o.rm,sd.d,sunI,N*PHK):{L:[],sky:new T.Color(.86,.95,1.08).multiplyScalar(1.35*DAY/Math.PI)};
   PH.spots=phSpots(); PH.lx=lxObjs.filter(function(m){ return m.visible&&/pool|wash/.test(m.userData.kind||''); }); PH.lx.forEach(function(m){ m.visible=false; });   // the drawn pools of lamplight sit out
+  var lit=LAMPP.map(function(l){ var k=l.intensity; if(indoor&&wins.length&&sd.el>8)l.intensity=0; return k; });   // by day the lamps add no light of their own: they cast no shade, so they would shine through the table
   winLights.forEach(function(l){ l.visible=false; }); hemi.intensity=indoor?0:.55*DAY+.05; scene.environmentIntensity=indoor?.06:.16; M.ceiling.emissiveIntensity=0;
   sc.left=sc.bottom=-rad; sc.right=sc.top=rad; sc.near=.05; sc.far=rad*2+.1; sc.updateProjectionMatrix(); sun.shadow.normalBias=.018; scene.backgroundIntensity=indoor?1.1:1;
   // the façades with windows, each given its share of the drawings by its area
@@ -6073,6 +6074,7 @@ function phShoot(o,done){
     composer.removePass(phPass); renderPass.enabled=rp; if(aoPass)aoPass.enabled=ao; dofPass.enabled=dof; if(smaaPass)smaaPass.enabled=sa; renderer.toneMappingExposure=te; end(); done(PH_LAST);
   }
   function end(){ PH_LAST=PH&&PH.info; PH.all.forEach(function(q){ if(q.depthTexture)q.depthTexture.dispose(); q.dispose(); }); PH.spots.forEach(function(q){ scene.remove(q,q.target); }); PH.lx.forEach(function(m){ m.visible=true; }); PH=null;
+    LAMPP.forEach(function(l,i){ l.intensity=lit[i]; });
     winLights.forEach(function(l){ l.visible=HQ.win; }); hemi.intensity=was.hemi; scene.environmentIntensity=was.env; scene.backgroundIntensity=1; M.ceiling.emissiveIntensity=was.emi; sun.color.copy(was.col); sun.intensity=sunI; sun.position.copy(was.sp); sun.target.position.copy(was.tp); sun.target.updateMatrixWorld(); sun.shadow.normalBias=was.nb;
     sc.left=was.cam[0]; sc.right=was.cam[1]; sc.top=was.cam[2]; sc.bottom=was.cam[3]; sc.near=was.cam[4]; sc.far=was.cam[5]; sc.updateProjectionMatrix(); camera.projectionMatrix.copy(pr); camera.projectionMatrixInverse.copy(pr).invert(); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate=true; dirty=true; }
   function tick(){ try{ var a=performance.now(); do{ step(); }while(pass<N&&performance.now()-a<120); if(pass<N){ setTimeout(tick,0); return; } finish(); }catch(e){ try{ end(); }catch(x){ PH=null; } done(null,e); } }
