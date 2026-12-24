@@ -47,7 +47,7 @@ def rooms():
     for e in PLAN:
         if e['k'] == 'room' and e.get('rect'):
             x0, y0, x1, y1 = e['rect']
-            out.append({'name': e['name'], 'area': round((x1 - x0) * (y1 - y0) / 1e4, 2), 'w': x1 - x0, 'd': y1 - y0})
+            out.append({'name': e['name'], 'area': round((x1 - x0) * (y1 - y0) / 1e4, 2), 'w': x1 - x0, 'd': y1 - y0, 'rect': [x0, y0, x1, y1]})
     return out
 
 

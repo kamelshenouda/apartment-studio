@@ -26,6 +26,7 @@ jobs:
         env:
           PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
           APT_STORY_URL: ${{ vars.STORY_URL || (github.repository == 'kamelshenouda/apartment-studio' && 'https://apartment-story.vercel.app/api/story') || '' }}
+          APT_SITE_URL: ${{ vars.SITE_URL || (github.repository == 'kamelshenouda/apartment-studio' && 'https://apartment.kamelnabil.com') || '' }}
           APT_SUPABASE_URL: ${{ vars.SUPABASE_URL || (github.repository == 'kamelshenouda/apartment-studio' && 'https://xiblfohnguyjdbpmvnjl.supabase.co') || '' }}
           APT_SUPABASE_KEY: ${{ vars.SUPABASE_KEY || (github.repository == 'kamelshenouda/apartment-studio' && 'sb_publishable_rBxQh-_JLq07cJSBcGU18A_ymSkfTZk') || '' }}
       - uses: actions/upload-pages-artifact@v3

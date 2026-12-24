@@ -1285,5 +1285,7 @@ if __name__ == '__main__':
     html = html.replace(CDN, './lib/').replace(' crossorigin>', '>')
     if copy:
         shutil.copytree(os.path.join(HERE, 'vendor'), os.path.join(ROOT, 'site', 'lib'), dirs_exist_ok=True)
-    open(out, 'w').write(html)
+    # a full document: without the viewport line a phone lays the page out 980 px wide
+    head = '<!doctype html>\n<html lang="en">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+    open(out, 'w').write(html if html.lstrip().lower().startswith('<!doctype') else head + html)
     print('wrote', os.path.relpath(out, ROOT), len(html), 'bytes,', len(sc['layouts']['existing']['items']), 'items')

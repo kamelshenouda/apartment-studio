@@ -82,8 +82,26 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Sky.** `paintSky` repaints one canvas; dispose the texture each time or three.js keeps the first picture.
   - **Where a view stands** comes from `composeRoom`: furniture, depth and windows score, a cupboard or window filling
     the frame loses, and it never leaves its room.
+- **Photographs** (`phShoot`, 24 Dec 2026). A room's photograph is the average of many drawings, each lit by the sun, a
+  patch of sky or bright ground through the windows, and three bounce lights (`phSpots`); then the soft light is evened out
+  along surfaces (`phFil`), exposed and white-balanced (`phDev`). It runs only while photographs are taken (`PH`), so the
+  walk stays as fast. `studioRenders` times the computer first (24 to 320 drawings, about 6 s a photo) and takes the plain
+  picture where that would be too slow, on phones (`LOWEND`) or with `?photo=0`. `phSpotFor` finds where to stand;
+  its `want` names the pieces a picture is about.
+- **An answer changes the home on screen.** The studio sends `{studio:'answer', plan, only, see, want}`: the rooms in
+  `only` are furnished again and the camera goes to `see`; the 3D replies `answered` with the pieces. `brief.truly`
+  corrects each room's sentence to what was really placed, and `brief.because` pairs what the owner said with what was
+  done; the done card, the reveal and the home page all use them. Never state a piece that is not in the list.
+- **Talk between the studio and the 3D while a question is open.** `{studio:'quiet', on}` hides the 3D's tools so the picture is alone
+  (`.quiet` in `viewer.html`: add any new overlay there). `{studio:'snap'}` answers `snapped` with the picture on screen; the
+  studio keeps it behind the building steps and the first photographs (`lastLook`, `lived`), so the home never disappears.
+  On phones `cardInView` puts each question's heading just under the picture.
+- **Photographs, the details.** Indoors the view outside is held back (`PH.hold`, `PHOUT`) so the garden keeps its greens. The bounce lights are softened in `T.ShaderChunk.lights_pars_begin` (a console warning says so if three.js changes that line). By day the lamps are lit but add no light (they cast no shade and would glow through a table). Mirrors take the room's exposure (`mirrored`), very bright things lose their colour in
+  `phDev`, and halls are not photographed. `3d.html` is a full document with a viewport line; without it phones lay it out 980 px wide.
+- **Where the 3D opens:** `opens` in the scene (a view's name), else the main door; studio homes open from above.
 - **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its
-  photographs, or the front page shows an older design than the studio makes.
+  photographs, or the front page shows an older design than the studio makes. Then `python3 tools/example/make_hero.py` redraws the
+  front page's picture (the living room as a drawing that turns into its photograph, and the plan it came from).
 
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
