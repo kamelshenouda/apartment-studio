@@ -171,6 +171,16 @@ def inside(rooms, pieces):
     return out
 
 
+def seats_at(c):
+    """Seats at the dining table: its chairs, less any that stand at a desk in the same room."""
+    tables = [k for k in c if k.startswith('dt')]
+    if not tables:
+        return 0
+    chairs, desks = c.get('dchair', 0), sum(v for k, v in c.items() if k.startswith('desk') or k == 'kdesk')
+    room = sum(int(m.group()) * c[k] for k in tables if (m := re.search(r'\d+', k)))
+    return min(chairs, room) if room else max(chairs - desks, 0)
+
+
 def n_of(c, *starts):
     return sum(v for k, v in c.items() if k.startswith(starts))
 
@@ -198,7 +208,7 @@ def truly(plan, rooms, pieces):
             beds = n_of(c, 'bedS', 'bedKid')
             why[n] = ('a bunk bed, so the floor stays free to play' if c.get('bunk') else f"{some(beds, 'bed')} for the children" if beds else "the children's room") + (', and a desk for homework' if c.get('kdesk') else '')
         elif k == 'dining':
-            seats, rnd = c.get('dchair', 0), n_of(c, 'dtR')
+            seats, rnd = seats_at(c), n_of(c, 'dtR')
             if seats:
                 why[n] = f"a {'round ' if rnd else ''}table for {NUM[seats] if seats < len(NUM) else seats}"
         elif k == 'bath':
@@ -237,7 +247,7 @@ def because(rooms, brief, plan, pieces):
             d = n_of(at[r], 'desk')
             out.append({'you': {'some': 'Someone works from home some days', 'one': 'One of you works from home', 'two': 'Two of you work from home'}[b['work']],
                         'did': f"{'Two desks' if d >= 2 else 'A desk'} in {'the ' + r.lower() if r.split()[0].lower() in ('master', 'living', 'office', 'study', 'main') else r}" if d else '', 'room': r})
-    seats, outside = sum(c.get('dchair', 0) for n, c in at.items() if n), tot.get('ochairO', 0)
+    seats, outside = sum(seats_at(c) for n, c in at.items() if n), tot.get('ochairO', 0)
     if (b.get('guests') in ('family', 'friends', 'stay') or 'host' in pri) and seats:
         r = having('dt')
         out.append({'you': {'family': 'Family visits often', 'friends': 'You often have friends over', 'stay': 'Guests often stay the night'}.get(b.get('guests'), 'You want it easy to host'),

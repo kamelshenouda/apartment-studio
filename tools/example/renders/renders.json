@@ -25,21 +25,21 @@
   "name": "Bathroom",
   "view": "room3",
   "kind": "bath",
-  "hour": 16.5
+  "hour": 11
  },
  {
   "file": "renders/bedroom-2.jpg",
   "name": "Bedroom 2",
   "view": "room4",
   "kind": "kids",
-  "hour": 12
+  "hour": 15.5
  },
  {
   "file": "renders/kitchen.jpg",
   "name": "Kitchen",
   "view": "room5",
   "kind": "kitchen",
-  "hour": 9
+  "hour": 11
  },
  {
   "file": "renders/the-garden.jpg",

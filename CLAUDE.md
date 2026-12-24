@@ -111,6 +111,10 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Greenery.** `LEAFY`, `leafyBall`, `leafyBox` are leaf cards over a dark core; `groveMake` plants the garden's edges and `lawnMake`
     grows grass, for photographs only. Both stay out of the traced geometry (far too many triangles).
   - **Arches** in the 3D are one smooth shape (`archRuns` joins the slices `build_3d.py` writes).
+  - **The whole home** (`phModel`): photographed from 54 degrees up as an architect's model: solid walls cut at 1.25 m with a dark top
+    (`wallBoxes`), wall-hung things and hoods left out, home and garden fitted whole. `clipShadows` keeps the part cut away from casting shade.
+  - **Wet rooms and kitchens**: glazed tiles to 212 cm only where a real wall stands (`wallAt`), dark shadow gaps between units (`fM('gap')`).
+  - **Gardens**: only what is over 8.5 m away goes soft (`PH.hold(k, far)`).
   - **A comment inside a joined line** must be `/* */`: a `//` once hid the rest of a line and the page would not start.
 - **Where the 3D opens:** `opens` in the scene (a view's name), else the main door; studio homes open from above.
 - **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its
