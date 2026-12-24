@@ -568,7 +568,7 @@ h3{font-weight:600}
 .krow .keys{display:flex;gap:4px;flex:none}
 .kbox kbd{font:600 12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--paper);color:var(--ink);white-space:nowrap}
 .toast{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:9;background:rgba(29,33,37,.9);color:#fff;padding:8px 14px;border-radius:9px;font:600 13px var(--display);pointer-events:none;opacity:0;transition:opacity .18s;white-space:nowrap}
-.toast.on{opacity:1}
+.toast.on{opacity:1} @media (max-width:760px){ .toast{white-space:normal;width:max-content;max-width:calc(100% - 24px);text-align:center;line-height:1.4} .pe:not([hidden])~.toast,body:has(.pe:not([hidden])) .toast{top:116px} }
 .toast kbd{font:600 11px var(--mono);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 5px;margin-right:8px}
 @media (max-width:760px){ .panel{padding:0!important} .kcols{grid-template-columns:1fr} .iconbtn{margin-right:0} .tabp{padding-bottom:30px} }
 @media (max-width:760px){   /* phone sheet: the site links fit one row, so the model keeps the height; finger-sized buttons */
@@ -610,6 +610,7 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
 
 /* 2D editor · design-psychology review (16 Dec) */
 .pebar button{white-space:nowrap}
+@media (max-width:760px){ .pebar{padding-top:58px} .pebar #pe3d{position:absolute;top:8px;left:8px;right:auto;box-shadow:none;min-height:42px} }   /* phone: the way back on a row of its own, so it never covers the tools */
 .pebar #pedims[aria-pressed="true"],.pebar #pefurn[aria-pressed="true"],.pebar #peareas[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--paper));color:var(--accent);border-color:var(--accent)}
 .pebar #pedims[aria-pressed="true"]::before,.pebar #pefurn[aria-pressed="true"]::before,.pebar #peareas[aria-pressed="true"]::before{content:"\2713  ";white-space:pre}
 #peundo,#peredo{font-size:17px;min-width:36px;min-height:34px}
@@ -5920,7 +5921,7 @@ document.getElementById('pekeyb').addEventListener('click',function(){ var l=doc
 // lands sending it on into the room, tinted by what it landed on. The average is soft daylight, with real bounced light and
 // soft shade in the corners. The two moving lights both cast shade, so nothing shines through a wall. It uses the model's
 // own materials, and runs only while photographs are taken. ?photo=0 for the plain pictures.
-T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace('light.color *= spotAttenuation * getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );','light.color *= spotAttenuation * min( getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay ), .8 );');   // (spotlights are only used here: no hot spot where one lands close by)
+T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace('light.color *= spotAttenuation * getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );','light.color *= spotAttenuation / ( lightDistance * lightDistance + 5. );');   // (spotlights are only used here: no hot spot where one lands close by)
 var PH=null, PHAV={};
 function phHalton(i,b){ var f=1, r=0; while(i>0){ f/=b; r+=f*(i%b); i=Math.floor(i/b); } return r; }
 function phColour(m){   // a material's average colour, its picture included
@@ -6047,7 +6048,7 @@ function phShoot(o,done){
     hemi.intensity=h[0]; hemi.color.copy(h[1]); hemi.groundColor.copy(h[2]); scene.environmentIntensity=env0; scene.background=bg0; scene.fog=fog0;
     var a=sum.clone(), b=sum.clone(), g=sum.clone(), u=phFil.uniforms; PH.all.push(a,b,g); u.px.value.set(1/W,1/H); u.ip.value.copy(camera.projectionMatrixInverse); u.d.value=one.depthTexture; u.a.value=alb.texture; u.nm.value=nm.texture;
     function go(m,t,into){ u.mode.value=m; u.t.value=t; phQuad.material=phFil; renderer.setRenderTarget(into); phQuad.render(renderer); }
-    go(0,null,g); u.g.value=g.texture; go(1,sum.texture,a); for(i=0;i<5;i++){ u.st.value=Math.pow(2,i)*Math.max(1,H/1000); u.sg.value=.9*Math.pow(.75,i)+.12; go(2,a.texture,b); var q=a; a=b; b=q; }
+    go(0,null,g); u.g.value=g.texture; go(1,sum.texture,a); for(i=0;i<6;i++){ u.st.value=Math.pow(2,i)*Math.max(1,H/900); u.sg.value=.9*Math.pow(.8,i)+.15; go(2,a.texture,b); var q=a; a=b; b=q; }
     u.s.value=sum2.texture; u.o.value=sum.texture; go(3,a.texture,b); return b; }
   function finish(){
     var fin=smooth(); PH.sum=fin; var sm=new T.WebGLRenderTarget(96,64,{type:T.FloatType,depthBuffer:false}), px=new Float32Array(96*64*4), tmp=phAdd.blending; phAdd.blending=T.NoBlending; phAdd.uniforms.t.value=fin.texture; phAdd.uniforms.k.value=1; phQuad.material=phAdd; renderer.setRenderTarget(sm); phQuad.render(renderer); renderer.readRenderTargetPixels(sm,0,0,96,64,px); phAdd.blending=tmp; sm.dispose();
@@ -6112,7 +6113,7 @@ function studioRenders(o){
           for(var st=5;st<=400;st+=5){ var qx=px+bx*st, qy=py+by*st; if(qx<rr[0]+25||qx>rr[2]-25||qy<rr[1]+25||qy>rr[3]-25)break;
             if(tall.some(function(f){ return qx>f[0]-20&&qx<f[3]+20&&qy>f[1]-20&&qy<f[4]+20; }))break; back=st; }
           if(back>0){ p.x+=bx*back*S; p.z+=by*back*S; } }
-        var spot=!plain&&rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; controls.target.copy(p).addScaledVector(spot.f,.05); v.spot=spot; }
+        var spot=!plain&&rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H,{kids:/^(bunk|bed|cot|deskL)$/,nursery:/^(cot|bed)$/,bath:/^(bath|vanity)$/,master:/^bed$/,bed:/^bed$/}[v.t]):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; controls.target.copy(p).addScaledVector(spot.f,.05); v.spot=spot; }
         PHOTO={hf:(spot&&!o.lens?spot.lens:o.lens||(small||v.t==='bath'||v.t==='entry'?80:plain?76:70))*Math.PI/180,ar:W/H}; setEyeFov(); } else PHOTO=null;
       controls.update(); camera.lookAt(controls.target); camera.updateMatrixWorld();
       if(!plain&&mode==='eye'&&v.k!=='garden'){ var rmv=roomAt(camera.position.x/S,camera.position.z/S), ob=phSolids(); v.rm=rmv; v.h=phHour(ob,phRoomWindows(ob,rmv),v.h); }   // the hour the sun comes in

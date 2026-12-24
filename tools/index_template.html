@@ -188,7 +188,7 @@ a.planlink{display:block;transition:border-color .2s} a.planlink:hover{border-co
 .card:hover,.card:focus-visible{border-color:var(--accent)}
 .card{border-radius:12px;transition:border-color .2s,transform .2s} .card:hover{transform:translateY(-1px)}
 footer.foot nav a{padding-block:6px;line-height:1.3}
-@media (min-width:1000px){ .room.garden{grid-column:span 2} .room.garden img{aspect-ratio:2/1} }
+@media (min-width:1000px){ .room.garden:nth-child(3n+2){grid-column:span 2} .room.garden:nth-child(3n+2) img{aspect-ratio:2/1} .room.garden:nth-child(3n+1){grid-column:span 3} .room.garden:nth-child(3n+1) img{aspect-ratio:3/1} }
 @media (prefers-reduced-motion:reduce){ .leadgo,.card{transition:none} }
 </style>
 </head>
