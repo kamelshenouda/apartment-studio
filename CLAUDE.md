@@ -73,6 +73,18 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Overlays** read sizes from `LAY`, never from the page, inside the frame loop.
   - **Timing.** Time changes with `?bench=1&q=fixed` (`APT3D.stats.last` then includes the graphics card's work).
 
+- **Light and dressing in the 3D.**
+  - **`SLAB`** is true when no floors above are modelled (every studio home). The slab over the rooms then casts its own
+    shade and the fill light is stronger. With floors above (AZAD), the ceilings carry a little light of their own by day.
+  - **`DRESS`** (studio homes only) hangs curtains and pictures (`dressWindows`); **Styling** shows the props in the
+    `props` group of each piece. It is on by default for homes furnished with placed pieces, and always for photographs.
+  - **Pieces** are built in `fBuild` and merged to one mesh per material (`fMerge`). Keep that: it is what pays for the detail.
+  - **Sky.** `paintSky` repaints one canvas; dispose the texture each time or three.js keeps the first picture.
+  - **Where a view stands** comes from `composeRoom`: furniture, depth and windows score, a cupboard or window filling
+    the frame loses, and it never leaves its room.
+- **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its
+  photographs, or the front page shows an older design than the studio makes.
+
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
