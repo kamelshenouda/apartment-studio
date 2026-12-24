@@ -2984,7 +2984,8 @@ var IS_MAC=/Mac|iPhone|iPad/.test((navigator.platform||'')+' '+navigator.userAge
 var DOOR_CYCLE={open:'closed',closed:'none',none:'open'};
 var toastEl=document.getElementById('toast'), toastT=null;
 function toast(k,txt){ toastEl.textContent=''; if(k){ var kb=document.createElement('kbd'); kb.textContent=k; toastEl.appendChild(kb); } toastEl.appendChild(document.createTextNode(txt));
-  toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ toastEl.classList.remove('on'); },1600); }
+  var pb=typeof PE!=='undefined'&&PE.on&&document.querySelector('.pebar'); toastEl.style.top=pb?pb.offsetHeight+10+'px':'';      // in the plan editor it sits under the tools, however many rows they take
+  toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ toastEl.classList.remove('on'); },Math.min(7000,Math.max(1600,txt.length*48))); }   // long enough to read
 function nameOf(key,v){ var b=document.querySelector('.bt[data-state="'+key+'"] button[data-v="'+v+'"]'); return b?b.textContent:v; }
 function hKey(key,was,v,dw){ var row=document.querySelector('.bt[data-state="'+key+'"]'), c=row&&row.closest('.ctl'), lab=c&&c.querySelector('.cl span');
   hDo((lab?lab.textContent:key)+': '+nameOf(key,v),function(){ setKey(key,was,true); if(dw){ DOORS=JSON.parse(dw); DOORV++; } if(key==='dim')makeLabels(); applyState(); },
@@ -4778,7 +4779,7 @@ function peOpen(on){
   PE.on=on; peEl.hidden=!on; appEl.classList.toggle('pefull',!!on); try{ if(window.parent!==window)window.parent.postMessage({studioFull:!!on,id:LAYOUT,edited:!on&&cpIs(LAYOUT)&&peHas(LAYOUT)},'*'); }catch(e){}   // the studio gives the editor the whole screen   // the plan editor takes the whole screen; the panel comes back with the 3D document.getElementById('z2d').setAttribute('aria-pressed',String(on));
   if(on){ if(!PE_ORIG[LAYOUT]){ toast('','This plan has no editable walls'); PE.on=false; peEl.hidden=true; return; }
     if(!PE.told){ PE.told=1; toast('','Change the plan as you like: drag a wall to move it, tap + Door or + Window to add one, then 3D to see it. Your drawing stays as it was.'); }
-    peEl.style.left=(panelCover()||0)+'px'; PE.sel=null; PE.fr=null; PE.place=null; PE.placeAt=null; PE.undo=[]; PE.redo=[]; peFit(); peDraw(); peTool('sel'); if(window.parent!==window)setTimeout(function(){ if(PE.on){ peFit(); peDraw(); } },400); }
+    peEl.style.left=(panelCover()||0)+'px'; PE.sel=null; PE.fr=null; PE.place=null; PE.placeAt=null; PE.undo=[]; PE.redo=[]; peFit(); peDraw(); peTool('sel'); if(PE_EMB)window.parent.postMessage({apt:'edit-ready',plan:LAYOUT},'*'); if(window.parent!==window)setTimeout(function(){ if(PE.on){ peFit(); peDraw(); } },400); }
   else peApply(); }
 function peSync(k){ var T=peHas(k)?PE_T[k]:null, s=T?JSON.stringify(T):'';     // the plan's 3D scene follows its trial
   if((PE.built[k]||'')===s)return false; PE.built[k]=s; ALL.layouts[k]=T?pe3dScene(k,T):PE_ORIG[k]; return true; }

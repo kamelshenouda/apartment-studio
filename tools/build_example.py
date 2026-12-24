@@ -57,7 +57,7 @@ def main():
 
 EXPILL = ('<style>.expill{position:fixed;left:344px;top:12px;z-index:30;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;'
           'background:#1D2125;color:#fff;font:600 14px/1 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px -8px rgba(0,0,0,.5)}'
-          '.expill:hover{filter:brightness(1.2)} @media (max-width:1120px){.expill{top:64px}} @media (max-width:760px){.expill{left:12px;top:12px;padding:0 14px}}</style>'
+          'body:has(.pefull) .expill{display:none} .expill:hover{filter:brightness(1.2)} @media (max-width:1120px){.expill{top:64px}} @media (max-width:760px){.expill{left:12px;top:62px;padding:0 14px}}</style>'
           '<a class="expill" href="../studio.html">Make your own →</a>')
 EXBAR = ('<style>.exbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(16px,4vw,40px);'
          'background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font:500 14px var(--display);color:var(--ink)}'
