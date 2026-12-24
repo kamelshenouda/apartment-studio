@@ -5932,7 +5932,9 @@ document.getElementById('pekeyb').addEventListener('click',function(){ var l=doc
 // lands sending it on into the room, tinted by what it landed on. The average is soft daylight, with real bounced light and
 // soft shade in the corners. The two moving lights both cast shade, so nothing shines through a wall. It uses the model's
 // own materials, and runs only while photographs are taken. ?photo=0 for the plain pictures.
-T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace('light.color *= spotAttenuation * getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );','light.color *= spotAttenuation / ( lightDistance * lightDistance + 5. );');   // (spotlights are only used here: no hot spot where one lands close by)
+(function(){ // spotlights are only used here. None may burn a patch where one lands close by, and a surface sends little light along itself (angleCos), so one on the ceiling does not light the wall right beside it
+  var was='light.color *= getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );', c=T.ShaderChunk.lights_pars_begin; if(c.indexOf(was)<0)console.warn('photograph: three.js words its spotlights differently now; bounce lights may glow');
+  T.ShaderChunk.lights_pars_begin=c.replace(was,'light.color *= angleCos / ( lightDistance * lightDistance + 1. );'); })();
 var PH=null, PHAV={};
 function phHalton(i,b){ var f=1, r=0; while(i>0){ f/=b; r+=f*(i%b); i=Math.floor(i/b); } return r; }
 function phColour(m){   // a material's average colour, its picture included
@@ -5992,11 +5994,12 @@ function phLights(obs,wins,rm,sunD,sunI,N){   // the light's landings: where eac
   if(rm&&rm.r){ var A=(rm.r[2]-rm.r[0])*(rm.r[3]-rm.r[1])*S*S; add({t:'lamp',c:new T.Color(1,.84,.66).multiplyScalar(wins.length?Math.max(tot*.05,A*.12):A*1.1)}); }   // the ceiling lights: a little by day, all of it in a room with no window
   var out=[], paths=0, i=0; if(!tot)return {L:out,wins:wins};
   while(out.length<N&&i<N*8){ i++; paths++; var u=((i-.5)*.6180339887)%1*tot, s=src[0]; for(var j=0;j<src.length;j++){ s=src[j]; if((u-=s.f)<=0)break; }
-    var a=phHalton(i,2), b=phHalton(i,3), e=phHalton(i,5), g=phHalton(i,7), o, d, w=s.w, thr=s.c.clone().multiplyScalar(tot/s.f);
+    var m1=s.k=(s.k||(j%src.length)*37)+1;   // each source counts its own beams: sharing one count sent a small source's beams all to the same spot, a glowing patch
+    var a=phHalton(m1,2), b=phHalton(m1,3), e=phHalton(m1,5), g=phHalton(m1,7), o, d, w=s.w, thr=s.c.clone().multiplyScalar(tot/s.f);
     if(s.t==='lamp'){ var r=rm.r; o=P(r[0]+(r[2]-r[0])*(.25+.5*a),r[1]+(r[3]-r[1])*(.25+.5*b),CEIL_M*100-6); d=phCos(new T.Vector3(0,-1,0),e,g); out.push({p:o.clone(),n:new T.Vector3(0,-1,0),c:thr.clone()}); }
     else { o=phOn(w,a,b); d=s.t==='sun'?sunD.clone().negate():phCos(w.n,e,g); if(s.t==='sky')d.y=-Math.abs(d.y); if(s.t==='gr')d.y=Math.abs(d.y); if(s.t==='sun'&&phHit(obs,o.clone().addScaledVector(w.n,-.35),sunD,60))continue; o.addScaledVector(w.n,.04); }
     for(var k=0;k<5&&out.length<N;k++){ var h=phHit(obs,o,d,20); if(!h)break; var al=phColour(h.m), m=Math.min(.88,Math.max(al.r,al.g,al.b)); thr.multiply(al);
-      out.push({p:h.p.clone().addScaledVector(h.n,.1),n:h.n,c:thr.clone()}); if(phHalton(i,11+k*2)>m)break; thr.multiplyScalar(1/m); o=h.p.clone().addScaledVector(h.n,.01); d=phCos(h.n,phHalton(i,13+k*6),phHalton(i,17+k*2)); } }
+      out.push({p:h.p.clone().addScaledVector(h.n,.1),n:h.n,c:thr.clone()}); if(phHalton(m1,11+k*2)>m)break; thr.multiplyScalar(1/m); o=h.p.clone().addScaledVector(h.n,.01); d=phCos(h.n,phHalton(m1,13+k*6),phHalton(m1,17+k*2)); } }
   out.forEach(function(q){ q.c.multiplyScalar(1/paths/Math.PI); }); return {L:out,sky:sky,gr:gr}; }
 var phAdd=new T.ShaderMaterial({uniforms:{t:{value:null},k:{value:1}},vertexShader:'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:'uniform sampler2D t; uniform float k; varying vec2 v; void main(){ vec3 c=texture2D(t,v).rgb; gl_FragColor=vec4(min(max(c,0.),vec3(40.))*k,1.); }',depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor});
 var phDev=new T.ShaderMaterial({uniforms:{t:{value:null},e:{value:new T.Vector3(1,1,1)}},vertexShader:phAdd.vertexShader,   // develops the picture: its exposure and white balance, and the view outside held back as a photographer does; bright things lose their colour, as on film
