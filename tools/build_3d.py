@@ -368,7 +368,16 @@ def lighting(layout, rooms=()):
         if o[3] <= 0:
             fx0, fy0, fx1, fy1 = op.exterior_face(o)
             nx, ny = o[5]
-            out.append({'k': 'ext', 'p': [round((fx0 + fx1) / 2 + nx * 12), round((fy0 + fy1) / 2 + ny * 12)]})
+            along = 1 if abs(nx) > abs(ny) else 0                          # on the wall beside the door, never in front of its glass
+            lo, hi = (fy0, fy1) if along else (fx0, fx1)
+            others = [op.exterior_face(q) for q in op.OPENINGS if q is not o]
+            for c in (hi + 30, lo - 30):
+                px, py = ((fx0 + fx1) / 2, c) if along else (c, (fy0 + fy1) / 2)
+                wall = any(r['r'] and r['r'][along] - 5 < c < r['r'][along + 2] + 5 and
+                           r['r'][1 - along] - 60 < (px, py)[1 - along] < r['r'][3 - along] + 60 for r in rooms)
+                if wall and not any(b[0] - 25 < px < b[2] + 25 and b[1] - 25 < py < b[3] + 25 for b in others):
+                    out.append({'k': 'ext', 'p': [round(px + nx * 12), round(py + ny * 12)]})
+                    break
     return out
 
 
