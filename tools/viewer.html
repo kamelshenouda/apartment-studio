@@ -3431,7 +3431,7 @@ function fFromDesign(p0,noMark){ // take a designed piece out of the model as a 
   if(!noMark)fMark('Took out '+p0.n); fList().push(p); fSel=p.id; if(state.fu!=='all'){ setKey('fu','all',true); applyState(); } fSync(); fSave(); return p; }
 var FM={};   // the few extra finishes the catalogue needs, made once
 function fM(k){ if(FM[k])return FM[k];
-  var o={tile:{color:0xFFFFFF,roughness:.3},gap:{color:0x3B3732,roughness:.9},pot:{color:0xB98262,roughness:.9},art:{color:0xB9A386,roughness:.95},mirror:{color:0xE6EBEC,roughness:.1,metalness:.96,envMapIntensity:2.6},screen:{color:0x121315,roughness:.18,metalness:.2},
+  var o={tile:{color:0xFFFFFF,roughness:.3},gap:{color:0x3B3732,roughness:.9},pot:{color:0xB98262,roughness:.9},art:{color:0xB9A386,roughness:.95},mirror:{color:0xE6EBEC,roughness:.03,metalness:.96,envMapIntensity:2.6},screen:{color:0x121315,roughness:.18,metalness:.2},
     glassS:{color:0xE6EFF1,roughness:.05,transparent:true,opacity:.24,depthWrite:false},grey:{color:0x9EA3A6,roughness:.5,metalness:.3},
     joint:{color:0xB8A487,roughness:.8},cushA:{color:0xB4785A,roughness:1},cushB:{color:0x8B957F,roughness:1},terra:{color:0xC58A6B,roughness:1},sage:{color:0xA3AF97,roughness:1},plush:{color:0xB9906A,roughness:1},throw:{color:0xC3A585,roughness:1},sheer:{color:0xF7F3EA,roughness:1,transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false},drape:{color:0xDDD2C0,roughness:1,side:T.DoubleSide},
     foliage:{color:0x5C7A4B,roughness:.75,side:T.DoubleSide},foliageD:{color:0x3F5F3C,roughness:.6,side:T.DoubleSide},olive:{color:0x8B9A78,roughness:.85,side:T.DoubleSide},paper:{color:0xEFE9DD,roughness:.9},bookA:{color:0x7B8A86,roughness:.8},bookB:{color:0xB98A64,roughness:.8},bookC:{color:0x3E4648,roughness:.8},bread:{color:0xD3A24E,roughness:.8},bowl:{color:0xCDBC9F,roughness:.5},clay:{color:0xB7866A,roughness:.92,side:T.DoubleSide}}[k];
@@ -5378,7 +5378,7 @@ function pfBath(X,v,guest,force){ var R=X.R, w=R[2]-R[0], d=R[3]-R[1], A=w*d/1e4
   if(isBath&&lacks.length&&!force){ if(X.def){ var bs=X.placed.splice(mark), sw=pfBath(X,v,guest,'shower'), lack2=(!hasWc&&!X.placed.some(function(e){ return e.p.t==='wc'; })?1:0)+(!hasVn&&!X.placed.some(function(e){ return /^(van|basinW)/.test(e.p.t); })?1:0);   // a bath that leaves out the WC or the basin: a shower, if that keeps them
       if(lack2<lacks.length)return sw; X.placed.splice(mark); bs.forEach(function(e){ X.placed.push(e); }); }
     else X.miss='With a bath there is no room left for '+lacks.join(' or '); }
-  if(vn)pfWith(X,vn,function(){ return pfPut(X,'bmirror',vn.side,vn.u,null,true); });
+  if(vn)pfWith(X,vn,function(){ return pfPut(X,/^van(80|120)$/.test(vn.t)?'mirrorR':'mirrorP',vn.side,vn.u,null,true); });
   if(wet&&!/^bath/.test(wet.t)&&X.def)X.st='shower';
   var tr=null; pfRank(X,{}).forEach(function(s){ if(!tr)tr=pfPut(X,'towel',s,'center',{front:30}); });
   return wc||wet||vn; }
@@ -6136,15 +6136,18 @@ function phHour(obs,wins,usual){   // the hour the sun comes in where the camera
 function phSpotFor(rm,obs,asp,want){   // want: the kinds of piece the picture is about, when it is about some
   var r=rm.r, own=new Map(), W={sofa:3,corner:3,bed:3.4,bunk:3.4,cot:2.6,table:2,tableR:2,deskL:2.4,island:2.4,vanity:2.4,bath:2.6,shower:1.2,hob:2.6,sink:2,ovens:1.4,open:1.4,low:1,chair:1,mirror:.8,plant:1,fridge:.7}, feet=[], ps={}, tall={}, w0=r[2]-r[0], d0=r[3]-r[1], small=Math.min(w0,d0)<300, best=null;
   fList().forEach(function(p){ if(p.gone||!fObjs[p.id])return; var D=fDim(p); fObjs[p.id].traverse(function(o){ if(o.isMesh)own.set(o,p.id); }); var a=p.r*Math.PI/180, inn=p.x>r[0]&&p.x<r[2]&&p.y>r[1]&&p.y<r[3]; ps[p.id]={k:want&&inn&&want.test(D.m||'')?D.m:null,w:(W[D.m]||.5)*(inn?1:.4)*(!want?1:want.test(D.m||'')?2.2:.45),f:[-Math.sin(a),Math.cos(a)],x:p.x,y:p.y,face:/^(sofa|corner|bed|chair|vanity|open|low)$/.test(D.m)}; if(D.h>150&&!(want&&want.test(D.m||'')))tall[p.id]=1; if(fBlocks(p)&&D.h>30)feet.push(fFoot(p)); });
+  var leaves=(SCENE.items||[]).filter(function(i){ return i.t==='b'&&/^d-open/.test(i.v||'')&&i.b[5]>150; }).map(function(i){ return i.b; });   // a door standing open fills the frame as a cupboard does
+  var lev=(SCENE.items||[]).filter(function(i){ return i.m==='black'&&i.t==='b'&&/^d-(open|closed)/.test(i.v||'')&&i.b[2]>=98&&i.b[5]<=112; }).map(function(i){ return [(i.b[0]+i.b[3])/2,(i.b[1]+i.b[4])/2]; });
   var nx=Math.max(3,Math.min(8,Math.round(w0/60))), ny=Math.max(3,Math.min(8,Math.round(d0/60))), inset=26, L=small?[80]:[62,72], vt=5*Math.PI/180, cand=[];
   for(var ix=0;ix<nx;ix++)for(var iy=0;iy<ny;iy++){ var x=r[0]+inset+(w0-2*inset)*ix/(nx-1), y=r[1]+inset+(d0-2*inset)*iy/(ny-1);
     if(feet.some(function(f){ return x>f[0]-18&&x<f[3]+18&&y>f[1]-18&&y<f[4]+18; }))continue; var o=P(x,y,130), base=Math.atan2((r[1]+r[3])/2-y,(r[0]+r[2])/2-x);
     for(var k=-3;k<=3;k++){ var th=base+k*.3, f=new T.Vector3(Math.cos(th),0,Math.sin(th)), rt=new T.Vector3(-f.z,0,f.x);
+      if(lev.some(function(q){ var dx=q[0]-x, dy=q[1]-y, d=Math.hypot(dx,dy)||1; return d<120&&(dx*f.x+dy*f.z)/d>.35; }))continue;   // no door handle floating large in the foreground
       cand.push({x:x,y:y,o:o,f:f,rt:rt}); } }
   function judge(c,lens,NI,NJ){ var x=c.x, y=c.y, o=c.o, f=c.f, rt=c.rt; var hx=Math.tan(lens*Math.PI/360), hy=hx/asp, nr=0, out=[0,0,0], wall=0, deep=0, cnt={}, cut={}, n=0, col=0, slab=0;
         var qf=60/(NI*NJ); for(var i=0;i<NI;i++){ var nc=0, i3=i/NI<.4?0:i/NI<.6?1:2; for(var j=0;j<NJ;j++){ var u=(i+.5)/NI*2-1, v=(j+.5)/NJ*2-1, d=f.clone().addScaledVector(rt,u*hx).add(new T.Vector3(0,v*hy-Math.tan(vt),0)).normalize(); probeRay.set(o,d); probeRay.far=14; var h=probeRay.intersectObjects(obs,false)[0]; n++;
             if(!h){ out[i3]++; continue; } var q=h.object, id=own.get(q); if(h.distance<1.15){ nr++; nc++; } else if(j<NJ/3&&h.distance<2.3&&id!=null&&ps[id]&&ps[id].w<2.2)nr+=.45; /* a chair's back across the foreground */ if(h.distance>4)deep++;
-            if(tall[id])slab++; if(id!=null&&ps[id]){ cnt[id]=(cnt[id]||0)+1; if(i===0||i===NI-1)cut[id]=(cut[id]||0)+1; } else if(h.distance>1&&!roomAt((h.point.x-d.x*.12)/S,(h.point.z-d.z*.12)/S)){ out[i3]++; } else if(j>0&&j<NJ-1&&Math.abs(h.face.normal.y)<.5)wall++; } if(nc>=NJ/2)col+=10/NI; }
+            if(tall[id]||id==null&&leaves.some(function(b){ var X=h.point.x/S, Y=h.point.z/S; return X>b[0]-2&&X<b[3]+2&&Y>b[1]-2&&Y<b[4]+2; }))slab++; if(id!=null&&ps[id]){ cnt[id]=(cnt[id]||0)+1; if(i===0||i===NI-1)cut[id]=(cut[id]||0)+1; } else if(h.distance>1&&!roomAt((h.point.x-d.x*.12)/S,(h.point.z-d.z*.12)/S)){ out[i3]++; } else if(j>0&&j<NJ-1&&Math.abs(h.face.normal.y)<.5)wall++; } if(nc>=NJ/2)col+=10/NI; }
         var sc=0, hero=0, kinds={}; Object.keys(cnt).forEach(function(id){ var p=ps[id], dx=p.x-x, dy=p.y-y, dd=Math.hypot(dx,dy)||1, fr=p.face?-(p.f[0]*dx+p.f[1]*dy)/dd:.5, s1=p.w*Math.sqrt(Math.min(cnt[id]*qf,9)/9)*(.55+.45*Math.max(-.6,fr)); s1*=1-.12*Math.min(4,(cut[id]||0)*6/NJ); sc+=s1; hero=Math.max(hero,s1); if(p.k&&cnt[id]*qf>2.5)kinds[p.k]=1; }); if(want)sc+=1.5*(Object.keys(kinds).length-1);   // a bathroom with its bath and its basin says more than either
         var o3=out[0]+out[1]+out[2], side=Math.max(out[0],out[2]); sc=Math.min(sc,9)+hero*1.4+2.4*Math.min(1,o3/(n*.14))-Math.max(0,o3/n-.3)*9+(side>out[1]?.5:0)-nr/n*16-col*1.6-Math.max(0,wall/n-.34)*8+Math.min(1,deep/(n*.3))-Math.max(0,slab/n-.08)*24-(lens>66&&!small?.7:0);
         return {c:c,sc:sc,x:x,y:y,f:f,lens:lens,hero:hero,near:nr/n,wall:wall/n,out:o3/n}; }
