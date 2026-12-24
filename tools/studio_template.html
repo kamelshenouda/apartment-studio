@@ -500,7 +500,7 @@ footer .credits{font-size:12px}
   .frame>.coach>.card>.cardnav{position:sticky;bottom:-18px;z-index:2;margin:0 -22px -18px;padding:12px 22px 16px;background:var(--solid);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
   .frame>.coach .styles .sw{height:38px} .frame>.coach .styles small{font-size:12px}
 }
-@media (max-width:640px){ .styles{grid-template-columns:repeat(2,minmax(0,1fr))} .styles .sw{height:40px} .styles small{display:none} .shots{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){ .styles{grid-template-columns:repeat(2,minmax(0,1fr))} .styles .sw{height:40px} .styles b{padding-bottom:9px} .styles small{display:none} .shots{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* the front page's picture: the living room as a drawing, turning into its photograph, with the plan it came from */
 .turn{position:relative;display:block;aspect-ratio:3/2;border-radius:16px;overflow:hidden;border:1px solid var(--line2);background:var(--sheet);box-shadow:0 40px 80px -50px rgba(16,32,64,.55);--w:58%}
 .turn>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block} .turn .ln{clip-path:inset(0 0 0 var(--w))}
@@ -519,7 +519,9 @@ footer .credits{font-size:12px}
 @media (max-width:640px){ .work:has(#qcard:not([hidden])) .stagehead{display:none} .work:has(#qcard:not([hidden])) .frame:not(.full) iframe{height:36vh;height:36svh}
   .work:has(#qcard:not([hidden])) .stage:not(:has(.frame.full)){position:sticky;top:69px;z-index:3;background:var(--paper);box-shadow:0 0 0 16px var(--paper);clip-path:inset(-16px 0 0 0)} }
 .rvacts .btn.primary{background:#fff;border-color:#fff;color:#14120f}
-.dev{position:absolute;inset:0;z-index:3;background:#16181c center/cover;overflow:hidden} .dev[hidden]{display:none} .dev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .dev img:not([src]){display:none}
+.done.busy .doneacts,.done.busy .share,.done.busy .keepline,.done.busy .decided{display:none!important}   /* while the rooms are photographed: the pictures alone */
+.veil.lived{background-size:cover;background-position:center} .veil.lived .board{visibility:hidden}
+.dev{position:absolute;inset:0;z-index:3;background:#d9d3c8 center/cover;overflow:hidden} .dev[hidden]{display:none} .dev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .dev img:not([src]){display:none}
 .dev p{position:absolute;left:16px;bottom:16px;margin:0;padding:9px 14px;border-radius:999px;background:rgba(18,22,30,.72);color:#fff;font:500 14px var(--font);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:no-preference){ .dev img.in{animation:devin 1.4s ease both} @keyframes devin{from{opacity:0;filter:brightness(2.2) saturate(.2)}to{opacity:1;filter:none}} }
 @media (max-width:640px){ body:has(#qcard:not([hidden])) footer .credits{display:none} }   /* the licences stay on the front page and under the finished design */
@@ -728,7 +730,10 @@ footer .credits{font-size:12px}
     var ih=fr.querySelector('iframe'); fr.style.setProperty('--fh',(ih?ih.getBoundingClientRect().height:600)+'px'); coachInset(); }
   function coachInset(){ var c=$('coach'), open=WIDE.matches&&!c.classList.contains('folded')&&[].some.call(c.children,function(x){ return x.classList.contains('card')&&!x.hidden; });
     var px=open?Math.round(c.getBoundingClientRect().width+24):0, top=WIDE.matches&&c.classList.contains('folded')?Math.round($('coachpill').getBoundingClientRect().width+24):0;   // the pill only keeps the top corner
-    try{ $('siteframe').contentWindow.postMessage({studio:'inset',right:px,top:top},'*'); }catch(e){} }
+    var quiet=!$('qcard').hidden&&!(WIDE.matches&&c.classList.contains('folded'));   // while a question is open, the picture beside it goes without its tools
+    try{ $('siteframe').contentWindow.postMessage({studio:'inset',right:px,top:top},'*'); $('siteframe').contentWindow.postMessage({studio:'quiet',on:quiet},'*'); }catch(e){} }
+  function lastLook(){ return new Promise(function(ok){ var t=setTimeout(fin,2500), fr=$('siteframe'); function fin(u){ clearTimeout(t); window.removeEventListener('message',h); ok(typeof u==='string'?u:''); }   // the picture on screen now, to keep behind the photographs
+    function h(e){ if(e.source===fr.contentWindow&&e.data&&e.data.studio==='snapped')fin(e.data.url); } window.addEventListener('message',h); if(view!=='3d'||!frameReady)fin(); else fr.contentWindow.postMessage({studio:'snap'},'*'); }); }
   function coachPill(){ var t='Questions'; if(!$('donecard').hidden)t='Your design'; else if(!$('sharedcard').hidden)t=$('sharedq').textContent==='Your design'?'Your design':'Shared design'; else if(!$('qcard').hidden){ t=QS.length?'Question '+Math.min(QI+1,QS.length)+' of '+QS.length:'Questions'; } $('coachpilltx').textContent=t; }
   $('coachfold').addEventListener('click',function(){ coachPill(); $('coach').classList.add('folded'); coachInset(); $('coachpill').focus({preventScroll:true}); });
   $('coachpill').addEventListener('click',function(){ $('coach').classList.remove('folded'); $('coach').autoFold=false; coachInset(); });
@@ -1010,10 +1015,10 @@ footer .credits{font-size:12px}
   var SUNP=false;   // the sun's path over the model: only while a question is about the sun
   function sunpath(on){ SUNP=!!on; try{ $('siteframe').contentWindow.postMessage({studio:'sunpath',on:SUNP},'*'); }catch(e){} }
   function seeAbove(t){ if(WIDE.matches)return; var f=$('siteframe'), r=f.getBoundingClientRect(); if(r.bottom<80)f.scrollIntoView({behavior:'smooth',block:'start'}); var n=$('seeup'); if(!n){ n=document.createElement('p'); n.id='seeup'; n.className='seeup'; n.setAttribute('role','status'); } $('qcard').prepend(n); n.textContent=t+' \u2191'; clearTimeout(seeAbove.t); seeAbove.t=setTimeout(function(){ n.remove(); },2600); }   // on a phone the 3D is above the card: say the change is there
-  function cardInView(c){ if(!WIDE.matches)setTimeout(function(){ var r=c.getBoundingClientRect(); if(r.top>innerHeight*.75||r.top<56)window.scrollBy({top:r.top-Math.max(64,innerHeight*.42),behavior:'smooth'}); },60); }   // phone: the question is never left below the fold
+  function cardInView(c){ if(!WIDE.matches)setTimeout(function(){ var st=document.querySelector('.stage'), pin=getComputedStyle(st).position==='sticky', low=pin?69+st.offsetHeight:64, r=c.getBoundingClientRect(); if(r.top>innerHeight*.75||r.top<low)window.scrollTo({top:Math.max(0,r.top+scrollY-low-14),behavior:'auto'}); },60); }   // phone: the question is never left below the fold
   function showCard(Q){ if(document.activeElement&&document.activeElement.blur&&$('qcard').contains(document.activeElement))document.activeElement.blur(); sunpath(Q&&(Q.id==='where'||Q.id==='facing')); if(INROOM&&/^(sun|compass|city|layout|roles|check)$/.test(Q.kind||''))home3d(); var c=$('qcard'); c.hidden=false; cardInView(c); $('donecard').hidden=true; c.innerHTML=''; var inList=QS.indexOf(Q)>-1;
     if(inList){ var pg=document.createElement('div'); pg.className='prog'; pg.innerHTML='<span>Question '+(QI+1)+' of '+QS.length+(QI===0?' · about a minute in all':'')+'</span><span class="dots">'+QS.map(function(q,i){ return '<i class="'+(i<=QI?'on':'')+'"></i>'; }).join('')+'</span>'; c.appendChild(pg); }
-    var h=document.createElement('div'); h.className='q'; h.textContent=Q.q; c.appendChild(h); if(Q.why){ var w=document.createElement('div'); w.className='why'; w.textContent=(Q.count?Q.why.replace(/\.$/,''):Q.why)+(Q.count?' · '+((brief()[Q.key]||[]).length)+' of '+Q.multi+' chosen':''); c.appendChild(w); }
+    var h=document.createElement('div'); h.className='q'; h.textContent=Q.q; h.tabIndex=-1; c.appendChild(h); try{ h.focus({preventScroll:true}); }catch(e){} if(Q.why){ var w=document.createElement('div'); w.className='why'; w.textContent=(Q.count?Q.why.replace(/\.$/,''):Q.why)+(Q.count?' · '+((brief()[Q.key]||[]).length)+' of '+Q.multi+' chosen':''); c.appendChild(w); }
     var B=brief(), body=document.createElement('div'); c.appendChild(body);
     if(Q.kind==='city')cityUI(body); else if(Q.kind==='compass')compassUI(body); else if(Q.kind==='sun')sunUI(body,Q); else if(Q.kind==='style')styleUI(body); else if(Q.kind==='roles')rolesUI(body); else if(Q.kind==='check')checkUI(body); else if(Q.kind==='layout')layoutUI(body);
     else { var o=document.createElement('div'); o.className='opts'+(Q.big?' big':''); body.appendChild(o); var cur=Q.key?B[Q.key]:null;
@@ -1099,20 +1104,23 @@ footer .credits{font-size:12px}
   $('checkclose').addEventListener('click',function(){ $('checkdlg').close(); });
   window.addEventListener('message',function(e){ if(e.source!==$('checkframe').contentWindow||!e.data||!e.data.checkDraft)return; draft=e.data.checkDraft; });
   // ---------- 4 · the design, built from the answers
-  async function finish(){ sunpath(false); sayCap(''); INROOM=false; LASTP=null; A.changing=false; await syncLayout(); $('qcard').hidden=true; flow('design'); $('eyeb').textContent='Your design'; $('log').textContent='';
-    await build(true); if(!site||!site.index)return; showDone(); await photos(); }
+  var LOOKED='';
+  async function finish(){ sunpath(false); sayCap(''); INROOM=false; LASTP=null; A.changing=false; await syncLayout(); LOOKED=await lastLook(); $('qcard').hidden=true; flow('design'); $('eyeb').textContent='Your design'; $('log').textContent='';
+    lived(LOOKED); await build(true); lived(''); if(!site||!site.index)return; showDone(); await photos(); }
+  // while the home is built, keep the 3D they were just looking at in view, not the bare drawing again
+  function lived(u){ var v=$('veil'); v.classList.toggle('lived',!!u); v.style.backgroundImage=u?'url('+u+')':''; }
   // the photographs: the 3D, in the frame, visits the whole home, each room and the garden at a kind hour and sends each
   // picture back; they are kept with the site (site/renders), and the home page is made again around them
   function photos(){ var fr=$('siteframe'), shots=[], box=$('shots'), sy=$('shotsay'); box.innerHTML=''; box.hidden=false; sy.hidden=false; sy.textContent='Getting the first room ready…'; var dq=$('donecard').querySelector('.q'); dq.textContent='Almost ready: photographing your rooms'; $('donesub').textContent='One photograph of each room, a few seconds each. The 3D is yours to walk through as soon as they are done.';
     [].forEach.call(document.querySelectorAll('#seg button'),function(x){ x.setAttribute('aria-pressed',x.getAttribute('data-p')==='3d'?'true':'false'); });
-    $('devimg').removeAttribute('src'); $('dev').style.backgroundImage=''; $('devsay').textContent='Setting up the lights…'; $('dev').hidden=false;   /* while the camera works, each photograph shows as it comes out */
+    $('devimg').removeAttribute('src'); $('dev').style.backgroundImage=LOOKED?'url('+LOOKED+')':''; $('devsay').textContent='Setting up the lights…'; $('dev').hidden=false; $('donecard').classList.add('busy');   /* while the camera works, each photograph shows as it comes out */
     return new Promise(function(ok){ var t=setTimeout(fin,240000);
       function h(e){ if(e.source!==fr.contentWindow||!e.data)return; var d=e.data; if(d.studio==='rendering'){ clearTimeout(t); t=setTimeout(fin,120000); }   // each picture has its own time
         if(d.studioReady){ fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000},'*'); return; }
         if(d.studio==='rendering'){ sy.textContent='Photographing '+(d.name||'a room')+' · '+(d.i+1)+' of '+d.n; $('devsay').textContent=(d.name||'A room').replace(/^./,function(c){ return c.toUpperCase(); })+' · '+(d.i+1)+' of '+d.n; if(!d.url)return; shots.push(d); (function(im){ if(im.src)$('dev').style.backgroundImage='url('+im.src+')'; im.src=d.url; im.classList.remove('in'); void im.offsetWidth; im.classList.add('in'); })($('devimg'));
           var f=document.createElement('figure'), im=new Image(); im.src=d.url; im.alt=d.name; var c=document.createElement('figcaption'); c.textContent=d.name.charAt(0).toUpperCase()+d.name.slice(1); f.appendChild(im); f.appendChild(c); box.appendChild(f); (function(k){ f.addEventListener('click',function(){ if(!furnishing)reveal(k); }); })(d.k); }
         if(d.studio==='rendered')fin(); }
-      async function fin(){ clearTimeout(t); window.removeEventListener('message',h); $('dev').hidden=true; furnishing=false; dq.textContent='Your design is ready'; $('donesub').textContent=doneSum(shots.length);
+      async function fin(){ clearTimeout(t); window.removeEventListener('message',h); $('dev').hidden=true; $('donecard').classList.remove('busy'); if(!WIDE.matches)document.querySelector('#donecard .decided').open=false; furnishing=false; dq.textContent='Your design is ready'; $('donesub').textContent=doneSum(shots.length);
         try{ if(shots.length){ py.FS.mkdirTree('/app/site/renders'); var used={}, idx=[];
             shots.forEach(function(d){ var b=(d.name||d.k).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||d.k, n=b, j=2; while(used[n])n=b+'-'+(j++); used[n]=1;
               var raw=atob(d.url.slice(d.url.indexOf(',')+1)), u=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);

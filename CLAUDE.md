@@ -92,6 +92,12 @@ When the owner asks for this (or anything like it), go through these steps in or
   `only` are furnished again and the camera goes to `see`; the 3D replies `answered` with the pieces. `brief.truly`
   corrects each room's sentence to what was really placed, and `brief.because` pairs what the owner said with what was
   done; the done card, the reveal and the home page all use them. Never state a piece that is not in the list.
+- **Talk between the studio and the 3D while a question is open.** `{studio:'quiet', on}` hides the 3D's tools so the picture is alone
+  (`.quiet` in `viewer.html`: add any new overlay there). `{studio:'snap'}` answers `snapped` with the picture on screen; the
+  studio keeps it behind the building steps and the first photographs (`lastLook`, `lived`), so the home never disappears.
+  On phones `cardInView` puts each question's heading just under the picture.
+- **Photographs, the details.** Mirrors take the room's exposure (`mirrored`), very bright things lose their colour in
+  `phDev`, and halls are not photographed. `3d.html` is a full document with a viewport line; without it phones lay it out 980 px wide.
 - **Where the 3D opens:** `opens` in the scene (a view's name), else the main door; studio homes open from above.
 - **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its
   photographs, or the front page shows an older design than the studio makes. Then `python3 tools/example/make_hero.py` redraws the
