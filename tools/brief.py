@@ -125,8 +125,9 @@ def plan(rooms, brief):
             why[n] = {'desk': 'the main bedroom, with a desk to work at', 'read': 'the main bedroom, with a quiet reading corner',
                       'dresser': 'the main bedroom, with a dresser'}[s]
         elif k == 'kids':
-            s = 'bunk' if (shared or 'play' in pri) and not (ages and all(a == 'teen' for a in ages)) else 'beds'
-            why[n] = 'bunk beds and a play corner: the floor stays free' if s == 'bunk' else why.get(n, 'the children\'s room')
+            # an upper bunk is for children of six and over: only when every child sharing is known to be old enough
+            s = 'bunk' if (shared or 'play' in pri) and ages and all(a in ('school', 'teen') for a in ages) and 'school' in ages else 'trundle' if shared and r['area'] < 12.5 else 'beds'
+            why[n] = 'bunk beds and a play corner: the floor stays free' if s == 'bunk' else 'two low beds, one sliding under the other by day' if s == 'trundle' else why.get(n, 'the children\'s room')
         elif k == 'office':
             s = 'two' if work == 'two' else 'desk'
         elif k == 'bed':
@@ -206,7 +207,7 @@ def truly(plan, rooms, pieces):
             why[n] = 'the main bedroom' + (', with a desk to work at' if desk else ', with a quiet reading corner' if arms else ', with a dresser' if c.get('dresser') else '')
         elif k == 'kids':
             beds = n_of(c, 'bedS', 'bedKid')
-            why[n] = ('a bunk bed, so the floor stays free to play' if c.get('bunk') else f"{some(beds, 'bed')} for the children" if beds else "the children's room") + (', and a desk for homework' if c.get('kdesk') else '')
+            why[n] = ('a bunk bed, so the floor stays free to play' if c.get('bunk') else 'two low beds, one sliding under the other so the floor is free to play' if c.get('bedT') else f"{some(beds, 'bed')} for the children" if beds else "the children's room") + (', and a desk for homework' if c.get('kdesk') else '')
         elif k == 'dining':
             seats, rnd = seats_at(c), n_of(c, 'dtR')
             if seats:
@@ -237,7 +238,7 @@ def because(rooms, brief, plan, pieces):
     k = where('kids', 'nursery')
     if kids and k:
         c, ages = at[k], [dict(CHOICES['ages']).get(a, '').lower() for a in b.get('ages') or []]
-        did = ('A bunk bed, so the floor stays free to play' if c.get('bunk') else 'A cot, with a chair beside it' if c.get('cot') and c.get('nursing') else 'A cot' if c.get('cot') else
+        did = ('A bunk bed, so the floor stays free to play' if c.get('bunk') else 'Two low beds, one sliding under the other so the floor is free to play' if c.get('bedT') else 'A cot, with a chair beside it' if c.get('cot') and c.get('nursing') else 'A cot' if c.get('cot') else
                f"{some(n_of(c, 'bedS', 'bedKid'), 'bed').capitalize()} of their own" if n_of(c, 'bedS', 'bedKid') else '')
         if did:
             out.append({'you': {1: 'You have a child', 2: 'You have two children'}.get(kids, 'You have three children or more'), 'did': did + (', and a desk for homework' if c.get('kdesk') else ''), 'room': k})
