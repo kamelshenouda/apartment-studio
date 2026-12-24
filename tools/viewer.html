@@ -46,6 +46,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--disp
 /* controls sit lighter on the glass */
 .panel .views button:not([aria-pressed="true"]),.panel .seg button:not([aria-pressed="true"]),.panel .seg select,.panel #sunplay:not([aria-pressed="true"]){background:var(--btn);border-color:var(--btn-line)}
 .panel h1{margin:0;font-weight:800;font-stretch:80%;font-size:30px;line-height:1.05}
+.eyebrow a{color:var(--accent);text-decoration:none;font-weight:600} .eyebrow a:hover{text-decoration:underline}
 .eyebrow{font:500 11px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .grp{display:grid;gap:8px}
 .grp h2{margin:0;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -798,7 +799,7 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
     </div>
     <div class="phv" id="phv" hidden><img id="phvold" alt=""><img id="phvnew" alt="A photograph of this view"><div class="phvbar" id="phvbar"><span id="phvsay" role="status"></span><i class="phvp" id="phvp" aria-hidden="true"><b></b></i><button type="button" id="phvsave" hidden>Save it</button><button type="button" id="phvx">Stop</button></div></div>
     <div class="zoomui" role="group" aria-label="Zoom">
-      <button type="button" class="home" id="zhome" title="Stand at the main door at true size (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.2l7-1v14.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r=".9" fill="currentColor"/><path d="M1.5 14.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="zhl">At the door · 1:1</span></button>
+      <button type="button" class="home" id="zhome" title="Stand at the main door at true size (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.2l7-1v14.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r=".9" fill="currentColor"/><path d="M1.5 14.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="zhl">Start at the front door</span></button>
       <button type="button" class="home photo" id="zphoto" title="A photograph of exactly what you see, with real light (C)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.5h3.2l1.4-2.2h5.8l1.4 2.2h3.2v9.2h-15z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10.8" r="2.9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="zhl">Photograph this</span></button>
       <button type="button" id="zmeas" aria-pressed="false" aria-label="Tape measure" title="Tape measure (M): click two points"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="6" width="17" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6v3.5M8 6v2M11 6v3.5M14 6v2" stroke="currentColor" stroke-width="1.3"/></svg></button>
       <button type="button" id="zlbl" aria-pressed="true" aria-label="Room names" title="Room names on or off (N)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 4.5h9.2l5.8 5.5-5.8 5.5H2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.3" fill="currentColor"/></svg></button>
@@ -2642,6 +2643,7 @@ function setKey(key,val,user){
 });
 press('wm',state.wm); press('cut',state.cut); press('look',state.look); press('pl',state.pl); press('rn',state.rn);
 function rnToggle(){ var was=state.rn, v=was==='off'?'fit':'off'; setKey('rn',v,true); if(typeof toast==='function')toast('N','Room names: '+(v==='off'?'off':'on')); }
+if(/^http/.test(location.protocol)&&window.parent===window&&!window.claude){ var phm=document.querySelector('.phead .eyebrow'), pha=document.createElement('a'); pha.href='index.html'; pha.textContent='\u2190 Home page'; phm.textContent=''; phm.appendChild(pha); }   // on its own website the 3D leads back to the home page (the studio's frame and an artifact have none)
 (function(){ var zb=document.getElementById('zlbl'); if(zb){ zb.setAttribute('aria-pressed',state.rn==='off'?'false':'true'); zb.addEventListener('click',rnToggle); } })();
 // ---- Sound (off until switched on, which is also what lets a browser play it): an ambience made here with the Web
 // Audio API, no recordings. Wind in the planting (filtered noise that swells), birds by day (busiest after sunrise and
@@ -3233,10 +3235,10 @@ function hud(){
   var v=controls.target.clone().sub(camera.position), L=v.length()||1;
   z11.hidden=!(mode==='eye'&&Math.abs(EYEZ-1)>0.02);
   if(mode==='eye'){ hudZoom.textContent=zoomX(); hudZl.textContent=EYEZ>0.98&&EYEZ<1.02?' true size':' zoom'; }
-  else { hudZoom.textContent='Overview'; hudZl.textContent=' · '+Math.round(L)+' m away'; }
+  else { hudZoom.textContent='From above'; hudZl.textContent=''; }
   var b=((SITE.facing+Math.atan2(v.x,-v.z)*180/Math.PI)%360+360)%360, tilt=Math.round(Math.asin(v.y/L)*180/Math.PI);
   var t=Math.abs(tilt)<3?' · level':' · '+Math.abs(tilt)+'° '+(tilt<0?'down':'up');
-  hudHead.textContent='Facing '+compass(b)+t; hudHead.title='Facing '+compass(b)+', '+Math.round(b)+'° from north';
+  hudHead.textContent='Facing '+compass(b); hudHead.title='Facing '+compass(b)+', '+Math.round(b)+'° from north'+t;
   var here='';
   if(mode==='eye'){ var rmh=roomAt(camera.position.x/S,camera.position.z/S), ok=OPEN_SITE&&!rmh?1-.3*DAY:1; if(Math.abs(ok-OUTK)>.004){ OUTK+=(ok-OUTK)*.2; renderer.toneMappingExposure=EXPO0*OUTK; dirty=true; } here=rmh?rmh.n.split(' · ')[0]+' · '+rmh.d+' m':inPoly(camera.position.x/S,camera.position.z/S,SCENE.garden)?'Garden':''; }
   hudRoom.textContent=here; hudRoom.hidden=!here;
@@ -3315,7 +3317,7 @@ function pickAt(cx,cy){
   if(hit.object.userData.lx){ lightCard(hit.object.userData,hit.point); return; }
   if(floors.indexOf(hit.object)>-1){
     var rm=roomAt(x,y);
-    if(rm){ var a=(rm.r[2]-rm.r[0])*(rm.r[3]-rm.r[1])/1e4; showCard(rm.n,[rm.d+' m inside the walls','About '+a.toFixed(1)+' m² · ceiling 2.80 m'],null,hit.point); }
+    if(rm){ var a=(rm.r[2]-rm.r[0])*(rm.r[3]-rm.r[1])/1e4; showCard(rm.n,[rm.d+' m inside the walls','About '+a.toFixed(1)+' m² · ceiling '+CEIL_M.toFixed(2)+' m'],null,hit.point); }
     else if(inPoly(x,y,SCENE.garden)) showCard('Garden',['About '+Math.round(polyArea(SCENE.garden)/1e4)+' m² · lawn, terrace and planting'],null,hit.point);
     else clearCard();
     return;
@@ -3744,10 +3746,10 @@ function groveMake(){
 }
 // blades of grass over the lawn, for the garden's photograph only
 function lawnMake(){
-  var G=SCENE.garden; if(!G||G.length<3||!OPEN_SITE)return null; var b=[1e9,1e9,-1e9,-1e9]; G.forEach(function(q){ b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])]; });
+  var G=SCENE.garden, TR=fList().filter(function(p){ return p.t==='terr'&&!p.gone; }).map(fFoot); if(!G||G.length<3||!OPEN_SITE)return null; var b=[1e9,1e9,-1e9,-1e9]; G.forEach(function(q){ b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])]; });
   var pos=[], nor=[], i, j; for(i=0;i<16;i++){ var a=rnd(i+3)*6.28, o=rnd(i+9)*5.2, h=2.6+rnd(i+17)*2.6, l=rnd(i+23)*2.6, a2=rnd(i+31)*6.28, w=.32, x=Math.cos(a)*o, y=Math.sin(a)*o, dx=Math.cos(a2), dy=Math.sin(a2); pos.push((x-dy*w)*S,0,(y+dx*w)*S,(x+dy*w)*S,0,(y-dx*w)*S,(x+dx*l)*S,h*S,(y+dy*l)*S); for(j=0;j<3;j++)nor.push(dx*.25,1,dy*.25); }
   var g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); var L=[], st=Math.max(7,Math.sqrt((b[2]-b[0])*(b[3]-b[1])/26000));
-  for(var y=b[1];y<b[3];y+=st)for(var x=b[0];x<b[2];x+=st){ var k=L.length, px=x+(rnd(k*3+1)-.5)*st, py=y+(rnd(k*5+2)-.5)*st; if(inPoly(px,py,G))L.push([px,py]); else rnd(k); }
+  for(var y=b[1];y<b[3];y+=st)for(var x=b[0];x<b[2];x+=st){ var k=L.length, px=x+(rnd(k*3+1)-.5)*st, py=y+(rnd(k*5+2)-.5)*st; if(inPoly(px,py,G)&&!TR.some(function(t){ return px>t[0]-6&&px<t[3]+6&&py>t[1]-6&&py<t[4]+6; }))L.push([px,py]); else rnd(k); }
   var im=new T.InstancedMesh(g,std({color:0xFFFFFF,roughness:.9,side:T.DoubleSide}),L.length), O=new T.Object3D(), c=new T.Color(); L.forEach(function(q,j){ O.position.copy(P(q[0],q[1],.4)); O.rotation.y=rnd(j+5)*6.28; O.scale.setScalar(.75+rnd(j+77)*.6); O.updateMatrix(); im.setMatrixAt(j,O.matrix); im.setColorAt(j,c.setHSL(.225+rnd(j+61)*.045,.3+rnd(j+71)*.12,.31+rnd(j+81)*.13)); });
   im.receiveShadow=true; im.computeBoundingSphere(); im.raycast=function(){}; im.userData={grove:1}; scene.add(im); return im; }
 function dressWindows(){
@@ -4206,7 +4208,7 @@ function finStyleDesign(S){ if(!S)return; Object.keys(FIN_T).forEach(function(t)
 if(FIN_ON&&STY){ finStyleDesign(STY); Object.keys(FIN_T).forEach(function(t){ finApply(t,t+':design'); }); if(STY.fl&&state.fl!==STY.fl&&!SHARE){ state.fl=STY.fl; } }
 function finStyle(id){ var S=(ALL.styles||[]).filter(function(q){ return q.id===id; })[0]; if(!S)return; var was=finState();     // a whole style on trial: every surface and the kind of floor
   Object.keys(FIN_T).forEach(function(t){ var sid=S.fin[t]; if(!FIN_BY[sid])return; if(STY&&STY.id===id)delete FIN[t]; else FIN[t]=sid; finApply(t,finCur(t)); });
-  if(S.fl&&state.fl!==S.fl){ setKey('fl',S.fl,true); applyState(); } finSave(); finUI(); finHis('Style: '+S.n,was); toast('',S.n+(STY&&STY.id===id?' (the design)':' on trial')+'. Back to the design restores '+(STY?STY.n:'yours')+'.'); }
+  if(S.fl&&state.fl!==S.fl){ setKey('fl',S.fl,true); applyState(); } finSave(); finUI(); finHis('Style: '+S.n,was); if(!ALL.inStudio)toast('',S.n+(STY&&STY.id===id?' (the design)':' on trial')+'. Back to the design restores '+(STY?STY.n:'yours')+'.'); }
 if(FIN_ON)Object.keys(FIN).forEach(function(t){ if(FIN_T[t])finApply(t,finCur(t)); });   // what was tried in this browser before
 
 // swatches: a crop of each sample at its tint, for the cards, the tray and the labels on the model
@@ -4798,7 +4800,7 @@ function peDraw(){ if(!PE.on)return; var T=peT(), r=peSvg.getBoundingClientRect(
   if(PE.furn!==false)peGroups(LAYOUT).forEach(function(gr){ if(GS[gr.s]||!pfGroupOn(ONS,gr))return; var b=peGroupBox(T,gr), mv=T.shift[gr.s]&&(T.shift[gr.s][0]||T.shift[gr.s][1]);
     el('rect',{x:b[0],y:b[1],width:b[3]-b[0],height:b[4]-b[1],class:'pe-furn'+(mv?' mv':'')},g); });
   if(PE.furn!==false&&PE.hovDz!=null&&!PE.drag){ var hz=pfDzBox(T,PE.hovDz); if(hz)el('rect',{x:hz[0],y:hz[1],width:hz[2]-hz[0],height:hz[3]-hz[1],class:'pe-dzh'},g); }   // a design piece under the pointer: it can be picked
-  if(PE.furn!==false)fList().forEach(function(pc){ if(pc.gone||!FDEF[pc.t])return; var D=fDim(pc), sel=pfSelIds().indexOf(pc.id)>-1, dz=pc.t.charAt(0)==='@';   // the pieces placed from the catalogue, and the design's pieces taken out
+  if(PE.furn!==false)fList().slice().sort(function(a,b){ return (b.t==='terr')-(a.t==='terr'); }).forEach(function(pc){ if(pc.gone||!FDEF[pc.t])return; var D=fDim(pc), sel=pfSelIds().indexOf(pc.id)>-1, dz=pc.t.charAt(0)==='@';   // the pieces placed from the catalogue, and the design's pieces taken out
     var bad=fBlocks(pc)&&pfGaps(T,pc).over.length>0;          // a piece on something else is red where it stands
     var pg=el('g',{transform:'translate('+pc.x+' '+pc.y+') rotate('+(pc.r||0)+')',class:'pe-pc'+(dz?' dz':'')+(sel?' on':'')+(bad?' bad':'')+(!sel&&PE.hovPc===pc.id?' hov':''),'data-pc':pc.id},g);
     pg.innerHTML=fSym(D,pc.t); el('rect',{x:-D.w/2,y:-D.d/2,width:D.w,height:D.d,class:'pe-hit','data-pc':pc.id},pg); });
@@ -4827,7 +4829,7 @@ function peDraw(){ if(!PE.on)return; var T=peT(), r=peSvg.getBoundingClientRect(
     if((FR.prop.md||FR.mode)==='replace'){ peGroups(LAYOUT).forEach(function(gr){ if(!FX.clr.s[gr.s]||GS[gr.s])return; var b=peGroupBox(T,gr), cx=(b[0]+b[3])/2, cy=(b[1]+b[4])/2; if(cx>FRr[0]&&cx<FRr[2]&&cy>FRr[1]&&cy<FRr[3])el('rect',{x:b[0],y:b[1],width:b[3]-b[0],height:b[4]-b[1],class:'pe-out'},g); });
       fList().forEach(function(q){ if(q.t.charAt(0)!=='@'&&q.x>FRr[0]&&q.x<FRr[2]&&q.y>FRr[1]&&q.y<FRr[3]){ var f=fFoot(q); el('rect',{x:f[0],y:f[1],width:f[3]-f[0],height:f[4]-f[1],class:'pe-out'},g); } }); }
     FX.placed.forEach(function(e){ e.z.forEach(function(Z){ el('rect',{x:Z[0],y:Z[1],width:Z[2]-Z[0],height:Z[3]-Z[1],class:'pe-zone'},g); }); });
-    FR.prop.pieces.forEach(function(q){ var pg2=el('g',{transform:'translate('+q.x+' '+q.y+') rotate('+q.r+')',class:'pe-pc ghost prop'},g); pg2.innerHTML=fSym(FDEF[q.t],q.t); }); }
+    FR.prop.pieces.forEach(function(q){ var pg2=el('g',{transform:'translate('+q.x+' '+q.y+') rotate('+q.r+')',class:'pe-pc ghost prop'},g); pg2.innerHTML=fSym(fDim(q),q.t); }); }
   if(PE.place&&PE.placeAt&&FDEF[PE.place.t]){ var gq=pfGhost(T); if(gq){ var GD=fDim(gq), gg=el('g',{transform:'translate('+gq.x+' '+gq.y+') rotate('+gq.r+')',class:'pe-pc ghost'},g); gg.innerHTML=fSym(GD,gq.t); } }
   if(peHas(LAYOUT))P.lines.forEach(function(L0){ var b=peLineRect(L0), cov=0;   // the design's walls, where they were
     T.lines.forEach(function(q){ if(q.o===L0.o&&q.c[0]===L0.c[0]&&q.c[1]===L0.c[1])cov+=Math.max(0,Math.min(q.a[1],L0.a[1])-Math.max(q.a[0],L0.a[0])); });
@@ -6405,7 +6407,9 @@ function studioRenders(o){
   var HOURS={living:16,reception:16,recdin:16,open:16,dining:13,kitchen:11,master:9.5,bed:9.5,kids:10,nursery:10,office:10.5,bath:11,dressing:11,entry:12};
   (SCENE.rooms||[]).forEach(function(r,i){ if(!r.r||!VIEWS['room'+i])return; var a=(r.r[2]-r.r[0])*(r.r[3]-r.r[1])/1e4, t=roles[r.n]||pfType(r.n);
     if(a<(t==='bath'?4:6)||/^(corridor|entry|store|wc|laundry|nanny|outdoor)$/.test(t||'')||!t&&a<9)return;
-    list.push({k:'room'+i,n:r.n,t:t,h:HOURS[t]||11,a:a}); });
+    list.push({k:'room'+i,n:r.n,t:t,h:HOURS[t]||11,a:a});
+    if(/^(living|reception|recdin|open)$/.test(t||'')){ var tb=0, sf=0; fList().forEach(function(p){ if(p.gone||p.x<r.r[0]||p.x>r.r[2]||p.y<r.r[1]||p.y>r.r[3])return; var D=fDim(p); if(/^tableR?$/.test(D.m)&&D.h>65&&D.w>=110)tb++; if(/^(sofa|corner)$/.test(D.m))sf++; });
+      if(tb&&sf)list.push({k:'room'+i+'t',go:'room'+i,n:'The dining table',t:'dining',h:HOURS.dining,a:a*.6,want:/^tableR?$/}); } });   // the table in a living room gets a photograph of its own
   if(list.length>11)list=list.slice(0,1).concat(list.slice(1).sort(function(p,q){ return q.a-p.a; }).slice(0,10));
   if(VIEWS.garden)list.push({k:'garden',n:'The garden',h:17});
   if(o.only)list=list.filter(function(v){ return o.only.indexOf(v.k)>-1; });
@@ -6425,7 +6429,7 @@ function studioRenders(o){
       if(!was.clean)document.documentElement.classList.remove('clean'); if(state.d!==was.d){ setKey('d',was.d,true); applyState(); } if(was.st){ setKey('st',was.st,true); applyState(); fSync(); } setKey('cut',was.cut,true); setKey('wm',was.wm,true); applyState(); setHour(was.h); goto('overview'); dirty=true;
       window.parent.postMessage({studio:'rendered',n:list.length},'*'); return; }
     phModel(false); var v=list[i], sect=v.k==='overview'; if(sect!==(state.cut==='cut'&&state.wm==='solid')){ setKey('cut',sect?'cut':was.cut,true); setKey('wm',sect?'solid':was.wm,true); applyState(); }   // the whole home is photographed as a model: solid walls, cut at 1.25 m
-    try{ goto(v.k,1); if(anim){ camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null; }
+    try{ goto(v.go||v.k,1); if(anim){ camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null; }
       if(mode==='eye'){   // as an architectural photographer: a wide lens, the camera at 1.3 m, tilted only a little down
         var p=camera.position, d=controls.target.clone().sub(p); d.y=0; if(d.lengthSq()<1e-9)d.set(1,0,0); d.normalize();
         if(v.k==='garden'&&SCENE.garden&&SCENE.garden.length>2){   // from the garden's far corner, across it and back at the home
@@ -6441,7 +6445,7 @@ function studioRenders(o){
           for(var st=5;st<=400;st+=5){ var qx=px+bx*st, qy=py+by*st; if(qx<rr[0]+25||qx>rr[2]-25||qy<rr[1]+25||qy>rr[3]-25)break;
             if(tall.some(function(f){ return qx>f[0]-20&&qx<f[3]+20&&qy>f[1]-20&&qy<f[4]+20; }))break; back=st; }
           if(back>0){ p.x+=bx*back*S; p.z+=by*back*S; } }
-        var spot=!plain&&rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H,{kids:/^(bunk|bed|cot|deskL|table)$/,nursery:/^(cot|bed)$/,bath:/^(bath|vanity|shower)$/,kitchen:/^(hob|sink|island|fridge|ovens|table)$/,master:/^bed$/,bed:/^bed$/}[v.t]):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; controls.target.copy(p).addScaledVector(spot.f,.05); v.spot=spot; }
+        var spot=!plain&&rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H,v.want||{kids:/^(bunk|bed|cot|deskL|table)$/,nursery:/^(cot|bed)$/,bath:/^(bath|vanity|shower)$/,kitchen:/^(hob|sink|island|fridge|ovens|table)$/,master:/^bed$/,bed:/^bed$/}[v.t]):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; controls.target.copy(p).addScaledVector(spot.f,.05); v.spot=spot; }
         PHOTO={hf:(spot&&!o.lens?spot.lens:o.lens||(small||v.t==='bath'||v.t==='entry'?80:plain?76:70))*Math.PI/180,ar:W/H}; setEyeFov(); }
       else { PHOTO=null; var ov=camera.position.clone().sub(controls.target), ol=ov.length(), oh=Math.hypot(ov.x,ov.z)||1, oe=54*Math.PI/180; ov.set(ov.x/oh*Math.cos(oe),Math.sin(oe),ov.z/oh*Math.cos(oe));
         PHOTO={hf:40*Math.PI/180,ar:W/H}; setEyeFov(); var ow=Math.min(1,W/H/camera.aspect), oq=Math.min(1,camera.aspect*H/W), ob=homeBox(), op=[[ob[0],ob[1]],[ob[2],ob[1]],[ob[0],ob[3]],[ob[2],ob[3]]].concat(SCENE.garden||[]), ot=controls.target, ou=[1e9,1e9,-1e9,-1e9];
@@ -6624,11 +6628,11 @@ function studioOptions(o){
   return out; }
 window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio||ev.source!==window.parent)return;   // the studio, around this page
   if(d.studio==='style'&&typeof finStyle==='function'){ finStyle(d.id); return; }
-  if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }
+  if(d.studio==='view'){ try{ goto((d.v||'overview').replace(/^(room\d+)t$/,'$1')); }catch(e){} return; }
   if(d.studio==='answer'){   // an answer just given: the rooms it changes are furnished again, and the camera goes to see it
-    if(d.plan)ALL.brief=Object.assign({},ALL.brief||{},d.plan); try{ if(d.only&&d.only.length){ pfAutoAll(d.only); pfSettle(); fSave(); fSync(); } }catch(e){}
+    if(d.plan)ALL.brief=Object.assign({},ALL.brief||{},d.plan); var dw=d.see&&d.see!=='overview'&&d.see!=='garden'?'closed':'open'; if(state.d!==dw){ setKey('d',dw,true); applyState(); }   /* in a room, no open door stands in the picture */ try{ if(d.only&&d.only.length){ pfAutoAll(d.only); pfSettle(); fSave(); fSync(); } }catch(e){}
     var ai=-1; (SCENE.rooms||[]).forEach(function(r,i){ if(r.n===d.see)ai=i; }); try{ var sp=ai>-1&&VIEWS['room'+ai]?phSpotFor(SCENE.rooms[ai],phSolids(),1.5,d.want?new RegExp('^('+d.want+')$'):null):null;
-      if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x,sp.y,140],look:[sp.x+sp.f.x*300,sp.y+sp.f.z*300,115]}; goto('answer'); EYEZ=EYEZ0*1.25; setEyeFov(); dirty=true; } else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
+      if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x,sp.y,140],look:[sp.x+sp.f.x*300,sp.y+sp.f.z*300,115]}; var ce=renderer.domElement; ce.style.transition='opacity .22s'; ce.style.opacity='0'; setTimeout(function(){ goto('answer',1); EYEZ=EYEZ0*1.25; setEyeFov(); dirty=true; setTimeout(function(){ ce.style.opacity=''; },120); },230); }   /* room to room is a cut, softly, never a flight through the walls */ else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
     window.parent.postMessage({studio:'answered',see:d.see,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0}; })))},'*'); return; }
   if(d.studio==='sunpath'){ setKey('sp',d.on?'on':'off'); applyState(); dirty=true; return; }   // the studio shows the sun's path only when it asks about the sun
   if(d.studio==='inset'){ window.APT_RIN=Math.max(0,+d.right||0); appEl.style.setProperty('--rin',window.APT_RIN+'px'); appEl.style.setProperty('--rint',Math.max(window.APT_RIN,+d.top||0)+'px'); resize(); dirty=true; return; }   // the studio's floating card covers this much of the right

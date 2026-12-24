@@ -122,16 +122,18 @@ footer{font-size:13px;color:var(--muted)}
 .viewer{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--sheet));color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
 .rl,.rdim,.ra{paint-order:stroke;stroke:var(--sheet);stroke-width:6px;stroke-linejoin:round}
-.rl{font-size:calc(21px * var(--lk,1))} .rdim{font-size:calc(15px * var(--lk,1))}
-.stage[data-zoom="1"] svg{max-height:calc(80vh - 90px)}
+.rl{font-size:calc(21px * var(--lk,1))} .rdim{font-size:calc(17px * var(--lk,1))}
+.stage[data-zoom="1"] svg{max-height:calc(100vh - 110px)}
 tfoot td{font-weight:600;border-top:1px solid var(--line)}
 th.grp{text-align:center;border-bottom:1px solid var(--line)}
 .sp-jun.sp-h{fill:#B5651A} .sp-mar.sp-h{fill:#8A7A1C}
 .spcap{max-width:46ch;margin-top:8px}
+.rdim{transform:translateY(calc((var(--lk,1) - 1) * 15px))}
 @media (min-width:761px){ .cols{grid-template-columns:minmax(0,2fr) minmax(0,3fr)} .sunbox{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)} }
 .hint a{color:var(--accent)}
 @media (max-width:760px){
-  .states{flex-wrap:wrap!important;overflow:visible!important;gap:8px 14px!important}
+  .viewer{display:flex;flex-direction:column} .stage{order:-1}   /* the plan first, its switches under it */
+  .states{flex-wrap:wrap!important;overflow:visible!important;gap:8px 14px!important;border-top:1px solid var(--line);border-bottom:0}
   .ow td{display:block;border:0;padding:2px 12px} .ow thead{display:none} .ow tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
   .ow td[data-l]::before{content:attr(data-l) " ";color:var(--muted)} .ow tr td:nth-child(-n+2){display:inline-block;font-weight:600;padding-right:0}
 }
@@ -195,7 +197,10 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
     if(k==='zoom'){ var cx=(stage.scrollLeft+stage.clientWidth/2)/Math.max(1,stage.scrollWidth), cy=(stage.scrollTop+stage.clientHeight/2)/Math.max(1,stage.scrollHeight); stage.dataset.zoom=v; requestAnimationFrame(function(){ stage.scrollLeft=cx*stage.scrollWidth-stage.clientWidth/2; stage.scrollTop=cy*stage.scrollHeight-stage.clientHeight/2; fit(); }); }   // zoom in where she is looking, not the top corner
     try{ localStorage.setItem('plan-'+k,v); }catch(e){}
   }
-  function fit(){ var sv=stage.querySelector('svg'); if(!sv||!sv.viewBox||!sv.viewBox.baseVal)return; var k=sv.getBoundingClientRect().width/sv.viewBox.baseVal.width; if(!k)return; stage.style.setProperty('--lk',Math.max(1,10.5/(21*k)).toFixed(3)); }   // room names never smaller than about 10.5 px on screen
+  function fit(){ var sv=stage.querySelector('svg'); if(!sv||!sv.viewBox||!sv.viewBox.baseVal)return; var k=sv.getBoundingClientRect().width/sv.viewBox.baseVal.width; if(!k)return; stage.style.setProperty('--lk',Math.max(1,12.5/(21*k)).toFixed(3));   // room names about 12.5 px on screen at least
+    var L=[].slice.call(sv.querySelectorAll('.rl')).filter(function(t){ return t.getClientRects().length; }); L.forEach(function(t){ t.style.fontSize=''; });   // two names that would touch: both a little smaller
+    for(var n=0;n<6;n++){ var B=L.map(function(t){ return t.getBoundingClientRect(); }), hit={}; B.forEach(function(a,i){ B.forEach(function(b,j){ if(j>i&&a.left<b.right+5&&b.left<a.right+5&&a.top<b.bottom&&b.top<a.bottom)hit[i]=hit[j]=1; }); });
+      var H=Object.keys(hit); if(!H.length)break; H.forEach(function(i){ L[i].style.fontSize=(parseFloat(getComputedStyle(L[i]).fontSize)*.93).toFixed(2)+'px'; }); } }
   addEventListener('resize',fit); setTimeout(fit,50);
   [].forEach.call(document.querySelectorAll('.seg'),function(seg){
     seg.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b)set(seg.dataset.k,b.dataset.v); });

@@ -127,6 +127,14 @@ When the owner asks for this (or anything like it), go through these steps in or
   photographs, or the front page shows an older design than the studio makes. Then `python3 tools/example/make_hero.py` redraws the
   front page's picture (the living room as a drawing that turns into its photograph, and the plan it came from).
 
+- **What a home gets** (24 Dec 2026): a living room has one thing to look at (`focal`: a TV unit opposite the sofa, else at the nearer end); a
+  kitchen of 12 m² or more gets a breakfast table (`pfBreakfast`); garden sets stand on paving (`terr`, which keeps its own `w`, `d`, lies under
+  everything in the plan and grows no grass). Two children under 6 never get a bunk: two beds, or a bed with a pull-out bed (`bedT`, set `trundle`)
+  when the room is under 12.5 m². Eight prints (`fArt`) take turns; televisions show a landscape (`fHills`).
+- **The questions' camera**: `seeOf` names the room an answer or a question is about, `WANT` the pieces, `lookNext` moves on to the open question's
+  room once the answer has been seen. Between rooms it is a soft cut, doors shut. `qTotal` counts the two questions about children from the start, so the
+  end never moves away. The style cards are photographs of the example's living room (`tools/studio/styles/<id>.jpg`): retake them if a style changes.
+- **The living room's dining table** has a photograph of its own (`room0t`: view `room0`, `want` the table).
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

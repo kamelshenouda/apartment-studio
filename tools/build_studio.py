@@ -145,6 +145,7 @@ def main():
     sample = os.path.join(ROOT, 'drawings', 'sample-apartment.dxf')
     if os.path.exists(sample):
         shutil.copy(sample, os.path.join(out, 'sample.dxf'))              # Try it with a sample plan
+    shutil.copytree(os.path.join(HERE, 'studio', 'styles'), os.path.join(out, 'styles'), dirs_exist_ok=True)   # one living room in each style
     st = json.load(open(os.path.join(HERE, 'styles.json'), encoding='utf-8'))
     json.dump([{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'swatch': S['swatch']} for S in st['styles']],
               open(os.path.join(out, 'styles.json'), 'w'))

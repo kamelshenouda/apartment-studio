@@ -423,7 +423,7 @@ def placed_symbol(t, w, d, c=None):
             Ln(hw - 6, hd - 50, hw - 6, hd - 10, 'pfd')
     elif m == 'cot':
         R(-hw, -hd, hw, hd, B, 4); R(-hw + 6, -hd + 6, hw - 6, hd - 6, 'pfl', 3)
-    elif m == 'rug':
+    elif m in ('rug', 'terr'):
         R(-hw, -hd, hw, hd, 'pfr', 4)
     elif m == 'rugR':
         E(0, 0, hw, hd, 'pfr')
@@ -522,7 +522,7 @@ def placed_furniture(layout):
     fj = os.path.join(ROOT, 'furnish.json')
     pieces = (json.load(open(fj)).get(layout) or {}).get('pieces', []) if os.path.exists(fj) else []
     s = ''
-    for p in pieces:
+    for p in sorted(pieces, key=lambda p: 0 if p.get('t') == 'terr' else 1 if str(p.get('t')).startswith('rug') else 2):   # paving and rugs lie under everything
         c = CATALOGUE.get(p.get('t'))
         if not c:
             continue

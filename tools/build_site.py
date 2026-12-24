@@ -96,17 +96,17 @@ def room_cards(shots, plan, sizes):
     for q in shots:
         if q['view'] == 'overview':
             continue
-        n = q['name']
+        n, view = q['name'], re.sub(r'^(room\d+)t$', r'\1', q['view'])   # the table in the living room has a photograph of its own
         if q['view'] == 'garden':
             why, dim = GARDEN.get(plan.get('garden') or '', ''), ''
         else:
             why = (plan.get('why') or {}).get(n, '')
             r = sizes.get(n)
             dim = f"{r['w'] / 100:.2f} × {r['d'] / 100:.2f} m · {exact(r['w'] * r['d'] / 1e4)} m²" if r else ''
-        cards.append(f'<article class="room{" garden" if q["view"] == "garden" else ""}"><a href="3d.html#{esc(q["view"])}" tabindex="-1" aria-hidden="true"><img src="{esc(q["file"])}" alt="{esc(n)}, in 3D" loading="lazy" width="1500" height="1000"></a>'
+        cards.append(f'<article class="room{" garden" if q["view"] == "garden" else ""}"><a href="3d.html#{esc(view)}" tabindex="-1" aria-hidden="true"><img src="{esc(q["file"])}" alt="{esc(n)}, in 3D" loading="lazy" width="1500" height="1000"></a>'
                      f'<div class="rt"><h3>{esc(n)}</h3>' + (f'<span class="dim">{dim}</span>' if dim else '') + '</div>' +
                      (f'<p>{esc(why[0].upper() + why[1:])}.</p>' if why else '') +
-                     f'<a class="go" href="3d.html#{esc(q["view"])}">Stand in it, in&nbsp;3D&nbsp;→<span class="vh"> ({esc(n)})</span></a></article>')
+                     f'<a class="go" href="3d.html#{esc(view)}">Stand in it, in&nbsp;3D&nbsp;→<span class="vh"> ({esc(n)})</span></a></article>')
     if not cards:
         return ''
     return '<section aria-label="Room by room"><div class="eyebrow">Room by room</div><h2>Every room, furnished for how you live</h2><div class="rooms">' + ''.join(cards) + '</div></section>'

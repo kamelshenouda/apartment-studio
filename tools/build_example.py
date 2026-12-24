@@ -40,6 +40,10 @@ def main():
         for n in ('index', 'plan', '3d'):
             h = open(os.path.join(tmp, 'site', n + '.html'), encoding='utf-8').read()
             h = h.replace('"./lib/', '"../lib/').replace("'./lib/", "'../lib/").replace('(./lib/', '(../lib/').replace('href="studio.html"', 'href="../studio.html"')
+            if n == 'plan':
+                h = h.replace('<a class="btn" href="index.html">Home</a>', '<a class="btn" href="index.html">Home</a><a class="btn" href="../studio.html">Make your own</a>', 1)
+            if n == '3d':                                          # from the plan and the 3D too, there is a way on to one's own
+                h = h.replace('</body>', EXPILL + '</body>', 1) if '</body>' in h else h + EXPILL
             if n == 'index':                                          # the example sits inside the studio: a way back at the top
                 h = h.replace('<body>', '<body>' + EXBAR, 1)
                 for a, b in EXAMPLE_COPY:
@@ -51,6 +55,10 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+EXPILL = ('<style>.expill{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:30;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;'
+          'background:#1D2125;color:#fff;font:600 14px/1 "Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px -8px rgba(0,0,0,.5)}'
+          '.expill:hover{filter:brightness(1.2)} @media (max-width:760px){.expill{left:12px;transform:none;min-height:44px;padding:0 14px}}</style>'
+          '<a class="expill" href="../studio.html">Make your own →</a>')
 EXBAR = ('<style>.exbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(16px,4vw,40px);'
          'background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font:500 14px var(--display);color:var(--ink)}'
          '.exbar a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}'
