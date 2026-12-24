@@ -6462,7 +6462,7 @@ function studioRenders(o){
           for(var st=5;st<=400;st+=5){ var qx=px+bx*st, qy=py+by*st; if(qx<rr[0]+25||qx>rr[2]-25||qy<rr[1]+25||qy>rr[3]-25)break;
             if(tall.some(function(f){ return qx>f[0]-20&&qx<f[3]+20&&qy>f[1]-20&&qy<f[4]+20; }))break; back=st; }
           if(back>0){ p.x+=bx*back*S; p.z+=by*back*S; } }
-        var spot=!plain&&rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H,v.want||{kids:/^(bunk|bed|cot|deskL|table)$/,nursery:/^(cot|bed)$/,bath:/^(bath|vanity|shower)$/,kitchen:/^(hob|sink|island|fridge|ovens|table)$/,master:/^bed$/,bed:/^bed$/}[v.t]):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; controls.target.copy(p).addScaledVector(spot.f,.05); v.spot=spot; }
+        var spot=!plain&&rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H,v.want||{kids:/^(bunk|bed|cot|deskL|table)$/,nursery:/^(cot|bed)$/,bath:/^(bath|vanity|shower)$/,kitchen:/^(hob|sink|island|table|tableR)$/,master:/^bed$/,bed:/^bed$/}[v.t]):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; controls.target.copy(p).addScaledVector(spot.f,.05); v.spot=spot; }
         PHOTO={hf:(spot&&!o.lens?spot.lens:o.lens||(small||v.t==='bath'||v.t==='entry'?80:plain?76:70))*Math.PI/180,ar:W/H}; setEyeFov(); }
       else { PHOTO=null; var ov=camera.position.clone().sub(controls.target), ol=ov.length(), oh=Math.hypot(ov.x,ov.z)||1, oe=54*Math.PI/180; ov.set(ov.x/oh*Math.cos(oe),Math.sin(oe),ov.z/oh*Math.cos(oe));
         PHOTO={hf:40*Math.PI/180,ar:W/H}; setEyeFov(); var ow=Math.min(1,W/H/camera.aspect), oq=Math.min(1,camera.aspect*H/W), ob=homeBox(), op=[[ob[0],ob[1]],[ob[2],ob[1]],[ob[0],ob[3]],[ob[2],ob[3]]].concat(SCENE.garden||[]), ot=controls.target, ou=[1e9,1e9,-1e9,-1e9];
