@@ -154,6 +154,109 @@ def plan(rooms, brief):
     return {'roles': roles, 'sets': sets, 'why': why, 'garden': garden, 'summary': summary}
 
 
+NUM = ('no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve')
+
+
+def some(n, one, many=None):
+    return f"{NUM[n] if n < len(NUM) else n} {one if n == 1 else many or one + 's'}"
+
+
+def inside(rooms, pieces):
+    """{room name: {piece type: how many}}; pieces outside every room are under None (the garden). rooms carry 'rect' (cm)."""
+    out = {}
+    for p in pieces or []:
+        rm = next((r['name'] for r in rooms if r.get('rect') and r['rect'][0] <= p['x'] <= r['rect'][2] and r['rect'][1] <= p['y'] <= r['rect'][3]), None)
+        c = out.setdefault(rm, {})
+        c[p['t']] = c.get(p['t'], 0) + 1
+    return out
+
+
+def n_of(c, *starts):
+    return sum(v for k, v in c.items() if k.startswith(starts))
+
+
+def truly(plan, rooms, pieces):
+    """The plan's sentences, corrected to the furniture that is really in each room: the set asked for doesn't always fit,
+    and the owner may have changed it since."""
+    if not pieces:
+        return plan
+    at, why = inside(rooms, pieces), dict(plan['why'])
+    for r in rooms:
+        n, c = r['name'], at.get(r['name'], {})
+        k = plan['roles'].get(n)
+        if not c or not k:
+            continue
+        sofas, corner, arms = n_of(c, 'sofa') - c.get('sofabed', 0), n_of(c, 'corner', 'chaise'), c.get('arm', 0)
+        desk = n_of(c, 'desk')
+        if k in ('living', 'reception', 'recdin', 'open'):
+            why[n] = ('a corner sofa: room for everyone, floor left free' if corner else 'two sofas facing, for conversation' if sofas >= 2 else
+                      f"a {'long ' if c.get('sofa4') else ''}sofa and {'an armchair' if arms == 1 else some(arms, 'armchair')} round a low table, for conversation" if sofas and arms else
+                      'a sofa and a low table' if sofas else '')
+        elif k == 'master':
+            why[n] = 'the main bedroom' + (', with a desk to work at' if desk else ', with a quiet reading corner' if arms else ', with a dresser' if c.get('dresser') else '')
+        elif k == 'kids':
+            beds = n_of(c, 'bedS', 'bedKid')
+            why[n] = ('a bunk bed, so the floor stays free to play' if c.get('bunk') else f"{some(beds, 'bed')} for the children" if beds else "the children's room") + (', and a desk for homework' if c.get('kdesk') else '')
+        elif k == 'dining':
+            seats, rnd = c.get('dchair', 0), n_of(c, 'dtR')
+            if seats:
+                why[n] = f"a {'round ' if rnd else ''}table for {NUM[seats] if seats < len(NUM) else seats}"
+        elif k == 'bath':
+            why[n] = 'a full bath' if n_of(c, 'bath') else 'a walk-in shower' if c.get('sh120') else 'a shower' if n_of(c, 'sh') else ''
+        elif k == 'entry':
+            why[n] = 'a bench to sit on and take shoes off by the door' if c.get('ebench') else 'a shoe cabinet by the door' if c.get('shoe') else ''
+        elif k == 'office':
+            why[n] = 'two desks, side by side' if desk >= 2 else 'a desk of its own' if desk else ''
+        if not why.get(n):
+            why.pop(n, None)
+    summary = [f'{n}: {why[n]}' for n, k in plan['roles'].items() if n in why and k in BEDROOMISH + ('living', 'reception', 'recdin', 'open')]
+    return dict(plan, why=why, summary=summary)
+
+
+def because(rooms, brief, plan, pieces):
+    """What the owner said, beside what was done about it, with the room to see it in: [{'you', 'did', 'room'}], the most
+    telling first. Only from the furniture really placed; an answer nothing came of is left out."""
+    b, at, out = dict(brief or {}), inside(rooms, pieces), []
+    pri, tot = set(b.get('priorities') or []), {}
+    for c in at.values():
+        for t, v in c.items():
+            tot[t] = tot.get(t, 0) + v
+    where = lambda *ks: next((r['name'] for r in sorted(rooms, key=lambda r: -r.get('area', 0)) if plan['roles'].get(r['name']) in ks and at.get(r['name'])), None)
+    having = lambda *ts: next((n for n, c in at.items() if n and n_of(c, *ts)), None)
+    kids = int(b.get('kids') or 0) if b.get('household') in ('family', 'extended') else 0
+    k = where('kids', 'nursery')
+    if kids and k:
+        c, ages = at[k], [dict(CHOICES['ages']).get(a, '').lower() for a in b.get('ages') or []]
+        did = ('A bunk bed, so the floor stays free to play' if c.get('bunk') else 'A cot, with a chair beside it' if c.get('cot') and c.get('nursing') else 'A cot' if c.get('cot') else
+               f"{some(n_of(c, 'bedS', 'bedKid'), 'bed').capitalize()} of their own" if n_of(c, 'bedS', 'bedKid') else '')
+        if did:
+            out.append({'you': {1: 'You have a child', 2: 'You have two children'}.get(kids, 'You have three children or more'), 'did': did + (', and a desk for homework' if c.get('kdesk') else ''), 'room': k})
+    if b.get('work') in ('some', 'one', 'two'):
+        r = where('office') or having('desk')
+        if r:
+            d = n_of(at[r], 'desk')
+            out.append({'you': {'some': 'Someone works from home some days', 'one': 'One of you works from home', 'two': 'Two of you work from home'}[b['work']],
+                        'did': f"{'Two desks' if d >= 2 else 'A desk'} in {'the ' + r.lower() if r.split()[0].lower() in ('master', 'living', 'office', 'study', 'main') else r}" if d else '', 'room': r})
+    seats, outside = sum(c.get('dchair', 0) for n, c in at.items() if n), tot.get('ochairO', 0)
+    if (b.get('guests') in ('family', 'friends', 'stay') or 'host' in pri) and seats:
+        r = having('dt')
+        out.append({'you': {'family': 'Family visits often', 'friends': 'You often have friends over', 'stay': 'Guests often stay the night'}.get(b.get('guests'), 'You want it easy to host'),
+                    'did': f"A table for {NUM[seats] if seats < len(NUM) else seats}" + (f", and another for {NUM[outside] if outside < len(NUM) else outside} in the garden" if outside else ''), 'room': r})
+    kit = where('kitchen', 'open')
+    if b.get('cook') in ('daily', 'host') and kit:
+        run = sum(v * int(re.sub(r'\D', '', t) or 0) for t, v in at[kit].items() if re.match(r'(base|drawer|sink|dw|hob)\d', t))
+        if run >= 180:
+            out.append({'you': 'You cook every day' if b['cook'] == 'daily' else 'You love cooking for others', 'did': f"{run / 100:g} m of kitchen units, with the sink and the hob along one worktop", 'room': kit})
+    if 'storage' in pri:
+        w = n_of(tot, 'ward', 'bw')
+        if w:
+            out.append({'you': 'You asked for plenty of storage', 'did': f"{some(w, 'wardrobe').capitalize()}" + (' and a sideboard' if tot.get('sideboard') else '') + (', and a console in the corridor' if any(c.get('console') and plan['roles'].get(n) == 'corridor' for n, c in at.items() if n) else ''), 'room': having('ward', 'bw')})
+    if 'calm' in pri and where('master'):
+        m = where('master')
+        out.append({'you': 'You asked for a calm bedroom', 'did': 'The largest bedroom is yours' + (', with a chair to read in' if at[m].get('arm') else ''), 'room': m})
+    return [o for o in out if o['did']]
+
+
 if __name__ == '__main__':
     import json, sys
     rooms = [{'name': 'Living', 'area': 30}, {'name': 'Master Bedroom', 'area': 17}, {'name': 'Bedroom 2', 'area': 8},

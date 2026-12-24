@@ -155,6 +155,12 @@ def main():
     # accounts (Supabase): the project's address and its publishable key, both public by design; empty leaves sign-in out
     page = page.replace('{{SUPABASE_URL}}', json.dumps(os.environ.get('APT_SUPABASE_URL', '').strip())[1:-1])
     page = page.replace('{{SUPABASE_KEY}}', json.dumps(os.environ.get('APT_SUPABASE_KEY', '').strip())[1:-1])
+    # a link sent in a chat shows the example's living room; the picture needs the site's full address (APT_SITE_URL)
+    base = os.environ.get('APT_SITE_URL', '').strip().rstrip('/')
+    page = page.replace('{{OG}}', '<meta property="og:type" content="website"><meta property="og:title" content="Your apartment, designed around how you live">'
+                        '<meta property="og:description" content="Add your architect’s floor plan and walk through your home in 3D, furnished, in about a minute.">'
+                        f'<meta property="og:image" content="{base + "/" if base else ""}example/renders/living.jpg"><meta property="og:image:width" content="1500"><meta property="og:image:height" content="1000">'
+                        '<meta name="twitter:card" content="summary_large_image">')
     open(os.path.join(SITE, 'studio.html'), 'w', encoding='utf-8').write(page)
     open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8').write(page)   # the template's own site opens on the studio; its example is the finished home
     legal()

@@ -86,7 +86,8 @@ def design(plan, st):
     return ('<section class="design" aria-label="The design"><div>' + head +
             (f'<p>{esc(st["blurb"])}</p>' if st else '') + (f'<div class="sw" role="img" aria-label="The colour palette of the style">{sw}<span>The palette</span></div>' if sw else '') + layout + '</div><div>' +
             (f'<div class="eyebrow">Made for</div><p class="for">{esc(w[0].upper() + w[1:])}</p>' if w else '') +
-            (''.join(f'<span class="chip">{esc(t)}</span>' for t in told) and '<div class="eyebrow" style="margin-top:6px">What you told the studio</div><div class="chips">' + ''.join(f'<span class="chip">{esc(t)}</span>' for t in told) + '</div>') +
+            (('<div class="eyebrow" style="margin-top:6px">You said, so the studio did</div><dl class="because">' + ''.join(f'<div><dt>{esc(q["you"])}</dt><dd>{esc(q["did"])}.</dd></div>' for q in plan['because']) + '</dl>') if plan.get('because') else
+             ''.join(f'<span class="chip">{esc(t)}</span>' for t in told) and '<div class="eyebrow" style="margin-top:6px">What you told the studio</div><div class="chips">' + ''.join(f'<span class="chip">{esc(t)}</span>' for t in told) + '</div>') +
             '</div></section>')
 
 
@@ -114,6 +115,12 @@ def room_cards(shots, plan, sizes):
 ROOT = apartment.ROOT
 
 
+def placed():
+    """The furniture placed in the 3D (furnish.json), for the plan as drawn."""
+    fj = os.path.join(ROOT, 'furnish.json')
+    return ((json.load(open(fj)).get('existing') or {}).get('pieces') or []) if os.path.exists(fj) else []
+
+
 def facts():
     rooms = [e for e in apartment.PLAN if e['k'] == 'room' and e.get('rect')]
     area = sum((e['rect'][2] - e['rect'][0]) * (e['rect'][3] - e['rect'][1]) for e in rooms) / 1e4
@@ -139,7 +146,10 @@ def page():
         plan_svg = plan_svg.replace(m.group(0), '', 1).replace('<g class="labels"', m.group(0) + '<g class="labels"', 1)
     shots, st = photos(), style()
     rooms = apartment.rooms()
-    plan = briefmod.plan(rooms, apartment.BRIEF) if apartment.BRIEF else {}
+    pieces = placed()
+    plan = briefmod.truly(briefmod.plan(rooms, apartment.BRIEF), rooms, pieces) if apartment.BRIEF else {}
+    if plan:
+        plan['because'] = briefmod.because(rooms, apartment.BRIEF, plan, pieces) if pieces else []
     sizes = {r['name']: r for r in rooms}
     intro = ('Every wall, door and window where the drawing puts it, to the centimetre. Walk through the rooms at true size, '
              'watch the sun cross them through the year, and place real-size furniture.')

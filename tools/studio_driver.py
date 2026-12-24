@@ -64,11 +64,15 @@ def make_zip(name, studio):
     return buf.getvalue()
 
 
-def brief_plan(rooms_json, brief_json):
-    """What the brief decides for each room (tools/brief.py), for the studio's questions: as JSON."""
+def brief_plan(rooms_json, brief_json, pieces_json='[]'):
+    """What the brief decides for each room (tools/brief.py), for the studio's questions: as JSON. With the furniture placed,
+    its sentences say what is really there, and 'because' pairs each answer with what was done about it."""
     fresh()
     import brief
-    return json.dumps(brief.plan(json.loads(rooms_json), json.loads(brief_json)))
+    rooms, b, pieces = json.loads(rooms_json), json.loads(brief_json) or {}, json.loads(pieces_json)
+    p = brief.truly(brief.plan(rooms, b), rooms, pieces)
+    p['because'] = brief.because(rooms, b, p, pieces) if pieces else []
+    return json.dumps(p)
 
 
 def write_text(path, text):

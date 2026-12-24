@@ -591,6 +591,7 @@ h3{font-weight:600}
 #fmode{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)} #fmode[aria-pressed="true"]{filter:brightness(.92)}
 #fclear.danger{margin-left:auto;color:#B03A2E}
 .zoomui .home:not(.away){background:var(--sheet,#FBFAF7);color:var(--ink,#1D2125);border-color:var(--line2,rgba(0,0,0,.18))}
+@media (max-height:340px){ .hud,.minimap{display:none!important} .zoomui #zmeas,.zoomui #zlbl,.zoomui #z11,.zoomui .home{display:none} }   /* a short window, as beside the studio's questions on a phone */
 .zoomui .home:not(.away):hover{filter:none;border-color:var(--ink,#1D2125)}
 details.hq>summary{cursor:pointer;list-style:none} details.hq>summary::-webkit-details-marker{display:none} details.hq>summary::after{content:'+';margin-left:auto;font-weight:500} details.hq[open]>summary::after{content:'–'}
 details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
@@ -835,6 +836,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {SMAAPass} from 'three/addons/postprocessing/SMAAPass.js';
 import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {computeBoundsTree, disposeBoundsTree, acceleratedRaycast} from 'three-mesh-bvh';
 T.BufferGeometry.prototype.computeBoundsTree=computeBoundsTree; T.BufferGeometry.prototype.disposeBoundsTree=disposeBoundsTree;
 T.Mesh.prototype.raycast=acceleratedRaycast;
@@ -2508,7 +2510,7 @@ function applyState(){
     var dm=/^d-(open|closed)\.(\d+)$/.exec(g); if(dm)on=state.d!=='none'&&(DOORS[dm[2]]||state.d)===dm[1];   // one door, or the switch
     if(g==='st-on')on=state.st==='on'; if(g==='pw')on=state.pw==='on';
     if(g==='pl-design')on=state.pl!=='prop'; if(g==='pl-prop')on=state.pl==='prop';   // the garden as designed, or a planting proposal
-    if(g==='w-open')on=state.d==='open'; if(g==='w-closed')on=state.d!=='open';   // windows open with the doors
+    if(g==='w-open')on=state.d==='open'&&!DRESS; if(g==='w-closed')on=state.d!=='open'||DRESS;   // windows open with the doors; in a dressed home they stay shut, behind their curtains
     if(g==='v-now')on=state.v==='now'; if(g==='v-later')on=state.v==='later';
     if(g==='i-design')on=state.isl==='design'; if(g==='i-trial')on=state.isl==='trial';
     if(g==='sh-half')on=state.sh==='half'; if(g==='sh-closed')on=state.sh==='closed';
@@ -2759,10 +2761,10 @@ function composeRoom(rm,obs,like){   // as a photographer would: from a far corn
 }
 var RESOLVED={};
 function resolveView(name){
-  var v=VIEWS[name]; if(v.mode==='overview')return v;
+  var v=VIEWS[name]; if(v.mode==='overview'||v.fixed)return v;
   var key=LAYOUT+'|'+state.d+DOORV+'|'+state.isl+'|'+((typeof fsolids!=='undefined'&&fsolids&&fsolids.length)||0)+'|'+(typeof fList==='function'?fList().map(function(p){ return p.t+(p.x|0)+(p.y|0)+p.r; }).join():'')+'|'+name; if(RESOLVED[key])return RESOLVED[key];
   var obs=viewObstacles(), rm=roomAt(v.pos[0],v.pos[1]), seated=v.pos[2]<EYE-10, out=null;
-<@v93>  if(v.compose&&rm){ var cc=composeRoom(rm,obs); if(cc)return (RESOLVED[key]={pos:cc.pos,look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}); }
+<@v93>  if(v.compose&&rm){ var cs=DRESS&&!LOWEND?phSpotFor(rm,phSolids(),1.5):null, cc=cs?{pos:[cs.x,cs.y,EYE],look:[cs.x+cs.f.x*300,cs.y+cs.f.z*300,EYE-26]}:composeRoom(rm,obs); if(cc)return (RESOLVED[key]={pos:cc.pos,look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}); }
 </@v93>  var fits=(!v.need||hasPiece(v.need,v.pos[0],v.pos[1],seated?70:420))&&(!v.room||(rm&&rm.n.indexOf(v.room)===0));
   if(fits){
     var pos=P(v.pos[0],v.pos[1],v.pos[2]), dir=P(v.look[0],v.look[1],v.look[2]).sub(pos).normalize(), fl=new T.Vector3(dir.x,0,dir.z).normalize(), rt=new T.Vector3(-fl.z,0,fl.x);
@@ -2823,7 +2825,7 @@ function goto(name,dur){
   controls.minDistance=eye?0.01:2; controls.maxDistance=eye?0.2:140; controls.maxPolarAngle=eye?Math.PI:Math.PI*0.49;
   [].forEach.call(document.querySelectorAll('#views button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===name?'true':'false');});
   VIEWAT={p:toP.clone(),d:toT.clone().sub(toP).normalize(),t:performance.now()+anim.dur,name:name}; document.getElementById('zhome').classList.toggle('away',name!=='entrance');
-  statusEl.hidden=false; statusEl.textContent=(LAYOUT==='p1'&&state.isl==='trial'&&VIEWS[name]&&VIEWS[name].msgT)||v.msg;
+  statusEl.textContent=(LAYOUT==='p1'&&state.isl==='trial'&&VIEWS[name]&&VIEWS[name].msgT)||v.msg||''; statusEl.hidden=!statusEl.textContent;
   applyState();
   try{history.replaceState(null,'',name==='overview'?location.pathname+location.search:location.pathname+location.search+'#'+name);}catch(e){}
 }
@@ -4331,6 +4333,7 @@ var TXR={still:+(Q.get('txs')||1),move:+(Q.get('txm')||.5)}, txVP=new T.Vector4(
 function txSize(full){ var r=Math.min(DPR,full?TXR.still:TXR.move);
   txVP.set(0,0,Math.max(1,Math.round(LAY.w*r)),Math.max(1,Math.round(LAY.h*r))); camera.viewport=txVP; }
 function draw(full){
+  if(PH)return;                                 // a photograph is being taken
   levelEye();
   var t0=performance.now();
   var pr=full?DPR_MAX:(DPR_MOVE||DPR_MAX); if(pr!==DPR){ DPR=pr; renderer.setPixelRatio(DPR); resize(); STATS.dpr=DPR; }   // still: always full sharpness
@@ -4615,9 +4618,12 @@ function peSummary(k){ if(!peHas(k))return ''; var T=PE_T[k], B=peFromPlan(k), p
   T.rooms.forEach(function(r,i){ var w=was[r.o||r.n]; if(w==null)ch.push(r.n+' '+RI[i].a.toFixed(1)+' m²'); else if(Math.abs(RI[i].a-w)>=.05)ch.push(r.n+' '+(RI[i].a>w?'+':'−')+Math.abs(RI[i].a-w).toFixed(1)+' m²'); });
   return 'Your trial of '+(PE_ORIG[k]||SCENE).name.split(' · ')[0]+': '+(parts.join(', ')||'changes')+(ch.length?' · '+ch.slice(0,3).join(', ')+(ch.length>3?'…':''):''); }
 function peBadge(){ [].forEach.call(document.querySelectorAll('#layout button'),function(b){ b.classList.toggle('trial',peHas(b.getAttribute('data-v'))); }); }
+function peTouchSay(t){   // on a touch screen the same advice without a mouse or a keyboard in it
+  if(!PE_TOUCH||!t)return t;
+  return t.split(' · ').filter(function(q){ return !/\b(Shift|Ctrl|Alt|Esc|arrow keys nudge|Delete)\b|\b[RHS] (turns|flips)/.test(q); }).map(function(q){ return q.replace(/, then type the distance or use the arrow keys/,', then type the distance').replace(/\s*\([^)]*(Alt|Shift)[^)]*\)/g,'').replace(/double-click/g,'double-tap').replace(/\bClick\b/g,'Tap').replace(/\bclick\b/g,'tap'); }).join(' · '); }
 function peTool(t){ var dkb=document.getElementById('pedk'); if(dkb)dkb.hidden=t!=='door'; if(t!=='meas'){ PE.mA=null; PE.measures=[]; } PE.tool=t; if(t!=='sel'&&PE.place)pfPick(null); [].forEach.call(document.querySelectorAll('#pe [data-tool]'),function(b){ b.setAttribute('aria-pressed',String(b.getAttribute('data-tool')===t)); });
-  peHint.textContent=t==='win'?'Click a wall where the window should go: 120 cm wide, sill at 90 cm. Then drag it, its ends, or type its sizes.':t==='wall'?'Drag on the plan to draw a wall. It snaps to the walls it meets.':t==='door'?'Click a wall where the door should go, on the side it should open into.':
-    'Click a wall, door, window or room to pick it · Shift+click picks more · double-click a wall for its whole run · drag: 5 cm steps (Alt: 1 cm) · arrow keys: 1 cm (Shift: 10 cm)'; }
+  peHint.textContent=peTouchSay(t==='win'?'Click a wall where the window should go: 120 cm wide, sill at 90 cm. Then drag it, its ends, or type its sizes.':t==='wall'?'Drag on the plan to draw a wall. It snaps to the walls it meets.':t==='door'?'Click a wall where the door should go, on the side it should open into.':
+    'Click a wall, door, window or room to pick it · Shift+click picks more · double-click a wall for its whole run · drag: 5 cm steps (Alt: 1 cm) · arrow keys: 1 cm (Shift: 10 cm)'); }
 function el(tag,a,parent){ var e=document.createElementNS(SVGNS,tag); for(var k in a)e.setAttribute(k,a[k]); if(parent)parent.appendChild(e); return e; }
 function peLineBox(L){ return L.o==='h'?[L.a[0],L.c[0],L.a[1],L.c[1]]:[L.c[0],L.a[0],L.c[1],L.a[1]]; }
 function peDraw(){ if(!PE.on)return; var T=peT(), r=peSvg.getBoundingClientRect(), v=PE.view, k=v.k;
@@ -4748,7 +4754,7 @@ function peDraw(){ if(!PE.on)return; var T=peT(), r=peSvg.getBoundingClientRect(
   if(PE._wtop&&!PE.exporting&&PE.tool==='sel')peSvg.appendChild(PE._wtop);     // windows: taken before the wall they sit in
   if(PE._hg&&!PE.exporting)peSvg.appendChild(PE._hg);     // the handles above the walls, so they can always be taken
   if(!PE.exporting)peWarnPop(T,W);
-  peHint.hidden=false; peHint.textContent=peHintText(T); peHint.className='pehint'+(PE.drag&&(PE.drag.stop||PE.drag.stopw||PE.drag.warn)?' stop':''); peHintPlace();
+  peHint.hidden=false; peHint.textContent=peTouchSay(peHintText(T)); peHint.className='pehint'+(PE.drag&&(PE.drag.stop||PE.drag.stopw||PE.drag.warn)?' stop':''); peHintPlace();
   var AP=document.getElementById('peareasp'); AP.hidden=!PE.areas; if(PE.areas){ var RIa=peRoomInfo(T), was=PE.baseRooms[LAYOUT]||{}, tot=0, tot0=0, rows='';
     T.rooms.forEach(function(r,i){ var a=RIa[i].a, w=was[r.o||r.n]; tot+=a; var dl=w!=null&&Math.abs(a-w)>=.05?'<i class="'+(a>w?'up':'dn')+'">'+(a>w?'+':'−')+Math.abs(a-w).toFixed(1)+'</i>':w==null?'<i class="up">new</i>':'';
       rows+='<tr><td>'+r.n.replace(/[<>&]/g,'')+'</td><td>'+a.toFixed(1)+'</td><td>'+dl+'</td></tr>'; });
@@ -5252,7 +5258,8 @@ function pfGarden(X){ var R=X.R, st=X.st||'dine', got=null, gl=null, ga=0;     /
   var gs=st==='lounge'?[[LOUNGE,pref,[180,0,90,270],'a lounge set (sofa, two armchairs, a low table: about 360 × 210 cm)'],[SUN,far,[0,180]]]:
     st==='both'?[[DINE,pref,[0,90],'the outdoor table and six chairs (about 260 × 225 cm)'],[LOUNGE,pref,[180,0,90,270],'a lounge set beside it (about 360 × 210 cm)'],[SUN,far,[0,180]]]:
     [[DINE,pref,[0,90],'the outdoor table and six chairs (about 260 × 225 cm)'],[SUN,far,[0,180]]];
-  gs.forEach(function(g){ var p=pfGroup(X,g[0],g[1],g[2]); if(!p&&g[3]&&!X.def)X.miss=X.miss||'No clear spot in the garden for '+g[3]; got=got||p; });
+  gs.forEach(function(g){ var nk=X.keep.length; X.placed.forEach(function(q){ var f=q.f; X.keep.push([f[0]-60,f[1]-60,f[3]+60,f[4]+60,'room to walk between the sets']); });   // 60 cm between one set and the next, where the garden has it
+    var p=pfGroup(X,g[0],g[1],g[2]); X.keep.length=nk; if(!p)p=pfGroup(X,g[0],g[1],g[2]); if(!p&&g[3]&&!X.def)X.miss=X.miss||'No clear spot in the garden for '+g[3]; got=got||p; });
   return got; }
 // a proposal for room ri: the pieces, in the room's own terms
 // the sets each kind of room can have; the first is the usual one
@@ -5330,7 +5337,7 @@ function pfApply(P,ri,stamp){ var T=peT(), R=pfRm(T,ri).r;     // a proposal in:
 function pfFrUse(){ var F=PE.fr; if(!F||!F.prop||!F.prop.pieces.length)return; var ri=F.list[F.i], P=F.prop, stamp=Date.now().toString(36);
   pfDo(function(){ pfApply(P,ri,stamp); }); F.done++; F.i++; F.v=0; pfFrShow(); }
 function pfAutoAll(only){ var T=peT(), B=ALL.brief||{}, list=T.rooms.map(function(r,i){ return i; }).filter(function(ri){ return !only||only.indexOf(T.rooms[ri].n)>-1; }), stamp=Date.now().toString(36), n=0, said=[];   // every room (or only those named) and the garden its set from the brief (or the usual one): one undo takes it back
-  if(pfGardenRect()&&!only)list.push('g');
+  if(pfGardenRect()&&(!only||only.indexOf('g')>-1))list.push('g');
   pfDo(function(){ list.forEach(function(ri){ var ty=pfTy(T,ri); if(!ty)return; var nm=pfRm(T,ri).n, want=ri==='g'?B.garden:(B.sets||{})[nm], P=pfPropose(T,ri,'replace',0,want);
       if(P.miss&&want){ said.push(nm+': '+P.miss); P=pfPropose(T,ri,'replace',0); }
       if(!P.pieces.length&&!P.fitted&&P.X&&P.X.clr&&P.X.clr.n){ var Q=pfPropose(T,ri,'add',0,want); if(Q.pieces.length){ Q.md='add'; P=Q; } }
@@ -5907,11 +5914,166 @@ function peDone(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e
 document.getElementById('pe3dx').addEventListener('click',function(){ try{ if(typeof peIndex==='function')peIndex(LAYOUT); }catch(e){} window.parent.postMessage({apt:'open3d',plan:LAYOUT},'*'); });
 var PE_PLANPG=null; if(!document.documentElement.classList.contains('embed'))try{ fetch('plan.html',{method:'HEAD'}).then(function(r){ if(r.ok)PE_PLANPG='plan.html'; }).catch(function(){}); }catch(e){}   // the site has a plan page: 2D editing happens there
 document.getElementById('pekeyb').addEventListener('click',function(){ var l=document.getElementById('pekl'); l.hidden=!l.hidden; this.setAttribute('aria-expanded',String(!l.hidden)); });
+// ---------- light for the photographs. On screen, a room is lit by one sun and an even fill, which is quick but flat. A
+// photograph can take its time: the same picture is drawn many times over, each time with the sun moved a hair, with a
+// different part of the sky or the bright ground outside shining in through the windows, and with one point where that light
+// lands sending it on into the room, tinted by what it landed on. The average is soft daylight, with real bounced light and
+// soft shade in the corners. The two moving lights both cast shade, so nothing shines through a wall. It uses the model's
+// own materials, and runs only while photographs are taken. ?photo=0 for the plain pictures.
+T.ShaderChunk.lights_pars_begin=T.ShaderChunk.lights_pars_begin.replace('light.color *= spotAttenuation * getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay );','light.color *= spotAttenuation * min( getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay ), .8 );');   // (spotlights are only used here: no hot spot where one lands close by)
+var PH=null, PHAV={};
+function phHalton(i,b){ var f=1, r=0; while(i>0){ f/=b; r+=f*(i%b); i=Math.floor(i/b); } return r; }
+function phColour(m){   // a material's average colour, its picture included
+  if(!m||!m.color)return new T.Color(.45,.43,.4); var c=m.color.clone(), im=m.map&&m.map.image; if(!im||!im.width)return c;
+  if(!PHAV[m.map.uuid]){ var a=new T.Color(1,1,1); try{ var cv=document.createElement('canvas'), g=cv.getContext('2d'), s=[0,0,0]; cv.width=cv.height=16; g.imageSmoothingQuality='high'; g.drawImage(im,0,0,16,16);
+      var d=g.getImageData(0,0,16,16).data; for(var i=0;i<d.length;i++)if(i%4<3)s[i%4]+=d[i]/255/256; a.setRGB(s[0],s[1],s[2],m.map.colorSpace===T.SRGBColorSpace?T.SRGBColorSpace:T.LinearSRGBColorSpace); }catch(e){} PHAV[m.map.uuid]=a; }
+  return c.multiply(PHAV[m.map.uuid]); }
+function phSolids(){ var L=[]; scene.updateMatrixWorld(); scene.traverseVisible(function(o){ var m=o.material; if(!o.isMesh||!m||Array.isArray(m)||o===cshadow||m.transmission>0||m.userData.glassTx||(m.transparent&&m.opacity<.95&&m.colorWrite!==false))return;
+    if(m.colorWrite===false&&!o.castShadow)return; if(m.isMeshBasicMaterial&&m.colorWrite!==false)return; L.push(o); }); return L; }
+function phHit(obs,o,d,far){ probeRay.set(o,d); probeRay.far=far||60; var h=probeRay.intersectObjects(obs,false)[0]; if(!h||!h.face)return null;
+  var n=h.face.normal.clone().transformDirection(h.object.matrixWorld); if(n.dot(d)>0)n.negate(); return {p:h.point,n:n,m:h.object.material,d:h.distance}; }
+function phCos(n,u,v){   // a direction round n, likelier the nearer to it
+  var t=Math.abs(n.y)<.9?new T.Vector3(0,1,0):new T.Vector3(1,0,0), a=new T.Vector3().crossVectors(t,n).normalize(), b=new T.Vector3().crossVectors(n,a), r=Math.sqrt(u), f=2*Math.PI*v;
+  return a.multiplyScalar(r*Math.cos(f)).addScaledVector(b,r*Math.sin(f)).addScaledVector(n,Math.sqrt(Math.max(0,1-u))).normalize(); }
+function phWindows(){   // every opening with daylight behind it: its middle, its two directions, and the way in
+  var out=[]; (SCENE.pieces||[]).forEach(function(p){ if((p.n!=='Window'&&p.n!=='Garden doors')||p.v&&!/closed/.test(p.v))return; var b=p.b, ax=(b[3]-b[0])>(b[4]-b[1]), cx=(b[0]+b[3])/2, cy=(b[1]+b[4])/2;
+    var sd=[-1,1].filter(function(sg){ return !!roomAt(ax?cx:cx+sg*70,ax?cy+sg*70:cy); }); if(sd.length!==1)return; var sg=sd[0], w=(ax?b[3]-b[0]:b[4]-b[1])*S, h=(b[5]-b[2])*S;
+    if(w*h>.1)out.push({c:P(cx,cy,(b[2]+b[5])/2),u:ax?new T.Vector3(1,0,0):new T.Vector3(0,0,1),n:ax?new T.Vector3(0,0,sg):new T.Vector3(sg,0,0),w:w,h:h,a:w*h}); }); return out; }
+function phOn(w,u,v){ return w.c.clone().addScaledVector(w.u,(u-.5)*w.w*.94).add(new T.Vector3(0,(v-.5)*w.h*.94,0)); }
+function phSunDir(h){ var s=sunAt(state.season,h), R=Math.PI/180, rel=(s.az-SITE.facing)*R, el=s.el*R; return {el:s.el,d:new T.Vector3(Math.sin(rel)*Math.cos(el),Math.sin(el),-Math.cos(rel)*Math.cos(el))}; }
+function phSees(obs,p){ var q=p.clone().project(camera); if(q.z>1||Math.abs(q.x)>.98||Math.abs(q.y)>.98)return false; var d=p.clone().sub(camera.position), L=d.length(), h=phHit(obs,camera.position,d.divideScalar(L),L); return !h||h.d>L-.06; }
+function phRoomWindows(obs,rm){   // the windows whose light reaches this picture: the room's own, and any that shine into it from a space it is open to
+  var r=rm&&rm.r; return phWindows().filter(function(w){ var x=w.c.x/S, y=w.c.z/S; if(r&&x>r[0]-40&&x<r[2]+40&&y>r[1]-40&&y<r[3]+40)return true;
+    var k=0; for(var i=1;i<=14;i++){ var h=phHit(obs,phOn(w,phHalton(i,2),phHalton(i,3)).addScaledVector(w.n,.12),phCos(w.n,phHalton(i,5),phHalton(i,7)),14); if(h&&phSees(obs,h.p.clone().addScaledVector(h.n,.02)))k++; } return k>=2; }); }
+function phHour(obs,wins,usual){   // the hour the sun comes in where the camera sees it land
+  var best=null; for(var h=8;h<=17.5;h+=.5){ var s=phSunDir(h); if(s.el<14)continue; var k=0, n=0;
+    wins.forEach(function(w){ var c=s.d.dot(w.n)*-1; for(var i=1;i<=10;i++){ n+=w.a; if(c<.2)continue; var p=phOn(w,phHalton(i,2),phHalton(i,3)); if(phHit(obs,p.clone().addScaledVector(w.n,-.35),s.d,40))continue;
+        var q=phHit(obs,p.addScaledVector(w.n,.05),s.d.clone().negate(),16); if(q&&phSees(obs,q.p.clone().addScaledVector(q.n,.02)))k+=w.a*(q.n.y>.5?1:.6); } });
+    var f=n?k/n:0, sc=Math.min(f,.45)-Math.abs(h-usual)*.012; if(f>.04&&(!best||sc>best.sc))best={h:h,sc:sc}; }
+  return best?best.h:usual; }
+// where to stand for a room's photograph: every place in it is tried, in several directions and through two lenses, and the
+// frame is judged as a photographer would: the room's main piece whole and facing you, daylight at one side, some depth;
+// nothing at your elbow, no wall filling the picture
+function phSpotFor(rm,obs,asp,want){   // want: the kinds of piece the picture is about, when it is about some
+  var r=rm.r, own=new Map(), W={sofa:3,corner:3,bed:3.4,bunk:3.4,cot:2.6,table:2,tableR:2,deskL:2.4,island:2.4,vanity:2.4,bath:2.2,open:1.4,low:1,chair:1,mirror:.8,plant:1,fridge:.7}, feet=[], ps={}, w0=r[2]-r[0], d0=r[3]-r[1], small=Math.min(w0,d0)<300, best=null;
+  fList().forEach(function(p){ if(p.gone||!fObjs[p.id])return; var D=fDim(p); fObjs[p.id].traverse(function(o){ if(o.isMesh)own.set(o,p.id); }); var a=p.r*Math.PI/180, inn=p.x>r[0]&&p.x<r[2]&&p.y>r[1]&&p.y<r[3]; ps[p.id]={w:(W[D.m]||.5)*(inn?1:.4)*(!want?1:want.test(D.m||'')?2.2:.45),f:[-Math.sin(a),Math.cos(a)],x:p.x,y:p.y,face:/^(sofa|corner|bed|chair|vanity|open|low)$/.test(D.m)}; if(fBlocks(p)&&D.h>30)feet.push(fFoot(p)); });
+  var nx=Math.max(3,Math.min(8,Math.round(w0/60))), ny=Math.max(3,Math.min(8,Math.round(d0/60))), inset=26, L=small?[80]:[62,72], vt=5*Math.PI/180, cand=[];
+  for(var ix=0;ix<nx;ix++)for(var iy=0;iy<ny;iy++){ var x=r[0]+inset+(w0-2*inset)*ix/(nx-1), y=r[1]+inset+(d0-2*inset)*iy/(ny-1);
+    if(feet.some(function(f){ return x>f[0]-18&&x<f[3]+18&&y>f[1]-18&&y<f[4]+18; }))continue; var o=P(x,y,130), base=Math.atan2((r[1]+r[3])/2-y,(r[0]+r[2])/2-x);
+    for(var k=-3;k<=3;k++){ var th=base+k*.3, f=new T.Vector3(Math.cos(th),0,Math.sin(th)), rt=new T.Vector3(-f.z,0,f.x);
+      cand.push({x:x,y:y,o:o,f:f,rt:rt}); } }
+  function judge(c,lens,NI,NJ){ var x=c.x, y=c.y, o=c.o, f=c.f, rt=c.rt; var hx=Math.tan(lens*Math.PI/360), hy=hx/asp, nr=0, out=[0,0,0], wall=0, deep=0, cnt={}, cut={}, n=0, col=0;
+        var qf=60/(NI*NJ); for(var i=0;i<NI;i++){ var nc=0, i3=i/NI<.4?0:i/NI<.6?1:2; for(var j=0;j<NJ;j++){ var u=(i+.5)/NI*2-1, v=(j+.5)/NJ*2-1, d=f.clone().addScaledVector(rt,u*hx).add(new T.Vector3(0,v*hy-Math.tan(vt),0)).normalize(); probeRay.set(o,d); probeRay.far=14; var h=probeRay.intersectObjects(obs,false)[0]; n++;
+            if(!h){ out[i3]++; continue; } var q=h.object, id=own.get(q); if(h.distance<1.15){ nr++; nc++; } else if(j<NJ/3&&h.distance<2.3&&id!=null&&ps[id]&&ps[id].w<2.2)nr+=.45;   // a chair's back across the foreground if(h.distance>4)deep++;
+            if(id!=null&&ps[id]){ cnt[id]=(cnt[id]||0)+1; if(i===0||i===NI-1)cut[id]=(cut[id]||0)+1; } else if(h.distance>1&&!roomAt((h.point.x-d.x*.12)/S,(h.point.z-d.z*.12)/S)){ out[i3]++; } else if(j>0&&j<NJ-1&&Math.abs(h.face.normal.y)<.5)wall++; } if(nc>=NJ/2)col+=10/NI; }
+        var sc=0, hero=0; Object.keys(cnt).forEach(function(id){ var p=ps[id], dx=p.x-x, dy=p.y-y, dd=Math.hypot(dx,dy)||1, fr=p.face?-(p.f[0]*dx+p.f[1]*dy)/dd:.5, s1=p.w*Math.sqrt(Math.min(cnt[id]*qf,9)/9)*(.55+.45*Math.max(-.6,fr)); s1*=1-.12*Math.min(4,(cut[id]||0)*6/NJ); sc+=s1; hero=Math.max(hero,s1); });
+        var o3=out[0]+out[1]+out[2], side=Math.max(out[0],out[2]); sc=Math.min(sc,9)+hero*1.4+2.4*Math.min(1,o3/(n*.14))-Math.max(0,o3/n-.3)*9+(side>out[1]?.5:0)-nr/n*16-col*1.6-Math.max(0,wall/n-.34)*8+Math.min(1,deep/(n*.3))-(lens>66&&!small?.7:0);
+        return {c:c,sc:sc,x:x,y:y,f:f,lens:lens,hero:hero,near:nr/n,wall:wall/n,out:o3/n}; }
+  cand.map(function(c){ return judge(c,L[L.length-1],6,4); }).sort(function(p,q){ return q.sc-p.sc; }).slice(0,14).forEach(function(b){ L.forEach(function(l){ var q=judge(b.c,l,10,6); if(!best||q.sc>best.sc)best=q; }); });   // a quick look at them all, then a careful one at the best
+  return best; }
+function phLights(obs,wins,rm,sunD,sunI,N){   // the light's landings: where each beam lands and sends it on, up to a few times over
+  var SKY=1.35*DAY, sky=new T.Color(.86,.95,1.08).multiplyScalar(SKY/Math.PI), gr=new T.Color(.31,.30,.26).multiplyScalar((sunI*Math.max(0,sunD.y)+SKY)/Math.PI), sc=sun.color.clone().multiplyScalar(sunI);
+  var src=[], tot=0, lum=function(c){ return c.r*.3+c.g*.59+c.b*.11; };
+  function add(o){ o.f=lum(o.c); if(o.f>1e-6){ tot+=o.f; src.push(o); } }
+  wins.forEach(function(w){ var c=-sunD.dot(w.n); if(sunI>0&&c>.03){ var open=0; for(var i=1;i<=8;i++)if(!phHit(obs,phOn(w,phHalton(i,2),phHalton(i,3)).addScaledVector(w.n,-.35),sunD,60))open++; if(open)add({t:'sun',w:w,c:sc.clone().multiplyScalar(c*w.a*open/8)}); }
+    add({t:'sky',w:w,c:sky.clone().multiplyScalar(Math.PI/2*w.a)}); add({t:'gr',w:w,c:gr.clone().multiplyScalar(Math.PI/2*w.a)}); });
+  if(rm&&rm.r){ var A=(rm.r[2]-rm.r[0])*(rm.r[3]-rm.r[1])*S*S; add({t:'lamp',c:new T.Color(1,.84,.66).multiplyScalar(wins.length?Math.max(tot*.05,A*.12):A*1.1)}); }   // the ceiling lights: a little by day, all of it in a room with no window
+  var out=[], paths=0, i=0; if(!tot)return {L:out,wins:wins};
+  while(out.length<N&&i<N*8){ i++; paths++; var u=((i-.5)*.6180339887)%1*tot, s=src[0]; for(var j=0;j<src.length;j++){ s=src[j]; if((u-=s.f)<=0)break; }
+    var a=phHalton(i,2), b=phHalton(i,3), e=phHalton(i,5), g=phHalton(i,7), o, d, w=s.w, thr=s.c.clone().multiplyScalar(tot/s.f);
+    if(s.t==='lamp'){ var r=rm.r; o=P(r[0]+(r[2]-r[0])*(.25+.5*a),r[1]+(r[3]-r[1])*(.25+.5*b),CEIL_M*100-6); d=phCos(new T.Vector3(0,-1,0),e,g); out.push({p:o.clone(),n:new T.Vector3(0,-1,0),c:thr.clone()}); }
+    else { o=phOn(w,a,b); d=s.t==='sun'?sunD.clone().negate():phCos(w.n,e,g); if(s.t==='sky')d.y=-Math.abs(d.y); if(s.t==='gr')d.y=Math.abs(d.y); if(s.t==='sun'&&phHit(obs,o.clone().addScaledVector(w.n,-.35),sunD,60))continue; o.addScaledVector(w.n,.04); }
+    for(var k=0;k<5&&out.length<N;k++){ var h=phHit(obs,o,d,20); if(!h)break; var al=phColour(h.m), m=Math.min(.88,Math.max(al.r,al.g,al.b)); thr.multiply(al);
+      out.push({p:h.p.clone().addScaledVector(h.n,.1),n:h.n,c:thr.clone()}); if(phHalton(i,11+k*2)>m)break; thr.multiplyScalar(1/m); o=h.p.clone().addScaledVector(h.n,.01); d=phCos(h.n,phHalton(i,13+k*6),phHalton(i,17+k*2)); } }
+  out.forEach(function(q){ q.c.multiplyScalar(1/paths/Math.PI); }); return {L:out,sky:sky,gr:gr}; }
+var phAdd=new T.ShaderMaterial({uniforms:{t:{value:null},k:{value:1}},vertexShader:'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:'uniform sampler2D t; uniform float k; varying vec2 v; void main(){ vec3 c=texture2D(t,v).rgb; gl_FragColor=vec4(min(max(c,0.),vec3(40.))*k,1.); }',depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor});
+var phDev=new T.ShaderMaterial({uniforms:{t:{value:null},e:{value:new T.Vector3(1,1,1)}},vertexShader:phAdd.vertexShader,   // develops the picture: its exposure and white balance, and the view outside held back as a photographer does
+  fragmentShader:'uniform sampler2D t; uniform vec3 e; varying vec2 v; void main(){ vec3 c=texture2D(t,v).rgb*e; float l=dot(c,vec3(.3,.59,.11)); if(!(l>=0.)){ c=vec3(.3); l=.3; } if(l>.8)c*=(.8+.22*log(l/.8))/l; gl_FragColor=vec4(c,1.); }',depthTest:false,depthWrite:false});
+var phFil=new T.ShaderMaterial({uniforms:{t:{value:null},a:{value:null},nm:{value:null},g:{value:null},d:{value:null},s:{value:null},o:{value:null},px:{value:new T.Vector2()},ip:{value:new T.Matrix4()},st:{value:1},sg:{value:1},mode:{value:0}},vertexShader:phAdd.vertexShader,depthTest:false,depthWrite:false,
+  fragmentShader:['uniform sampler2D t,a,g,d,s,o,nm; uniform vec2 px; uniform mat4 ip; uniform float st,sg; uniform int mode; varying vec2 v;',
+  'vec3 at(vec2 q){ vec4 p=ip*vec4(q*2.-1.,texture2D(d,q).r*2.-1.,1.); return p.xyz/p.w; }',
+  'float lm(vec3 c){ return dot(c,vec3(.3,.59,.11)); }',
+  'void main(){',
+  ' if(mode==0){ vec3 n=texture2D(nm,v).rgb*2.-1.; gl_FragColor=vec4(length(n)>.1?normalize(n):vec3(0.,0.,1.),texture2D(d,v).r>=1.?1e4:-at(v).z); return; }',   // which way each surface faces, and how far it is
+  ' vec3 A=texture2D(a,v).rgb; float ok=step(.03,min(A.r,min(A.g,A.b)));',
+  ' if(mode==1){ gl_FragColor=vec4(texture2D(t,v).rgb/max(A,vec3(.03)),ok); return; }',                 // the light without the colour
+  ' vec4 c=texture2D(t,v);',
+  ' if(mode==3){ vec3 k=ok>.5?c.rgb*max(A,vec3(.03)):texture2D(o,v).rgb; gl_FragColor=vec4(k+texture2D(s,v).rgb,1.); return; }',   // colour back, and the sun
+  ' vec4 G=texture2D(g,v); vec2 sc=v*2.-1.; vec3 P0=at(v); float l0=lm(c.rgb), W=0.; vec3 S=vec3(0.);',
+  ' for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ vec2 q=v+vec2(float(x),float(y))*px*st; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue; vec4 e=texture2D(t,q), H=texture2D(g,q); if(e.a<.5)continue;',
+  '  float w=exp(-float(x*x+y*y)*.35)*pow(max(0.,dot(G.xyz,H.xyz)),24.)*exp(-abs(dot(G.xyz,at(q)-P0))*60./max(1.,G.w*.4))*exp(-abs(lm(e.rgb)-l0)/(sg*(l0+.02))); if(w>0.){ W+=w; S+=e.rgb*w; } }',
+  ' gl_FragColor=W>0.?vec4(S/W,c.a):c; }'].join('\n')});
+var phNorm=new T.MeshNormalMaterial({side:T.DoubleSide});
+var phQuad=new FullScreenQuad(phAdd);
+var phPass={enabled:true,needsSwap:true,clear:false,renderToScreen:false,setSize:function(){},dispose:function(){},isPass:true,render:function(r,wb){ phQuad.material=phDev; phDev.uniforms.t.value=PH.sum.texture; r.setRenderTarget(this.renderToScreen?null:wb); phQuad.render(r); }};
+// draws the view in front of the camera this way, then calls done(). o.n: how many drawings (default: what this computer manages in about six seconds)
+function phShoot(o,done){
+  var t0=performance.now(), indoor=mode==='eye'&&o.rm, obs=phSolids(), sd=phSunDir(state.hour), sunI=sun.intensity, N=o.n||64, wins=indoor?phRoomWindows(obs,o.rm):[];
+  var W=composer.renderTarget1.width, H=composer.renderTarget1.height, half={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};
+  var one=new T.WebGLRenderTarget(W,H,half), sum=new T.WebGLRenderTarget(W,H,Object.assign({},half,{type:T.FloatType,depthBuffer:false}));
+  var sum2=sum.clone(), alb=sum.clone(); PH={sum:sum,all:[one,sum,sum2,alb]}; var pr=camera.projectionMatrix.clone(), was={env:scene.environmentIntensity,hemi:hemi.intensity,emi:M.ceiling.emissiveIntensity,sp:sun.position.clone(),tp:sun.target.position.clone(),cam:[sc.left,sc.right,sc.top,sc.bottom,sc.near,sc.far],col:sun.color.clone(),arc:sunArc.visible,nb:sun.shadow.normalBias};
+  // the ball of space the shade is worked out in: the room, its windows and what the camera sees
+  var box=new T.Box3(); if(indoor){ var r=o.rm.r; box.expandByPoint(P(r[0],r[1],0)); box.expandByPoint(P(r[2],r[3],CEIL_M*100)); wins.forEach(function(w){ box.expandByPoint(phOn(w,0,0)); box.expandByPoint(phOn(w,1,1)); }); var nd=new T.Vector2(), rc=new T.Raycaster();
+      for(var i=1;i<=50;i++){ nd.set(phHalton(i,2)*2-1,phHalton(i,3)*2-1); rc.setFromCamera(nd,camera); var h=phHit(obs,rc.ray.origin,rc.ray.direction,14); if(h)box.expandByPoint(h.p); } }
+  else { var b=SCENE.bounds||[0,0,1200,1200]; box.expandByPoint(P(b[0],b[1],0)); box.expandByPoint(P(b[2],b[3],300)); SCENE.garden&&SCENE.garden.forEach(function(q){ box.expandByPoint(P(q[0],q[1],0)); }); box.expandByPoint(camera.position.clone().lerp(controls.target,mode==='eye'?0:.9)); }
+  var ball=box.getBoundingSphere(new T.Sphere()), rad=ball.radius+.5, G=indoor?phLights(obs,wins,o.rm,sd.d,sunI,N*PHK):{L:[],sky:new T.Color(.86,.95,1.08).multiplyScalar(1.35*DAY/Math.PI)};
+  PH.spots=phSpots(); PH.lx=lxObjs.filter(function(m){ return m.visible&&/pool|wash/.test(m.userData.kind||''); }); PH.lx.forEach(function(m){ m.visible=false; });   // the drawn pools of lamplight sit out
+  winLights.forEach(function(l){ l.visible=false; }); hemi.intensity=indoor?0:.55*DAY+.05; scene.environmentIntensity=indoor?.06:.16; M.ceiling.emissiveIntensity=0;
+  sc.left=sc.bottom=-rad; sc.right=sc.top=rad; sc.near=.05; sc.far=rad*2+.1; sc.updateProjectionMatrix(); sun.shadow.normalBias=.018; scene.backgroundIntensity=indoor?.4:1;
+  // the façades with windows, each given its share of the drawings by its area
+  var fac=[]; wins.forEach(function(w){ var f=fac.filter(function(q){ return q.n.dot(w.n)>.99; })[0]; if(!f)fac.push(f={n:w.n,a:0,k:0}); f.a+=w.a; }); var fa=0; fac.forEach(function(f){ fa+=f.a; }); if(!indoor)fac=[{n:new T.Vector3(0,-1,0),a:1,k:0}],fa=1;
+  var sunUp=sunI>0&&(!indoor||wins.some(function(w){ return -sd.d.dot(w.n)>.03; })), Ns=sunUp?Math.min(Math.max(8,Math.round(N/8)),N>>1):0, NB=N-Ns, plan=[]; for(i=0;i<N;i++)plan.push(null);
+  for(i=0;i<Ns;i++)plan[Math.floor((i+.5)*N/Ns)]='sun'; var left=plan.filter(function(q){ return !q; }).length, cum=0, fl=[]; fac.forEach(function(f,j){ var k=j===fac.length-1?left-cum:Math.max(1,Math.round(left*f.a/fa)); f.N=k; cum+=k; for(var q=0;q<k;q++)fl.push(f); });
+  var fi=0; plan=plan.map(function(q){ return q||(fl.length?fl[(fi++*7919)%fl.length]:null); }); fac.forEach(function(f){ f.N=plan.filter(function(q){ return q===f; }).length; });
+  renderer.setClearColor(0,0); [sum,sum2,alb].forEach(function(q){ renderer.setRenderTarget(q); renderer.clear(); }); var pass=0, env0=scene.environmentIntensity, bg0=scene.background, fog0=scene.fog;
+  function add(into,k){ var ac=renderer.autoClear; renderer.autoClear=false; phQuad.material=phAdd; phAdd.uniforms.t.value=one.texture; phAdd.uniforms.k.value=k; renderer.setRenderTarget(into); phQuad.render(renderer); renderer.autoClear=ac; }
+  function jit(j,still){ camera.projectionMatrix.copy(pr); var E=camera.projectionMatrix.elements; if(!still)E[8]+=(phHalton(j,2)-.5)*2/W; E[9]+=(still?0:(phHalton(j,3)-.5)*2/H)+(o.shift||0); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
+  function step(){
+    var d, c=sun.color, k, j, f=plan[pass];
+    if(f==='sun'){ j=pass+1; var e=.0065; d=sd.d.clone().add(new T.Vector3((phHalton(j,2)-.5)*2*e,(phHalton(j,3)-.5)*2*e,(phHalton(j,5)-.5)*2*e)).normalize(); c.copy(was.col); k=sunI; }
+    else if(f){ j=++f.k; d=phCos(f.n,phHalton(j,2),phHalton(j,3)); var cs=Math.max(.12,d.dot(f.n)); d.negate(); if(!indoor)d.y=Math.abs(d.y); c.copy(d.y>0?G.sky:G.gr||G.sky); k=Math.PI/cs*NB/f.N; }
+    else { d=new T.Vector3(0,1,0); k=0; }
+    sun.intensity=k; sun.target.position.copy(ball.center); sun.position.copy(ball.center).addScaledVector(d,rad+.05); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
+    var S1=f==='sun', bi=pass-Math.floor((pass+.5)*Ns/N+.5); scene.environmentIntensity=S1?0:env0; scene.background=S1?null:bg0; scene.fog=S1?null:fog0; var hm=hemi.intensity; if(S1)hemi.intensity=0;
+    PH.spots.forEach(function(sp,q){ var v=S1?null:G.L[bi+q*NB]; if(v){ sp.position.copy(v.p); sp.target.position.copy(v.p).add(v.n); sp.color.copy(v.c); sp.intensity=NB; sp.shadow.camera.up.set(phHalton(pass+q*N+1,3)-.5,.31,phHalton(pass+q*N+1,5)-.5).normalize(); } else sp.intensity=0; sp.updateMatrixWorld(); sp.target.updateMatrixWorld(); });
+    jit(pass+1);
+    renderer.shadowMap.needsUpdate=true; renderer.setRenderTarget(one); renderer.clear(); renderer.render(scene,camera);
+    add(S1?sum2:sum,1/(S1?Ns:NB)); hemi.intensity=hm; scene.background=bg0; scene.fog=fog0; scene.environmentIntensity=env0; pass++;
+  }
+  function smooth(){   // the soft light alone (not the sun, nor the colours of things) is evened out along each surface, never across an edge
+    var i, sp=PH.spots, h=[hemi.intensity,hemi.color.clone(),hemi.groundColor.clone()], n=8; hemi.color.set(0xffffff); hemi.groundColor.set(0xffffff); hemi.intensity=Math.PI; sun.intensity=0; sp.forEach(function(q){ q.intensity=0; }); scene.environmentIntensity=0; scene.background=null; scene.fog=null;
+    one.depthTexture=new T.DepthTexture(W,H,T.FloatType); one.depthTexture.format=T.DepthFormat; one.dispose(); var nm=sum.clone(); nm.depthBuffer=true; PH.all.push(nm); jit(1,true); scene.overrideMaterial=phNorm; renderer.setRenderTarget(nm); renderer.clear(); renderer.render(scene,camera); scene.overrideMaterial=null;
+    for(i=0;i<n;i++){ jit(i*3+1,i===n-1); renderer.setRenderTarget(one); renderer.clear(); renderer.render(scene,camera); add(alb,1/n); }
+    hemi.intensity=h[0]; hemi.color.copy(h[1]); hemi.groundColor.copy(h[2]); scene.environmentIntensity=env0; scene.background=bg0; scene.fog=fog0;
+    var a=sum.clone(), b=sum.clone(), g=sum.clone(), u=phFil.uniforms; PH.all.push(a,b,g); u.px.value.set(1/W,1/H); u.ip.value.copy(camera.projectionMatrixInverse); u.d.value=one.depthTexture; u.a.value=alb.texture; u.nm.value=nm.texture;
+    function go(m,t,into){ u.mode.value=m; u.t.value=t; phQuad.material=phFil; renderer.setRenderTarget(into); phQuad.render(renderer); }
+    go(0,null,g); u.g.value=g.texture; go(1,sum.texture,a); for(i=0;i<5;i++){ u.st.value=Math.pow(2,i)*Math.max(1,H/1000); u.sg.value=.9*Math.pow(.75,i)+.12; go(2,a.texture,b); var q=a; a=b; b=q; }
+    u.s.value=sum2.texture; u.o.value=sum.texture; go(3,a.texture,b); return b; }
+  function finish(){
+    var fin=smooth(); PH.sum=fin; var sm=new T.WebGLRenderTarget(96,64,{type:T.FloatType,depthBuffer:false}), px=new Float32Array(96*64*4), tmp=phAdd.blending; phAdd.blending=T.NoBlending; phAdd.uniforms.t.value=fin.texture; phAdd.uniforms.k.value=1; phQuad.material=phAdd; renderer.setRenderTarget(sm); phQuad.render(renderer); renderer.readRenderTargetPixels(sm,0,0,96,64,px); phAdd.blending=tmp; sm.dispose();
+    var L=[], i; for(i=0;i<px.length;i+=4)L.push([px[i]*.3+px[i+1]*.59+px[i+2]*.11,px[i],px[i+1],px[i+2]]); L.sort(function(a,b){ return a[0]-b[0]; });
+    var md=L[Math.floor(L.length*.5)][0]||.2, hi=L[Math.floor(L.length*.8)][0]||.4, ex=Math.max(.05,Math.min(60,Math.min((o.key||.56)/md,1.15/hi))), R=0, Gg=0, B=0; L.slice(Math.floor(L.length*.1),Math.floor(L.length*.85)).forEach(function(q){ var l=q[0]||1; R+=q[1]/l; Gg+=q[2]/l; B+=q[3]/l; });
+    var wb=indoor?.7:0, a=(R+Gg+B)/3||1, wr=Math.pow(a*1.075/(R||1),wb), wg=Math.pow(a/(Gg||1),wb), wbl=Math.pow(a*.91/(B||1),wb);
+    phDev.uniforms.e.value.set(ex*wr,ex*wg,ex*wbl); PH.info={n:N,ms:Math.round(performance.now()-t0),ex:ex,wb:[wr,wg,wbl],wins:wins.length,vpl:G.L.length,rad:rad};
+    camera.projectionMatrix.copy(pr); camera.projectionMatrixInverse.copy(pr).invert();
+    var te=renderer.toneMappingExposure, rp=renderPass.enabled, ao=aoPass&&aoPass.enabled, dof=dofPass.enabled, sa=smaaPass&&smaaPass.enabled; renderer.toneMappingExposure=1; renderPass.enabled=false; if(aoPass)aoPass.enabled=false; dofPass.enabled=false; if(smaaPass)smaaPass.enabled=false;
+    composer.insertPass(phPass,1); renderer.setRenderTarget(null); composer.render(); done.shot&&done.shot();
+    composer.removePass(phPass); renderPass.enabled=rp; if(aoPass)aoPass.enabled=ao; dofPass.enabled=dof; if(smaaPass)smaaPass.enabled=sa; renderer.toneMappingExposure=te; end(); done(PH_LAST);
+  }
+  function end(){ PH_LAST=PH&&PH.info; PH.all.forEach(function(q){ if(q.depthTexture)q.depthTexture.dispose(); q.dispose(); }); PH.spots.forEach(function(q){ scene.remove(q,q.target); }); PH.lx.forEach(function(m){ m.visible=true; }); PH=null;
+    winLights.forEach(function(l){ l.visible=HQ.win; }); hemi.intensity=was.hemi; scene.environmentIntensity=was.env; scene.backgroundIntensity=1; M.ceiling.emissiveIntensity=was.emi; sun.color.copy(was.col); sun.intensity=sunI; sun.position.copy(was.sp); sun.target.position.copy(was.tp); sun.target.updateMatrixWorld(); sun.shadow.normalBias=was.nb;
+    sc.left=was.cam[0]; sc.right=was.cam[1]; sc.top=was.cam[2]; sc.bottom=was.cam[3]; sc.near=was.cam[4]; sc.far=was.cam[5]; sc.updateProjectionMatrix(); camera.projectionMatrix.copy(pr); camera.projectionMatrixInverse.copy(pr).invert(); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate=true; dirty=true; }
+  function tick(){ try{ var a=performance.now(); do{ step(); }while(pass<N&&performance.now()-a<120); if(pass<N){ setTimeout(tick,0); return; } finish(); }catch(e){ try{ end(); }catch(x){ PH=null; } done(null,e); } }
+  tick();
+}
+var PH_LAST=null, PH_SPOT=null, PHK=3;   // three of the light's landings to a drawing; their shade is drawn small, so it is soft
+function phSpots(){ if(!PH_SPOT){ PH_SPOT=[]; for(var i=0;i<PHK;i++){ var q=new T.SpotLight(0xffffff,0,0,78*Math.PI/180,1,2); q.castShadow=true; q.shadow.mapSize.set(512,512); q.shadow.camera.near=.03; q.shadow.bias=-.004; q.shadow.normalBias=.05; PH_SPOT.push(q); } }
+  PH_SPOT.forEach(function(q){ scene.add(q); scene.add(q.target); }); return PH_SPOT; }
 // ---------- the studio's photographs: the whole home, each room worth a picture (framed as composeRoom frames it) and the
 // garden, each at a kind hour of the day, with every quality switch on and sharper than the screen. Sent to the studio
 // one by one as JPEG; it keeps them with the site. Everything is put back as it was afterwards.
 function studioRenders(o){
-  o=o||{}; var W=o.w||1500, H=o.h||1000, roles=(ALL.brief&&ALL.brief.roles)||{}, list=[{k:'overview',n:'The whole home',h:15.5}];
+  o=o||{}; var plain=!!o.plain||LOWEND||Q.get('photo')==='0', phN=64, warm=0, W=o.w||1500, H=o.h||1000, roles=(ALL.brief&&ALL.brief.roles)||{}, list=[{k:'overview',n:'The whole home',h:15.5}];
   var HOURS={living:16,reception:16,recdin:16,open:16,dining:13,kitchen:11,master:9.5,bed:9.5,kids:10,nursery:10,office:10.5,bath:11,dressing:11,entry:12};
   (SCENE.rooms||[]).forEach(function(r,i){ if(!r.r||!VIEWS['room'+i])return; var a=(r.r[2]-r.r[0])*(r.r[3]-r.r[1])/1e4, t=roles[r.n]||pfType(r.n);
     if(a<(t==='bath'?4:6)||/^(corridor|store|wc|laundry|nanny|outdoor)$/.test(t||'')||!t&&a<9)return;
@@ -5926,7 +6088,8 @@ function studioRenders(o){
   if((o.doors||'closed')!==state.d&&state.d!=='none'){ setKey('d',o.doors||'closed',true); applyState(); }   // doors shut, as a photographer would have them: no leaf across the frame
   DPR_MAX=Math.min(3,Math.max(was.dpr,W/Math.max(1,innerWidth),H/Math.max(1,innerHeight)));
   var i=0; draw(true);   // the sharper frame now, so the canvas has its size before the first picture
-  function shot(){ draw(true); var s=renderer.domElement, sw=s.width, sh=s.height, cw=sw, ch=sw*H/W; if(ch>sh){ ch=sh; cw=sh*W/H; }
+  function shot(){ draw(true); return grab(); }
+  function grab(){ var s=renderer.domElement, sw=s.width, sh=s.height, cw=sw, ch=sw*H/W; if(ch>sh){ ch=sh; cw=sh*W/H; }
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d'); g.imageSmoothingQuality='high';
     g.drawImage(s,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H); dirty=true; return cv.toDataURL('image/jpeg',.86); }
   function next(){
@@ -5939,8 +6102,9 @@ function studioRenders(o){
         if(v.k==='garden'&&SCENE.garden&&SCENE.garden.length>2){   // from the garden's far corner, across it and back at the home
           var G=SCENE.garden, gx=0, gy=0; G.forEach(function(q){ gx+=q[0]; gy+=q[1]; }); gx/=G.length; gy/=G.length; var bq=null, bd=-1;
           G.forEach(function(q){ var L=Math.hypot(gx-q[0],gy-q[1])||1, f=Math.min(.6,90/L), x=q[0]+(gx-q[0])*f, y=q[1]+(gy-q[1])*f, dd=Math.hypot(x-CX,y-CY); if(dd>bd){ bd=dd; bq=[x,y]; } });
-          var gp=P(bq[0],bq[1],0), aim=P(gx*.55+CX*.45,gy*.55+CY*.45,0); p.x=gp.x; p.z=gp.z; d.set(aim.x-p.x,0,aim.z-p.z).normalize(); }
-        p.y=(o.eye||(v.k==='garden'?150:130))*S; d.y=-Math.tan((o.tilt!=null?o.tilt:5)*Math.PI/180); d.normalize();
+          var gp=P(bq[0],bq[1],0), aim=P(gx*.55+CX*.45,gy*.55+CY*.45,0); p.x=gp.x; p.z=gp.z; d.set(aim.x-p.x,0,aim.z-p.z).normalize();
+          if(!plain){ var bh=null; for(var hh=8;hh<=17.5;hh+=.5){ var sg=phSunDir(hh); if(sg.el<16)continue; var fc=0; phWindows().forEach(function(w){ if(w.n.dot(d)>.2)fc=Math.max(fc,-sg.d.dot(w.n)); }); var sv=Math.min(fc,.6)-Math.abs(sg.el-32)*.006; if(!bh||sv>bh.s)bh={s:sv,h:hh}; } if(bh)v.h=bh.h; } }   // when the sun is on the side of the home you see
+        p.y=(o.eye||(v.k==='garden'?150:130))*S; if(plain)d.y=-Math.tan((o.tilt!=null?o.tilt:5)*Math.PI/180); d.normalize();   // held level, so walls stand upright: the lens is slid down instead (o.shift)
         controls.target.copy(p).addScaledVector(d,.05);
         var rr=(roomAt(p.x/S,p.z/S)||{}).r, small=rr&&Math.min(rr[2]-rr[0],rr[3]-rr[1])<300;   // a small room needs a wider lens to be seen at all
         if(rr&&v.k!=='garden'){   // and, as a photographer would, the camera backs up to the wall behind it: more of the room in the frame, less of the nearest piece
@@ -5948,11 +6112,21 @@ function studioRenders(o){
           for(var st=5;st<=400;st+=5){ var qx=px+bx*st, qy=py+by*st; if(qx<rr[0]+25||qx>rr[2]-25||qy<rr[1]+25||qy>rr[3]-25)break;
             if(tall.some(function(f){ return qx>f[0]-20&&qx<f[3]+20&&qy>f[1]-20&&qy<f[4]+20; }))break; back=st; }
           if(back>0){ p.x+=bx*back*S; p.z+=by*back*S; } }
-        PHOTO={hf:(o.lens||(small||v.t==='bath'||v.t==='entry'?84:76))*Math.PI/180,ar:W/H}; setEyeFov(); } else PHOTO=null;
-      controls.update(); setHour(v.h); }catch(e){}
+        var spot=!plain&&rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; controls.target.copy(p).addScaledVector(spot.f,.05); v.spot=spot; }
+        PHOTO={hf:(spot&&!o.lens?spot.lens:o.lens||(small||v.t==='bath'||v.t==='entry'?80:plain?76:70))*Math.PI/180,ar:W/H}; setEyeFov(); } else PHOTO=null;
+      controls.update(); camera.lookAt(controls.target); camera.updateMatrixWorld();
+      if(!plain&&mode==='eye'&&v.k!=='garden'){ var rmv=roomAt(camera.position.x/S,camera.position.z/S), ob=phSolids(); v.rm=rmv; v.h=phHour(ob,phRoomWindows(ob,rmv),v.h); }   // the hour the sun comes in
+      setHour(v.h); }catch(e){}
     renderer.shadowMap.needsUpdate=true; dirty=true;
-    setTimeout(function(){ try{ mirrorLook(); }catch(e){} draw(true); setTimeout(function(){ var url=null; try{ url=shot(); }catch(e){}
-      window.parent.postMessage({studio:'rendering',i:i,n:list.length,k:v.k,name:v.n,kind:v.t||null,hour:v.h,url:url},'*'); i++; next(); },350); },700); }
+    setTimeout(function(){ try{ mirrorLook(); }catch(e){} draw(true); setTimeout(function(){
+      function sent(url){ window.parent.postMessage({studio:'rendering',i:i,n:list.length,k:v.k,name:v.n,kind:v.t||null,hour:v.h,url:url},'*'); i++; next(); }
+      function old(){ var url=null; try{ url=shot(); }catch(e){} sent(url); }
+      if(plain){ old(); return; }
+      var pic=null, dn=function(info,err){ if(err){ console.warn('photograph: '+err.message); plain=true; old(); return; } sent(pic); }; dn.shot=function(){ pic=grab(); };   // if this computer can't, the plain picture
+      if(v.spot&&v.spot.hero<.45&&!/^(kitchen|bath)$/.test(v.t||'')&&!o.only){ sent(null); return; }   // nothing in it worth a photograph: a bare hall is left out
+      if(!o.n&&!warm){ warm=1; var nil=function(){ var t=function(){ if(PH_LAST)phN=Math.max(24,Math.min(320,Math.round(6*6000/Math.max(60,PH_LAST.ms)))); if(PH_LAST&&PH_LAST.ms*4>30000){ plain=true; old(); return; } take(); }; phShoot({rm:v.rm||null,n:6},t); }; try{ phShoot({rm:v.rm||null,n:3},nil); }catch(e){ PH=null; take(); } return; }   // how quick is this computer? (the first drawing also prepares the shaders, so it isn't timed)
+      take();
+      function take(){ try{ phShoot({rm:v.rm||null,n:o.n||phN,shift:mode==='eye'?-Math.tan(5*Math.PI/180)/Math.tan(camera.fov*Math.PI/360):0},dn); if(PH_LAST)phN=Math.max(24,Math.min(320,Math.round(phN*6000/Math.max(300,PH_LAST.ms)))); }catch(e){ PH=null; plain=true; old(); } } },350); },700); }
   next();
 }
 // ---------- layout options, for the studio: from the owner's brief, the changes to the plan worth weighing, each made as
@@ -6113,6 +6287,11 @@ function studioOptions(o){
 window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio||ev.source!==window.parent)return;   // the studio, around this page
   if(d.studio==='style'&&typeof finStyle==='function'){ finStyle(d.id); return; }
   if(d.studio==='view'){ try{ goto(d.v||'overview'); }catch(e){} return; }
+  if(d.studio==='answer'){   // an answer just given: the rooms it changes are furnished again, and the camera goes to see it
+    if(d.plan)ALL.brief=Object.assign({},ALL.brief||{},d.plan); try{ if(d.only&&d.only.length){ pfAutoAll(d.only); pfSettle(); fSave(); fSync(); } }catch(e){}
+    var ai=-1; (SCENE.rooms||[]).forEach(function(r,i){ if(r.n===d.see)ai=i; }); try{ var sp=ai>-1&&VIEWS['room'+ai]?phSpotFor(SCENE.rooms[ai],phSolids(),1.5,d.want?new RegExp('^('+d.want+')$'):null):null;
+      if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x,sp.y,140],look:[sp.x+sp.f.x*300,sp.y+sp.f.z*300,115]}; goto('answer'); EYEZ=EYEZ0*1.25; setEyeFov(); dirty=true; } else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
+    window.parent.postMessage({studio:'answered',see:d.see,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0}; })))},'*'); return; }
   if(d.studio==='sunpath'){ setKey('sp',d.on?'on':'off'); applyState(); dirty=true; return; }   // the studio shows the sun's path only when it asks about the sun
   if(d.studio==='inset'){ window.APT_RIN=Math.max(0,+d.right||0); appEl.style.setProperty('--rin',window.APT_RIN+'px'); appEl.style.setProperty('--rint',Math.max(window.APT_RIN,+d.top||0)+'px'); resize(); dirty=true; return; }   // the studio's floating card covers this much of the right
   if(d.studio==='panel'){ ALL.inStudio=true; if(window.setPanelHidden)window.setPanelHidden(d.hide); return; }   // the studio opens on the whole home, from above
@@ -6253,7 +6432,7 @@ setKey('fu',<@v132></@v132>'all',false);
 <@v133>if(!FIN_ON){ var tf=document.getElementById('tb-fin'); if(tf)tf.hidden=true; }
 if(!(ALL.context&&ALL.context.length)&&!(ALL.site||{}).floors_above)document.getElementById('uprow').hidden=true;
 </@v133>resize();
-goto(VIEWS[h0]?h0:ALL.preview||ALL.brief?'overview':'entrance');                          // opens standing at the main door, true size
+goto(VIEWS[h0]?h0:ALL.preview||ALL.brief?'overview':VIEWS[ALL.opens]?ALL.opens:'entrance');   // opens standing at the main door, or where the project says (`opens`)
 if(anim){camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null;}
 if(SHARE)applyCam(SHARE);
 applyState();
