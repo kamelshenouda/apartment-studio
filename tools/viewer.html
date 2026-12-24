@@ -1856,7 +1856,7 @@ function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEac
     }
     if(!geo)return;
     if(it.m==='black'&&it.t==='b'&&it.b[2]>=60&&it.b[5]-it.b[2]>=55&&it.b[5]-it.b[2]<=125){ var tvx=it.b[3]-it.b[0], tvy=it.b[4]-it.b[1];   // a television drawn with the walls: the same picture on its faces
-      if(Math.min(tvx,tvy)<=7&&Math.max(tvx,tvy)>=100)[1,-1].forEach(function(sd){ var pl=new T.Mesh(new T.PlaneGeometry((Math.max(tvx,tvy)-3)*S,(it.b[5]-it.b[2]-3)*S),fHills());
+      if(Math.min(tvx,tvy)<=7&&Math.max(tvx,tvy)>=100)[1,-1].forEach(function(sd){ var pl=new T.Mesh(new T.PlaneGeometry((Math.max(tvx,tvy)-3)*S,(it.b[5]-it.b[2]-3)*S),fHills()); pl.receiveShadow=true;
         pl.position.copy(P((it.b[0]+it.b[3])/2+(tvx<tvy?sd*(tvx/2+.3):0),(it.b[1]+it.b[4])/2+(tvx<tvy?0:sd*(tvy/2+.3)),(it.b[2]+it.b[5])/2)); pl.rotation.y=tvx<tvy?sd*Math.PI/2:sd>0?0:Math.PI; tagged(it.v,pl); if(it.f){ pl.userData.f=it.f; furnMeshes.push(pl); } }); }
     if(it.m==='keys'){ /* the piano keys keep their own face mapping */ } else worldUV(geo,TEXM[m]||1);
     geo=clean(geo);
@@ -3585,8 +3585,8 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
   else if(m==='coat'){ A(fCyl(hw*.6,3,0,M.black)); A(fCyl(1.6,h,0,M.black)); for(var ck=0;ck<4;ck++){ var a=ck*Math.PI/2; A(fBox(14,2,2,h-12,M.black,Math.cos(a)*7,Math.sin(a)*7)).rotation.y=-a; } }
   else if(m==='mirror'){ if(/R$/.test(t)){ disc(hw,2,y+h/2,M.frame,0,0); disc(hw-2.5,2.4,y+h/2,fM('mirror'),0,.3); }
     else { A(fBox(w,d,h,y,M.frame)); A(fBox(w-4,1,h-4,y+2,fM('mirror'),0,hd)); } }
-  else if(m==='art'){ A(fBox(w,d,h,y,M.oak)); A(fBox(w-4,.6,h-4,y+2,fM('paper'),0,hd)); var im2=new T.Mesh(new T.PlaneGeometry((w-20)*S,(h-20)*S),fArt(Math.max(0,fList().filter(function(q){ return !q.gone&&(FDEF[q.t]||{}).m==='art'; }).indexOf(p)))); im2.position.set(0,(y+h/2)*S,(hd+.5)*S); im2.userData.uv=1; A(im2); }
-  else if(m==='screen'){ A(fBox(w,d,h,y,fM('screen'))); var tvp=new T.Mesh(new T.PlaneGeometry((w-3)*S,(h-3)*S),fHills()); tvp.position.set(0,(y+h/2)*S,(hd+.25)*S); tvp.userData.uv=1; A(tvp); }
+  else if(m==='art'){ A(fBox(w,d,h,y,M.oak)); A(fBox(w-4,.6,h-4,y+2,fM('paper'),0,hd)); var im2=new T.Mesh(new T.PlaneGeometry((w-20)*S,(h-20)*S),fArt(Math.max(0,fList().filter(function(q){ return !q.gone&&(FDEF[q.t]||{}).m==='art'; }).indexOf(p)))); im2.receiveShadow=true; im2.position.set(0,(y+h/2)*S,(hd+.5)*S); im2.userData.uv=1; A(im2); }
+  else if(m==='screen'){ A(fBox(w,d,h,y,fM('screen'))); var tvp=new T.Mesh(new T.PlaneGeometry((w-3)*S,(h-3)*S),fHills()); tvp.position.set(0,(y+h/2)*S,(hd+.25)*S); tvp.userData.uv=1; tvp.receiveShadow=true; A(tvp); }
   else if(m==='base'||m==='drawers'||m==='sink'||m==='hob'||m==='dw'){ var fr=MT(M.front), gap=fM('gap'), low=m==='sink'?18:0;
     A(fBox(w,d-7,10,0,M.groove,0,-3.5)); A(fBox(w,d-2,h-14-low,10,fr,0,-1)); var tm=D.mat==='white'?M.white:M.quartz, slab=function(sw,sd,x,z){ var q=new T.Mesh(new T.BoxGeometry(sw*S,3*S,sd*S),tm); q.position.set(x*S,(h-1.5)*S,z*S); q.castShadow=q.receiveShadow=true; A(q); };   // square at its ends, so units side by side read as one worktop
     A(fBox(w,d-3,1,h-4,gap,0,-.9)); if(p.y0==null&&h<100){ A(fBox(w,1.2,56,h,tm,0,-hd+.6));   // the splashback behind it, and beside it where the run ends at a wall
@@ -3776,7 +3776,7 @@ function dressWindows(){
       g.computeVertexNormals(); worldUV(g,.25); cloth.push(clean(g)); });
     if(made){ var len=e1-e0+6, rg=new T.CylinderGeometry(1.1*S,1.1*S,len*S,10); if(ax)rg.rotateZ(Math.PI/2); else rg.rotateX(Math.PI/2); rg.translate((ax?(e0+e1)/2:c)*S,(top+1)*S,(ax?c:(e0+e1)/2)*S); rods.push(clean(rg)); } });
   function hang(c0,fc,f,alongX,two,aw,ah,z0,pi){ var gap=9, a=Math.atan2(f[0],f[1]);      // one print or a pair, framed in oak, flat on the wall that faces f
-    (two?[-1,1]:[0]).forEach(function(k,ki){ var g=new T.Group(), im=new T.Mesh(new T.PlaneGeometry((aw-11)*S,(ah-11)*S),fArt(pi+ki+(two?0:1))); g.add(fBox(aw,2.4,ah,z0,M.oak,0,1.2)); g.add(fBox(aw-3,.4,ah-3,z0+1.5,fM('paper'),0,2.5)); im.position.set(0,(z0+ah/2)*S,2.8*S); g.add(im);
+    (two?[-1,1]:[0]).forEach(function(k,ki){ var g=new T.Group(), im=new T.Mesh(new T.PlaneGeometry((aw-11)*S,(ah-11)*S),fArt(pi+ki+(two?0:1))); im.receiveShadow=true; g.add(fBox(aw,2.4,ah,z0,M.oak,0,1.2)); g.add(fBox(aw-3,.4,ah-3,z0+1.5,fM('paper'),0,2.5)); im.position.set(0,(z0+ah/2)*S,2.8*S); g.add(im);
       var u=c0+k*(aw+gap)/2; g.position.set((alongX?u:fc+f[0]*.3)*S,0,(alongX?fc+f[1]*.3:u)*S); g.rotation.y=a; g.updateMatrixWorld(true); g.children.slice().forEach(function(m){ m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0,0,0); m.rotation.set(0,0,0); m.updateMatrix(); DRAPES.add(m); }); }); }
   L.forEach(function(p,pi){ if(!/^(sofa|corner|bed)$/.test(fDim(p).m)||p.r%90)return;   // a picture over the sofa or the bed, where a clear wall stands behind it
     var D=fDim(p), rm=roomAt(p.x,p.y); if(!rm||D.w<120||/garden|terrace|patio|yard|balcony/i.test(rm.n)||p.t.charAt(0)==='@')return; var a=p.r*Math.PI/180, f=[-Math.round(Math.sin(a)),Math.round(Math.cos(a))], alongX=f[0]===0, r=rm.r, fc=alongX?(f[1]>0?r[1]:r[3]):(f[0]>0?r[0]:r[2]), bk=alongX?p.y-f[1]*D.d/2:p.x-f[0]*D.d/2;
@@ -6320,7 +6320,6 @@ function phShoot(o,done){
   else { var b=homeBox(); box.expandByPoint(P(b[0],b[1],0)); box.expandByPoint(P(b[2],b[3],300)); SCENE.garden&&SCENE.garden.forEach(function(q){ box.expandByPoint(P(q[0],q[1],0)); }); box.expandByPoint(camera.position.clone().lerp(controls.target,mode==='eye'?0:.9)); }
   var ball=box.getBoundingSphere(new T.Sphere()), rad=ball.radius+.5, tr=null, trace=!o.quick&&mode==='eye'&&window.Worker&&Q.get('trace')!=='0'&&(o.n||64)>8, G=indoor?phLights(obs,wins,o.rm,sd.d,sunI,N*PHK):{L:[],sky:new T.Color(.86,.95,1.08).multiplyScalar(1.35*DAY/Math.PI)};
   PH.pane=[]; if(mode==='eye')scene.traverseVisible(function(q){ var m=q.material; if(q.isMesh&&m&&!Array.isArray(m)&&m.transmission>.8&&(m.roughness||0)<.12)PH.pane.push(q); }); PH.pane.forEach(function(q){ q.visible=false; });   // clear glass sits out: an open door and a closed one show the same garden, and each drawing takes half the time
-  Object.keys(FART).forEach(function(k){ FART[k].color.setScalar(.42); });      // a print is ink on paper: as bright as the wall round it, not brighter
   if(NORTH)NORTH.visible=false; PH.spots=phSpots(); PH.lx=lxObjs.filter(function(m){ return m.visible&&/pool|wash/.test(m.userData.kind||''); }); PH.lx.forEach(function(m){ m.visible=false; });   // the drawn pools of lamplight sit out
   var lit=LAMPP.map(function(l){ var k=l.intensity; if(indoor&&wins.length&&sd.el>8)l.intensity=0; return k; });   // by day the lamps add no light of their own: they cast no shade, so they would shine through the table
   if(trace)obs.forEach(function(q){ if(q.userData.look){ (PH.mir=PH.mir||[]).push([q.material,q.material.envMapIntensity]); q.material.envMapIntensity=0; } });   // a mirror's picture of the room is traced too
@@ -6377,7 +6376,7 @@ function phShoot(o,done){
     composer.insertPass(phPass,1); renderer.setRenderTarget(null); composer.render(); done.shot&&done.shot();
     composer.removePass(phPass); renderPass.enabled=rp; if(aoPass)aoPass.enabled=ao; dofPass.enabled=dof; if(smaaPass)smaaPass.enabled=sa; renderer.toneMappingExposure=te; end(); done(PH_LAST);
   }
-  function end(){ (PH&&PH.pane||[]).forEach(function(q){ q.visible=true; }); Object.keys(FART).forEach(function(k){ FART[k].color.setScalar(1); }); if(NORTH)NORTH.visible=true; PH_LAST=PH&&PH.info; (PH.mir||[]).forEach(function(q){ q[0].envMapIntensity=q[1]; }); PH.all.forEach(function(q){ if(q.depthTexture)q.depthTexture.dispose(); q.dispose(); }); PH.spots.forEach(function(q){ scene.remove(q,q.target); }); PH.lx.forEach(function(m){ m.visible=true; }); PH=null;
+  function end(){ (PH&&PH.pane||[]).forEach(function(q){ q.visible=true; }); if(NORTH)NORTH.visible=true; PH_LAST=PH&&PH.info; (PH.mir||[]).forEach(function(q){ q[0].envMapIntensity=q[1]; }); PH.all.forEach(function(q){ if(q.depthTexture)q.depthTexture.dispose(); q.dispose(); }); PH.spots.forEach(function(q){ scene.remove(q,q.target); }); PH.lx.forEach(function(m){ m.visible=true; }); PH=null;
     LAMPP.forEach(function(l,i){ l.intensity=lit[i]; });
     winLights.forEach(function(l){ l.visible=HQ.win; }); hemi.intensity=was.hemi; scene.environmentIntensity=was.env; scene.backgroundIntensity=1; M.ceiling.emissiveIntensity=was.emi; sun.color.copy(was.col); sun.intensity=sunI; sun.position.copy(was.sp); sun.target.position.copy(was.tp); sun.target.updateMatrixWorld(); sun.shadow.normalBias=was.nb;
     sc.left=was.cam[0]; sc.right=was.cam[1]; sc.top=was.cam[2]; sc.bottom=was.cam[3]; sc.near=was.cam[4]; sc.far=was.cam[5]; sc.updateProjectionMatrix(); camera.projectionMatrix.copy(pr); camera.projectionMatrixInverse.copy(pr).invert(); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate=true; dirty=true; }
