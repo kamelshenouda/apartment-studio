@@ -98,6 +98,20 @@ When the owner asks for this (or anything like it), go through these steps in or
   On phones `cardInView` puts each question's heading just under the picture.
 - **Photographs, the details.** Indoors the view outside is held back (`PH.hold`, `PHOUT`) so the garden keeps its greens. The bounce lights are softened in `T.ShaderChunk.lights_pars_begin` (a console warning says so if three.js changes that line). By day the lamps are lit but add no light (they cast no shade and would glow through a table). Mirrors take the room's exposure (`mirrored`), very bright things lose their colour in
   `phDev`, and halls are not photographed. `3d.html` is a full document with a viewport line; without it phones lay it out 980 px wide.
+- **Traced photographs** (24 Dec 2026). `phTrace` sends the room's triangles (`ptGeo`) to workers (`ptWorker`, processor only) that follow
+  real light: metals and mirrors reflect the room, greens are greyed so the lawn doesn't tint a ceiling. `phLay` lays that light over the
+  drawings. About 9 s a photo; `?trace=0` turns it off. Everything a photograph changes is put back in `end()`: keep it so.
+  - **Little time.** Against the clock (every visitor's photographs) a ray goes out for every fourth pixel, always through the
+    middle of one of the picture's own pixels, and `phFil` mode 5 gives each pixel the light of its own surface. Clean on an ordinary
+    laptop; a ray for every pixel in the same time looked brushed. `spp` with `half: false` (tests) traces every pixel.
+  - **Outside** is softly out of focus and held back (mode 4, `gone`): past the home's edge or past a window of the room.
+  - **Cloth.** `texLinen` (half a metre of uneven yarns) is on every upholstery, bed and curtain; `texRug` is rows of loops.
+  - **Framing** (`phSpotFor`): a tall cupboard filling the frame loses, each wanted kind of piece in view gains. Every photograph says
+    `look: {out, wall, hero}`; the studio's reveal opens on the best of them, whole, never cropped to a strip on a phone.
+  - **Greenery.** `LEAFY`, `leafyBall`, `leafyBox` are leaf cards over a dark core; `groveMake` plants the garden's edges and `lawnMake`
+    grows grass, for photographs only. Both stay out of the traced geometry (far too many triangles).
+  - **Arches** in the 3D are one smooth shape (`archRuns` joins the slices `build_3d.py` writes).
+  - **A comment inside a joined line** must be `/* */`: a `//` once hid the rest of a line and the page would not start.
 - **Where the 3D opens:** `opens` in the scene (a view's name), else the main door; studio homes open from above.
 - **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its
   photographs, or the front page shows an older design than the studio makes. Then `python3 tools/example/make_hero.py` redraws the
