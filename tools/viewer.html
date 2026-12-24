@@ -2849,11 +2849,13 @@ function upright(rm,c){ if(!c||camera.aspect>=.9||!c.look)return c; var ps=piece
   for(var k=-40;k<=40;k++){ var th=b+k*.075, s=0; ps.forEach(function(p){ var dx=p.x-x, dy=p.y-y, d=Math.hypot(dx,dy)||1, o=Math.atan2(dy,dx)-th, off=Math.abs(Math.atan2(Math.sin(o),Math.cos(o))); if(off<hf)s+=p.w*(1-off/hf*.75)*(d<110?.4:1); }); s-=Math.abs(k)*.012; if(s>bs){ bs=s; best=th; } }
   return bs>0?{pos:c.pos,look:[x+Math.cos(best)*300,y+Math.sin(best)*300,c.pos[2]-62]}:c; }
 var RESOLVED={};
+// from above the ceilings, tall cupboards and garden are drawn differently: a spot is judged by the home as it stands indoors, so it is the same from wherever you come
+function asIndoors(f){ if(mode==='eye')return f(); var m0=mode; mode='eye'; applyState(); try{ return f(); }finally{ mode=m0; applyState(); } }
 function resolveView(name){
   var v=VIEWS[name]; if(v.mode==='overview'||v.fixed)return v;
   var key=LAYOUT+'|'+(camera.aspect<.9?'u|':'')+state.d+DOORV+'|'+state.isl+'|'+((typeof fsolids!=='undefined'&&fsolids&&fsolids.length)||0)+'|'+(typeof fList==='function'?fList().map(function(p){ return p.t+(p.x|0)+(p.y|0)+p.r; }).join():'')+'|'+name; if(RESOLVED[key])return RESOLVED[key];
   var obs=viewObstacles(), rm=roomAt(v.pos[0],v.pos[1]), seated=v.pos[2]<EYE-10, out=null;
-<@v93>  if(v.compose&&rm){ var cs=DRESS&&!LOWEND?phSpotFor(rm,phSolids(),1.5):null, cc=cs?{pos:[cs.x,cs.y,EYE],look:[cs.x+cs.f.x*300,cs.y+cs.f.z*300,EYE-26]}:composeRoom(rm,obs); cc=upright(rm,cc); if(cc)return (RESOLVED[key]={pos:[cc.pos[0]+.13,cc.pos[1]+.07,cc.pos[2]],look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}); }   // (a hair off the grid: standing exactly on it, a drawing engine can lose the floor)
+<@v93>  if(v.compose&&rm){ var cs=DRESS&&!LOWEND?asIndoors(function(){ return phSpotFor(rm,phSolids(),1.5); }):null, cc=cs?{pos:[cs.x,cs.y,EYE],look:[cs.x+cs.f.x*300,cs.y+cs.f.z*300,EYE-26]}:composeRoom(rm,obs); cc=upright(rm,cc); if(cc)return (RESOLVED[key]={pos:[cc.pos[0]+.13,cc.pos[1]+.07,cc.pos[2]],look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}); }   // (a hair off the grid: standing exactly on it, a drawing engine can lose the floor)
 </@v93>  var fits=(!v.need||hasPiece(v.need,v.pos[0],v.pos[1],seated?70:420))&&(!v.room||(rm&&rm.n.indexOf(v.room)===0));
   if(fits){
     var pos=P(v.pos[0],v.pos[1],v.pos[2]), dir=P(v.look[0],v.look[1],v.look[2]).sub(pos).normalize(), fl=new T.Vector3(dir.x,0,dir.z).normalize(), rt=new T.Vector3(-fl.z,0,fl.x);
@@ -3782,6 +3784,15 @@ function dressWindows(){
     if((SCENE.pieces||[]).some(function(q){ return /window|door|opening|glass|slid/i.test(q.n)&&cut(q.b); })||L.some(function(q){ return q!==p&&cut(fFoot(q)); }))return;
     if(!castWall(c0,fc,f,alongX,z0+ah/2,span))return;
     hang(c0,fc,f,alongX,two,aw,ah,z0,pi); });
+  L.forEach(function(p,pi){ if(!/^(dt|btable)/.test(p.t))return; var D=fDim(p), rm=roomAt(p.x,p.y); if(!rm||!rm.r||/garden|terrace|patio|yard|balcony/i.test(rm.n))return;      // a table to eat at: a lamp low over it, a pair over a long one, and a print on the wall beside it
+    if(/^dt/.test(p.t)&&!L.some(function(q){ return fDim(q).m==='pendant'&&Math.hypot(q.x-p.x,q.y-p.y)<120; })&&!(SCENE.items||[]).some(function(i){ return i.t==='pend'&&i.p&&Math.hypot(i.p[0]-p.x,i.p[1]-p.y)<120; })){
+      var lg=Math.max(D.w,D.d), long=lg>=170, sw=long?17:23, sh=long?20:22, z=160, t=(p.r+(D.d>D.w?90:0))*Math.PI/180;
+      (long?[-1,1]:[0]).forEach(function(k){ var X=p.x+Math.cos(t)*k*lg*.21, Y=p.y+Math.sin(t)*k*lg*.21, cd=fCyl(.35,CEIL_M*100-z-sh,z+sh,M.black), cp=fCyl(5,2,CEIL_M*100-2.2,M.black), ca=fCyl(3.2,4,z+sh-2,M.black), sd=new T.Mesh(new T.CylinderGeometry(6*S,sw*S,sh*S,36,1,true),M.lamp);
+        sd.position.y=(z+sh/2)*S; [cd,cp,ca,sd].forEach(function(m){ m.position.x+=X*S; m.position.z+=Y*S; m.castShadow=m!==cd; m.userData.air=1; DRAPES.add(m); }); }); }
+    var best=null; [[true,1,[0,1]],[true,3,[0,-1]],[false,0,[1,0]],[false,2,[-1,0]]].forEach(function(e){ var ax=e[0], fc=rm.r[e[1]], far=Math.abs((ax?p.y:p.x)-fc), aw=D.w<95?60:104, ah=D.w<95?78:74, z0=122, c=ax?p.x:p.y; if(far>230||best&&best.far<=far)return;
+      if(!castWall(c,fc,e[2],ax,z0+ah/2,aw))return; var B=[ax?c-aw/2-4:fc-24,ax?fc-24:c-aw/2-4,ax?c+aw/2+4:fc+24,ax?fc+24:c+aw/2+4], cut=function(b){ return b[0]<B[2]&&b[3]>B[0]&&b[1]<B[3]&&b[4]>B[1]&&b[5]>z0-4; };
+      if((SCENE.pieces||[]).some(function(q){ return /window|door|opening|glass|slid/i.test(q.n)&&cut(q.b); })||L.some(function(q){ return cut(fFoot(q)); }))return; best={far:far,c:c,fc:fc,f:e[2],ax:ax,aw:aw,ah:ah,z0:z0}; });
+    if(best)hang(best.c,best.fc,best.f,best.ax,false,best.aw,best.ah,best.z0,pi+4); });
   (SCENE.rooms||[]).forEach(function(rm,ri){ if(!rm.r||!/^(corridor|entry)$/.test(roles[rm.n]||pfType(rm.n)||''))return;   // and a pair on the longest clear wall of a hall
     var r=rm.r, best=null, ah=84, aw=62, span=133, z0=108;
     [[true,1,[0,1]],[true,3,[0,-1]],[false,0,[1,0]],[false,2,[-1,0]]].forEach(function(e){ var ax=e[0], fc=r[e[1]], lo=ax?r[0]:r[1], hi=ax?r[2]:r[3], deep=ax?r[3]-r[1]:r[2]-r[0], run=[]; if(deep<140)return;
@@ -6134,6 +6145,7 @@ function phHour(obs,wins,usual){   // the hour the sun comes in where the camera
 // frame is judged as a photographer would: the room's main piece whole and facing you, daylight at one side, some depth;
 // nothing at your elbow, no wall filling the picture
 function phSpotFor(rm,obs,asp,want){   // want: the kinds of piece the picture is about, when it is about some
+  obs=obs.filter(function(o){ return !o.userData.air; });      // a lamp over a table never decides where to stand
   var r=rm.r, own=new Map(), W={sofa:3,corner:3,bed:3.4,bunk:3.4,cot:2.6,table:2,tableR:2,deskL:2.4,island:2.4,vanity:2.4,bath:2.6,shower:1.2,hob:2.6,sink:2,ovens:1.4,open:1.4,low:1,chair:1,mirror:.8,plant:1,fridge:.7}, feet=[], ps={}, tall={}, w0=r[2]-r[0], d0=r[3]-r[1], small=Math.min(w0,d0)<300, best=null;
   fList().forEach(function(p){ if(p.gone||!fObjs[p.id])return; var D=fDim(p); fObjs[p.id].traverse(function(o){ if(o.isMesh)own.set(o,p.id); }); var a=p.r*Math.PI/180, inn=p.x>r[0]&&p.x<r[2]&&p.y>r[1]&&p.y<r[3]; ps[p.id]={k:want&&inn&&want.test(D.m||'')?D.m:null,w:(W[D.m]||.5)*(inn?1:.4)*(!want?1:want.test(D.m||'')?2.2:.45),f:[-Math.sin(a),Math.cos(a)],x:p.x,y:p.y,face:/^(sofa|corner|bed|chair|vanity|open|low)$/.test(D.m)}; if(D.h>150&&!(want&&want.test(D.m||'')))tall[p.id]=1; if(fBlocks(p)&&D.h>30)feet.push(fFoot(p)); });
   var leaves=(SCENE.items||[]).filter(function(i){ return i.t==='b'&&/^d-open/.test(i.v||'')&&i.b[5]>150; }).map(function(i){ return i.b; });   // a door standing open fills the frame as a cupboard does
