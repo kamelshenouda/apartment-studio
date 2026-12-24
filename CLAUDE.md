@@ -116,6 +116,12 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Wet rooms and kitchens**: glazed tiles to 212 cm only where a real wall stands (`wallAt`), dark shadow gaps between units (`fM('gap')`).
   - **Gardens**: only what is over 8.5 m away goes soft (`PH.hold(k, far)`).
   - **A comment inside a joined line** must be `/* */`: a `//` once hid the rest of a line and the page would not start.
+  - **Photograph this** (`photoHere`, the camera button and the C key): the view on screen as a photograph, developing over it. The first one times
+    the device; a drag, a step, another control or Escape puts it away (`photoAway`, which also ends the rays: `PTSTOP`). Under 8 rays a
+    pixel the rays are left out and the drawn light is used. Clear glass sits out of every photograph (`PH.pane`).
+- **From above** a studio home is a solid model cut at 1.25 m (`state.cut` starts as `cut` when `SLAB`); AZAD keeps its glass walls. `phModel` runs in
+  `applyState`. `homeBox()` is the home's outline where a scene has no `bounds` (AZAD).
+- **Phones held upright**: `upright` turns a room's view to where the most furniture stands and looks a little down.
 - **Where the 3D opens:** `opens` in the scene (a view's name), else the main door; studio homes open from above.
 - **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its
   photographs, or the front page shows an older design than the studio makes. Then `python3 tools/example/make_hero.py` redraws the
