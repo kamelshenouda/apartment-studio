@@ -1599,7 +1599,7 @@ var texTrav=canvasTex(512,512,function(g,w,h){g.fillStyle='#DDCFB8';g.fillRect(0
 var texQuartz=canvasTex(512,512,function(g,w,h){g.fillStyle='#D8D7D3';g.fillRect(0,0,w,h);blots(g,w,h,20,'236,235,231',40,140,.2,.45,31);
   for(var j=0;j<5000;j++){g.fillStyle='rgba('+(rnd(j)>.5?'150,148,144':'245,245,242')+','+(.2+rnd(j+1)*.4)+')';g.fillRect(rnd(j+2)*w,rnd(j+3)*h,1,1);}});
 var texPlaster=canvasTex(512,512,function(g,w,h){g.fillStyle='#F3EADA';g.fillRect(0,0,w,h);blots(g,w,h,40,'229,216,194',40,160,.12,.3,13);blots(g,w,h,30,'251,246,236',30,120,.2,.4,90);});   // off-white cream (client, 1 Oct)
-var texLime=canvasTex(512,512,function(g,w,h){g.fillStyle='#ECE3D4';g.fillRect(0,0,w,h);blots(g,w,h,60,'218,203,180',50,190,.14,.34,7);blots(g,w,h,46,'250,246,238',40,150,.22,.5,61);blots(g,w,h,40,'206,190,166',12,50,.08,.2,140);});   // limewash, brushed in clouds (the LOAK look, 11 Dec)
+var texLime=canvasTex(512,512,function(g,w,h){g.fillStyle='#EFE7DA';g.fillRect(0,0,w,h);blots(g,w,h,60,'224,212,193',60,190,.10,.22,7);blots(g,w,h,46,'246,240,230',50,150,.16,.34,61);});   // limewash, brushed in clouds (the LOAK look, 11 Dec)
 var texCement=canvasTex(256,256,function(g,w,h){g.fillStyle='#968D81';g.fillRect(0,0,w,h);blots(g,w,h,30,'176,166,151',14,60,.2,.4,23);for(var i=0;i<2600;i++){var c=rnd(i+.3)<.5?'120,110,98':'236,230,220';g.fillStyle='rgba('+c+','+(.25+rnd(i+.7)*.35)+')';g.fillRect(rnd(i)*w,rnd(i+.1)*h,1+rnd(i+.2)*1.6,1+rnd(i+.4)*1.6);}});   // textured cement, for the pendants
 var texTravTile=canvasTex(1024,1024,function(g,w,h){g.fillStyle='#E2D5BF';g.fillRect(0,0,w,h);blots(g,w,h,40,'205,188,160',40,170,.12,.3,31);blots(g,w,h,30,'240,232,216',30,140,.2,.4,77);   // travertine tiles, 60 x 120, honed and filled
   for(var i=0;i<260;i++){var y=rnd(i+2)*h;g.strokeStyle='rgba(176,152,118,'+(.05+rnd(i)*.12)+')';g.lineWidth=.6+rnd(i+9)*1.6;g.beginPath();g.moveTo(0,y);for(var x=0;x<=w;x+=64)g.lineTo(x,y+Math.sin(x/90+i)*3+(rnd(i+x)-.5)*2);g.stroke();}
@@ -1850,6 +1850,9 @@ function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEac
       tagged(it.v,lamp); return;
     }
     if(!geo)return;
+    if(it.m==='black'&&it.t==='b'&&it.b[2]>=60&&it.b[5]-it.b[2]>=55&&it.b[5]-it.b[2]<=125){ var tvx=it.b[3]-it.b[0], tvy=it.b[4]-it.b[1];   // a television drawn with the walls: the same picture on its faces
+      if(Math.min(tvx,tvy)<=7&&Math.max(tvx,tvy)>=100)[1,-1].forEach(function(sd){ var pl=new T.Mesh(new T.PlaneGeometry((Math.max(tvx,tvy)-3)*S,(it.b[5]-it.b[2]-3)*S),fHills());
+        pl.position.copy(P((it.b[0]+it.b[3])/2+(tvx<tvy?sd*(tvx/2+.3):0),(it.b[1]+it.b[4])/2+(tvx<tvy?0:sd*(tvy/2+.3)),(it.b[2]+it.b[5])/2)); pl.rotation.y=tvx<tvy?sd*Math.PI/2:sd>0?0:Math.PI; tagged(it.v,pl); if(it.f){ pl.userData.f=it.f; furnMeshes.push(pl); } }); }
     if(it.m==='keys'){ /* the piano keys keep their own face mapping */ } else worldUV(geo,TEXM[m]||1);
     geo=clean(geo);
     var isWall=it.g==='wall', dry=!!(it.zn&&it.zn!=='wetz'&&it.zn!=='ser');
@@ -3461,6 +3464,12 @@ function fLeaves(list,mat){ // leaves in one mesh: [x,y,z (cm), bearing, how far
   var g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nor,3)); g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2)); g.setIndex(idx); g.normalizeNormals();
   var q=new T.Mesh(g,mat); q.castShadow=true; q.receiveShadow=true; return q; }
 var FART=[];
+// what a television shows when nobody watches it: soft hills at first light, drawn once, like a matte print
+function fHills(){ if(fHills.m)return fHills.m; var t=canvasTex(1024,576,function(g,w,h){ var sk=g.createLinearGradient(0,0,0,h*.6); sk.addColorStop(0,'#D8C4A6'); sk.addColorStop(1,'#E9D8BD'); g.fillStyle=sk; g.fillRect(0,0,w,h);
+    var su=g.createRadialGradient(w*.68,h*.34,4,w*.68,h*.34,h*.3); su.addColorStop(0,'rgba(255,240,214,.9)'); su.addColorStop(1,'rgba(255,240,214,0)'); g.fillStyle=su; g.fillRect(0,0,w,h);
+    [[.5,.05,1.1,.3,'#BFA78E','#D3BFA6'],[.6,.06,1.7,1.9,'#A3967E','#BDB097'],[.7,.05,1.3,4,'#828468','#9F9D82'],[.83,.05,2.1,.8,'#5E684F','#7A8069']].forEach(function(r){ var gr=g.createLinearGradient(0,(r[0]-.05)*h,0,(r[0]+.25)*h); gr.addColorStop(0,r[5]); gr.addColorStop(1,r[4]); g.fillStyle=gr; g.beginPath(); g.moveTo(0,h);
+      for(var x=0;x<=w;x+=4){ var u=x/w; g.lineTo(x,h*(r[0]+r[1]*(Math.sin(6.28*r[2]*u+r[3])*.6+Math.sin(14.4*r[2]*u+r[3]*2.1)*.25+Math.sin(32*r[2]*u+r[3]*3.7)*.06))); } g.lineTo(w,h); g.fill(); }); });
+  return fHills.m=new T.MeshStandardMaterial({map:t,roughness:.55,emissive:0xFFFFFF,emissiveMap:t,emissiveIntensity:.12}); }
 function fArt(k){ k%=4; if(FART[k])return FART[k];   // four quiet prints of our own, drawn once
   var t=canvasTex(512,512,function(g,w,h){ var C=[['#EFE6D8','#C98F63','#7D8A70','#3E4A48'],['#F1EBE0','#B5673F','#E0B98A','#5B4636'],['#EEE9E0','#2F3A40','#A9B0A4','#C9A77C'],['#F3ECE1','#D9A15F','#A65D42','#6F7F78']][k];
     g.fillStyle=C[0]; g.fillRect(0,0,w,h);
@@ -3567,7 +3576,7 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
   else if(m==='mirror'){ if(/R$/.test(t)){ disc(hw,2,y+h/2,M.frame,0,0); disc(hw-2.5,2.4,y+h/2,fM('mirror'),0,.3); }
     else { A(fBox(w,d,h,y,M.frame)); A(fBox(w-4,1,h-4,y+2,fM('mirror'),0,hd)); } }
   else if(m==='art'){ A(fBox(w,d,h,y,M.oak)); A(fBox(w-4,.6,h-4,y+2,fM('paper'),0,hd)); var im2=new T.Mesh(new T.PlaneGeometry((w-20)*S,(h-20)*S),fArt(seed+(p.w||w)+(p.r||0)/90)); im2.position.set(0,(y+h/2)*S,(hd+.5)*S); im2.userData.uv=1; A(im2); }
-  else if(m==='screen'){ A(fBox(w,d,h,y,fM('screen'))); }
+  else if(m==='screen'){ A(fBox(w,d,h,y,fM('screen'))); var tvp=new T.Mesh(new T.PlaneGeometry((w-3)*S,(h-3)*S),fHills()); tvp.position.set(0,(y+h/2)*S,(hd+.25)*S); tvp.userData.uv=1; A(tvp); }
   else if(m==='base'||m==='drawers'||m==='sink'||m==='hob'||m==='dw'){ var fr=MT(M.front), gap=fM('gap'), low=m==='sink'?18:0;
     A(fBox(w,d-7,10,0,M.groove,0,-3.5)); A(fBox(w,d-2,h-14-low,10,fr,0,-1)); var tm=D.mat==='white'?M.white:M.quartz, slab=function(sw,sd,x,z){ var q=new T.Mesh(new T.BoxGeometry(sw*S,3*S,sd*S),tm); q.position.set(x*S,(h-1.5)*S,z*S); q.castShadow=q.receiveShadow=true; A(q); };   // square at its ends, so units side by side read as one worktop
     A(fBox(w,d-3,1,h-4,gap,0,-.9)); if(p.y0==null&&h<100){ A(fBox(w,1.2,56,h,tm,0,-hd+.6));   // the splashback behind it, and beside it where the run ends at a wall
