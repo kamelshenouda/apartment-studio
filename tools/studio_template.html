@@ -844,7 +844,7 @@ footer .credits{font-size:12px}
       var c=(draft['import']||{}).counts||{};
       $('hname').textContent=A.name||'Your home'; $('eyeb').textContent='Your home';
       $('nums').innerHTML=''; var area=rooms().reduce(function(a,r){ return a+r.area; },0);
-      if(area)num(Math.round(area)+' m²',' of rooms'); [['rooms','rooms','room'],['doors','doors','door'],['windows','windows','window'],['glazed doors','glazed doors','glazed door']].forEach(function(k){ if(c[k[0]])num(c[k[0]],' '+(c[k[0]]===1?k[2]:k[1])); });
+      if(area)num(+area.toFixed(2)+' m²',' of rooms'); [['rooms','rooms','room'],['doors','doors','door'],['windows','windows','window'],['glazed doors','glazed doors','glazed door']].forEach(function(k){ if(c[k[0]])num(c[k[0]],' '+(c[k[0]]===1?k[2]:k[1])); });
       var pl=(draft['import']||{}).plans||[]; if(pl.length>1)say('This drawing has '+pl.length+' plans: '+((draft['import']||{}).plan||'the first')+' was read','ok');
       var rl=[].filter.call($('log').children,function(x){ return /^Reading the walls/.test(x.textContent); })[0]; if(rl){ stepDone(rl); rl.firstChild.textContent='Read your drawing'; }
       await build(false);          // the first look: furnished, in the house style, before a single question
@@ -1247,7 +1247,7 @@ footer .credits{font-size:12px}
       await runBuild(['build_plans.py','build_3d.py','build_site.py']);
       site={}; ['index','plan','3d'].forEach(function(n){ site[n]=py.FS.readFile('/app/site/'+n+'.html',{encoding:'utf8'}); });
       done(); tips(false); $('hname').textContent=A.name; var R=(X.plan||[]).filter(function(e){ return e.k==='room'&&e.rect; });
-      $('nums').textContent=''; num(Math.round(R.reduce(function(s,e){ var r=e.rect; return s+(r[2]-r[0])*(r[3]-r[1]); },0)/1e4)+' m²',' of rooms'); num(R.length,R.length===1?' room':' rooms');
+      $('nums').textContent=''; num(+(R.reduce(function(s,e){ var r=e.rect; return s+(r[2]-r[0])*(r[3]-r[1]); },0)/1e4).toFixed(2)+' m²',' of rooms'); num(R.length,R.length===1?' room':' rooms');
       $('seg').hidden=false; preview('3d'); $('veil').hidden=true; $('sharedcard').hidden=false;
       actsTo(mine?'shared':'done'); $('sharehint').textContent='Anyone with the link sees the 3D, the plan and the home page.'; $('sharelink').hidden=true; $('sharedq').textContent=mine?'Your design':'A shared design for you'; $('sharedwhy').textContent=here?'Kept in this browser, with all your changes. Keep working: every change saves itself.':mine?'From your account, with all your changes. Keep working: every change saves itself.':'Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect\'s drawing.';
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('The design could not be opened: '+(e&&e.message||e)); }

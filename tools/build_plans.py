@@ -32,6 +32,11 @@ def rec(kind, **kw):
 def f(v):
     return ('%.1f' % v).rstrip('0').rstrip('.')
 
+
+def exact(v):
+    """A measurement as it is: no rounding, only trailing zeros trimmed (16.92, 98.25, 135)."""
+    return f'{v:.4f}'.rstrip('0').rstrip('.')
+
 def rect(x0, y0, x1, y1, cls='', rx=0, extra=''):
     if cls in REC_RECT or cls.startswith('gpanel') or cls.startswith('z '):
         rec('rect', box=(x0, y0, x1, y1), cls=cls)
@@ -562,7 +567,7 @@ def rooms_table():
         if e['k'] == 'room' and e.get('rect'):
             x0, y0, x1, y1 = e['rect']
             rows.append(f'<tr><td>{htmlmod.escape(e["name"])}</td><td>{(x1 - x0) / 100:.2f} × {(y1 - y0) / 100:.2f} m</td>'
-                        f'<td>{(x1 - x0) * (y1 - y0) / 1e4:.1f} m²</td></tr>')   # areas as the room labels give them
+                        f'<td>{exact((x1 - x0) * (y1 - y0) / 1e4)} m²</td></tr>')
     return ''.join(rows)
 
 
@@ -605,7 +610,7 @@ def page():
                .replace('{{PLAN}}', svg(with_placed(as_built(), 'existing')))
                .replace('{{ROOMS}}', rooms_table())
                .replace('{{OPENINGS}}', openings_table())
-               .replace('{{AREA}}', f'{sum(round((e["rect"][2] - e["rect"][0]) * (e["rect"][3] - e["rect"][1]) / 1e4, 1) for e in apartment.PLAN if e["k"] == "room" and e.get("rect")):.1f}')
+               .replace('{{AREA}}', exact(sum((e['rect'][2] - e['rect'][0]) * (e['rect'][3] - e['rect'][1]) for e in apartment.PLAN if e['k'] == 'room' and e.get('rect')) / 1e4))
                .replace('{{TOPSIDE}}', sunpath.compass(sunpath.FACING))
                .replace('{{FACING}}', f'{sunpath.FACING:g}° {sunpath.compass(sunpath.FACING)}')
                .replace('{{SUNPATH}}', sunpath.svg()))
