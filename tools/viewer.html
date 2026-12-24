@@ -3614,12 +3614,14 @@ function fPlace(p){ var o=fObjs[p.id], D=fDim(p), key=p.t+'|'+D.w+'|'+D.d+(p.gon
 // living rooms and bedrooms, on a black rod. They keep clear of whatever stands under the window.
 var DRAPES=null, drapeKey='';
 function castWall(c,fc,f,ax,z,span){ var ok=true; [-.42,0,.42].forEach(function(k){ var u=c+k*span, o=P(ax?u:fc+f[0]*40,ax?fc+f[1]*40:u,z), d=new T.Vector3(ax?0:-f[0],0,ax?-f[1]:0); probeRay.set(o,d); probeRay.far=.5; var h=probeRay.intersectObjects(solids.filter(function(m){ return m.userData.wall||m.userData.tall; }),false)[0]; if(!h||Math.abs(h.distance-.4)>.02)ok=false; }); return ok; }   // a real wall, the whole width of the picture
+// a mirror shows the room and nothing else: without this, every light of a photograph would leave its own bright dot on the glass
+function mirrorOnly(sh){ sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directSpecular=vec3(0.);'); }
 // a mirror shows its room: what stands before it is drawn into it once, when you arrive
 function mirrorLook(){ if(mode!=='eye'||LOWEND)return; fList().forEach(function(p){ var o=fObjs[p.id]; if(!o||!o.visible||fDim(p).m!=='mirror'&&fDim(p).m!=='pill')return; var w=new T.Vector3(); o.getWorldPosition(w); if(w.distanceTo(camera.position)>8)return;
     var ms=[]; o.traverse(function(m){ if(m.isMesh&&m.material&&(m.material===FM.mirror||m.userData.look))ms.push(m); }); if(!ms.length)return;
     var D=fDim(p), a=p.r*Math.PI/180, rt=o.userData.look||(o.userData.look=new T.WebGLCubeRenderTarget(LAY.w>1000?512:256,{type:T.HalfFloatType,generateMipmaps:false})), cc=new T.CubeCamera(.05,60,rt); cc.position.set(w.x-Math.sin(a)*.12,(D.y+D.h/2)*S,w.z+Math.cos(a)*.12);
     var was=o.visible; o.visible=false; var tm=renderer.toneMapping; renderer.toneMapping=T.NoToneMapping; scene.add(cc); withoutGlass(function(){ cc.update(renderer,scene); }); scene.remove(cc); renderer.toneMapping=tm; o.visible=was;
-    ms.forEach(function(m){ if(!m.userData.look){ m.material=FM.mirror.clone(); m.userData.look=1; } m.material.envMap=rt.texture; m.material.envMapIntensity=1; m.material.roughness=.02; m.material.metalness=1; m.material.color.setHex(0xF2F5F5); m.material.needsUpdate=true; }); }); dirty=true; }
+    ms.forEach(function(m){ if(!m.userData.look){ m.material=FM.mirror.clone(); m.userData.look=1; m.material.onBeforeCompile=mirrorOnly; m.material.customProgramCacheKey=function(){ return 'mirror'; }; } m.material.envMap=rt.texture; m.material.envMapIntensity=1; m.material.roughness=.02; m.material.metalness=1; m.material.color.setHex(0xF2F5F5); m.material.needsUpdate=true; }); }); dirty=true; }
 function dressWindows(){
   var on=DRESS&&state.st==='on'&&mode==='eye'; if(!on){ if(DRAPES)DRAPES.visible=false; return; }
   var L=fList().filter(function(p){ return !p.gone; }), key=LAYOUT+'|'+(SCENE.pieces||[]).length+'|'+L.map(function(p){ return p.t+Math.round(p.x)+','+Math.round(p.y)+','+p.r; }).join(';'); if(DRAPES&&key===drapeKey){ DRAPES.visible=true; return; }
