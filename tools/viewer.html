@@ -1031,10 +1031,14 @@ function pe3dScene(k,T){
   function box(x0,y0,x1,y1,z0,z1,m,v,g){ var a=Math.min(x0,x1),b=Math.max(x0,x1),c=Math.min(y0,y1),d=Math.max(y0,y1);
     if(b-a<.5||d-c<.5||z1-z0<.5)return; var it={t:'b',b:[a,c,z0,b,d,z1].map(function(q){ return Math.round(q*10)/10; }),m:m}; if(v)it.v=v; if(g)it.g=g; add.push(it); return it; }
   function along(L,a0,a1,c0,c1,z0,z1,m,v,g){ return L.o==='h'?box(a0,c0,a1,c1,z0,z1,m,v,g):box(c0,a0,c1,a1,z0,z1,m,v,g); }
+  function doorFloor(L,op){ var mid=(op[0]+op[1])/2, zs=(T.zones||peZones(P)), h=L.o==='h';      // the floor runs on through the doorway, from a dry room first (door_floor in build_3d.py)
+    function has(c){ return zs.filter(function(z){ var r=z.r, x=h?mid:c, y=h?c:mid; return r[0]<=x&&x<=r[2]&&r[1]<=y&&y<=r[3]; })[0]; }
+    if(has((L.c[0]+L.c[1])/2))return; var z=[has(L.c[0]-6),has(L.c[1]+6)].filter(Boolean).sort(function(p,q){ return (p.k==='wetz')-(q.k==='wetz'); })[0]; if(!z)return;
+    var f=along(L,op[0],op[1],L.c[0],L.c[1],0,1,{pri:'oakfloor',wetz:'stone'}[z.k]||'porcelain',null,'floor'); if(f)f.zn=z.k; }
   var winPcs=[];
   T.lines.forEach(function(L){ var a=L.a[0], ops=L.ops.slice().sort(function(p,q){ return p[0]-q[0]; });
     ops.forEach(function(op){ if(op[0]>a)along(L,a,op[0],L.c[0],L.c[1],0,CEIL,'wall',null,'wall'); a=Math.max(a,op[1]);
-      if(op[2]==='door'||op[2]==='gap'){ along(L,op[0],op[1],L.c[0],L.c[1],HEAD,CEIL,'wall',null,'wall');
+      if(op[2]==='door'||op[2]==='gap'){ along(L,op[0],op[1],L.c[0],L.c[1],HEAD,CEIL,'wall',null,'wall'); doorFloor(L,op);
         var d=T.doors.filter(function(q){ var o=peDoorOp(q); return q.line===L.id&&Math.abs(o[0]-op[0])<1&&Math.abs(o[1]-op[1])<1; })[0];
         if(d&&d.cls!=='door hidden'){ var fm=d.cls==='door entry'?'oakdark':'oak';    // the oak lining in the reveal
           along(L,op[0],op[0]+2,L.c[0]-1,L.c[1]+1,0,HEAD,fm); along(L,op[1]-2,op[1],L.c[0]-1,L.c[1]+1,0,HEAD,fm); along(L,op[0],op[1],L.c[0]-1,L.c[1]+1,HEAD-2,HEAD,fm); } }
@@ -3768,14 +3772,24 @@ function dressWindows(){
         v.setXYZ(i,(ax?A:c+off)*S,z*S,(ax?c+off:A)*S); }
       g.computeVertexNormals(); worldUV(g,.25); cloth.push(clean(g)); });
     if(made){ var len=e1-e0+6, rg=new T.CylinderGeometry(1.1*S,1.1*S,len*S,10); if(ax)rg.rotateZ(Math.PI/2); else rg.rotateX(Math.PI/2); rg.translate((ax?(e0+e1)/2:c)*S,(top+1)*S,(ax?c:(e0+e1)/2)*S); rods.push(clean(rg)); } });
+  function hang(c0,fc,f,alongX,two,aw,ah,z0,pi){ var gap=9, a=Math.atan2(f[0],f[1]);      // one print or a pair, framed in oak, flat on the wall that faces f
+    (two?[-1,1]:[0]).forEach(function(k,ki){ var g=new T.Group(), im=new T.Mesh(new T.PlaneGeometry((aw-11)*S,(ah-11)*S),fArt(pi+ki+(two?0:1))); g.add(fBox(aw,2.4,ah,z0,M.oak,0,1.2)); g.add(fBox(aw-3,.4,ah-3,z0+1.5,fM('paper'),0,2.5)); im.position.set(0,(z0+ah/2)*S,2.8*S); g.add(im);
+      var u=c0+k*(aw+gap)/2; g.position.set((alongX?u:fc+f[0]*.3)*S,0,(alongX?fc+f[1]*.3:u)*S); g.rotation.y=a; g.updateMatrixWorld(true); g.children.slice().forEach(function(m){ m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0,0,0); m.rotation.set(0,0,0); m.updateMatrix(); DRAPES.add(m); }); }); }
   L.forEach(function(p,pi){ if(!/^(sofa|corner|bed)$/.test(fDim(p).m)||p.r%90)return;   // a picture over the sofa or the bed, where a clear wall stands behind it
     var D=fDim(p), rm=roomAt(p.x,p.y); if(!rm||D.w<120||/garden|terrace|patio|yard|balcony/i.test(rm.n)||p.t.charAt(0)==='@')return; var a=p.r*Math.PI/180, f=[-Math.round(Math.sin(a)),Math.round(Math.cos(a))], alongX=f[0]===0, r=rm.r, fc=alongX?(f[1]>0?r[1]:r[3]):(f[0]>0?r[0]:r[2]), bk=alongX?p.y-f[1]*D.d/2:p.x-f[0]*D.d/2;
     if(Math.abs(bk-fc)>22)return; var c0=alongX?p.x:p.y, two=D.w>=190, aw=two?62:Math.min(100,D.w*.6), ah=two?84:70, gap=9, span=two?aw*2+gap:aw, z0=Math.max(D.h+16,118); if(z0+ah>CEIL_M*100-18)ah=CEIL_M*100-18-z0; if(ah<45||c0-span/2<(alongX?r[0]:r[1])+6||c0+span/2>(alongX?r[2]:r[3])-6)return;
     var B=[alongX?c0-span/2-4:fc-24,alongX?fc-24:c0-span/2-4,alongX?c0+span/2+4:fc+24,alongX?fc+24:c0+span/2+4], cut=function(b,z){ return b[0]<B[2]&&b[3]>B[0]&&b[1]<B[3]&&b[4]>B[1]&&b[5]>z0-4; };
     if((SCENE.pieces||[]).some(function(q){ return /window|door|opening|glass|slid/i.test(q.n)&&cut(q.b); })||L.some(function(q){ return q!==p&&cut(fFoot(q)); }))return;
     if(!castWall(c0,fc,f,alongX,z0+ah/2,span))return;
-    (two?[-1,1]:[0]).forEach(function(k,ki){ var g=new T.Group(), im=new T.Mesh(new T.PlaneGeometry((aw-11)*S,(ah-11)*S),fArt(pi+ki+(two?0:1))); g.add(fBox(aw,2.4,ah,z0,M.oak,0,1.2)); g.add(fBox(aw-3,.4,ah-3,z0+1.5,fM('paper'),0,2.5)); im.position.set(0,(z0+ah/2)*S,2.8*S); g.add(im);
-      var u=c0+k*(aw+gap)/2; g.position.set((alongX?u:fc+f[0]*.3)*S,0,(alongX?fc+f[1]*.3:u)*S); g.rotation.y=-a; g.updateMatrixWorld(true); g.children.slice().forEach(function(m){ m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0,0,0); m.rotation.set(0,0,0); m.updateMatrix(); DRAPES.add(m); }); }); });
+    hang(c0,fc,f,alongX,two,aw,ah,z0,pi); });
+  (SCENE.rooms||[]).forEach(function(rm,ri){ if(!rm.r||!/^(corridor|entry)$/.test(roles[rm.n]||pfType(rm.n)||''))return;   // and a pair on the longest clear wall of a hall
+    var r=rm.r, best=null, ah=84, aw=62, span=133, z0=108;
+    [[true,1,[0,1]],[true,3,[0,-1]],[false,0,[1,0]],[false,2,[-1,0]]].forEach(function(e){ var ax=e[0], fc=r[e[1]], lo=ax?r[0]:r[1], hi=ax?r[2]:r[3], deep=ax?r[3]-r[1]:r[2]-r[0], run=[]; if(deep<140)return;
+      function clear(c){ if(!castWall(c,fc,e[2],ax,z0+ah/2,span))return false; var B=[ax?c-span/2-4:fc-24,ax?fc-24:c-span/2-4,ax?c+span/2+4:fc+24,ax?fc+24:c+span/2+4], cut=function(b){ return b[0]<B[2]&&b[3]>B[0]&&b[1]<B[3]&&b[4]>B[1]&&b[5]>z0-4; };
+        return !(SCENE.pieces||[]).some(function(q){ return /window|door|opening|glass|slid/i.test(q.n)&&cut(q.b); })&&!L.some(function(q){ return cut(fFoot(q)); }); }
+      function done(){ if(run.length){ var score=run.length*10+Math.min(deep,400)*.5; if(!best||score>best.score)best={score:score,c:(run[0]+run[run.length-1])/2,fc:fc,f:e[2],ax:ax}; } run=[]; }
+      for(var c=lo+span/2+8;c<=hi-span/2-8;c+=10){ if(clear(c))run.push(c); else done(); } done(); });
+    if(best)hang(best.c,best.fc,best.f,best.ax,true,aw,ah,z0,ri+3); });
   var tiles=[]; (SCENE.rooms||[]).forEach(function(rm){ if(!rm.r||!/^(bath|wc)$/.test(roles[rm.n]||pfType(rm.n)||''))return; var r=rm.r, TH=Math.min(212,CEIL_M*100-20), st=10;   // glazed tiles round the bathrooms, up to the head of the doors, wherever a wall really stands
     [[true,r[1],[0,1],r[0],r[2]],[true,r[3],[0,-1],r[0],r[2]],[false,r[0],[1,0],r[1],r[3]],[false,r[2],[-1,0],r[1],r[3]]].forEach(function(e){ var run=null, at0=0, last=e[3], fx=e[0]?e[2][1]:e[2][0];
       function slab(p0,p1,q0,q1){ var g=new T.BoxGeometry((p1-p0)*S,TH*S,(q1-q0)*S); g.translate((p0+p1)/2*S,TH/2*S,(q0+q1)/2*S); worldUV(g,1); tiles.push(clean(g)); }
