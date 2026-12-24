@@ -2647,7 +2647,7 @@ function setKey(key,val,user){
 });
 press('wm',state.wm); press('cut',state.cut); press('look',state.look); press('pl',state.pl); press('rn',state.rn);
 function rnToggle(){ var was=state.rn, v=was==='off'?'fit':'off'; setKey('rn',v,true); if(typeof toast==='function')toast('N','Room names: '+(v==='off'?'off':'on')); }
-if(/^http/.test(location.protocol)&&window.parent===window&&!window.claude){ var phm=document.querySelector('.phead .eyebrow'), pha=document.createElement('a'); pha.href='index.html'; pha.textContent='\u2190 Home page'; phm.textContent=''; phm.appendChild(pha); }   // on its own website the 3D leads back to the home page (the studio's frame and an artifact have none)
+if(/^http/.test(location.protocol)&&window.parent===window&&!window.claude&&!document.querySelector('.sitenav')){ var phm=document.querySelector('.phead .eyebrow'), pha=document.createElement('a'); pha.href='index.html'; pha.textContent='\u2190 Home page'; phm.textContent=''; phm.appendChild(pha); }   // on its own website the 3D leads back to the home page (the studio's frame and an artifact have none)
 (function(){ var zb=document.getElementById('zlbl'); if(zb){ zb.setAttribute('aria-pressed',state.rn==='off'?'false':'true'); zb.addEventListener('click',rnToggle); } })();
 // ---- Sound (off until switched on, which is also what lets a browser play it): an ambience made here with the Web
 // Audio API, no recordings. Wind in the planting (filtered noise that swells), birds by day (busiest after sunrise and

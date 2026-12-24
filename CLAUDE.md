@@ -135,6 +135,9 @@ When the owner asks for this (or anything like it), go through these steps in or
   room once the answer has been seen. Between rooms it is a soft cut, doors shut. `qTotal` counts the two questions about children from the start, so the
   end never moves away. The style cards are photographs of the example's living room (`tools/studio/styles/<id>.jpg`): retake them if a style changes.
 - **The living room's dining table** has a photograph of its own (`room0t`: view `room0`, `want` the table).
+- **Doorways, halls and the front door** (24 Dec 2026): the floor runs on through a doorway (`door_floor` in `build_3d.py`, `doorFloor` in
+  `pe3dScene`; keep the two alike). The front-door view looks at the doorway to the biggest room (`doorway_ahead`). A hall gets a pair of prints on its longest
+  clear wall (`hang` in `dressWindows`). `phSpotFor` never stands with a door handle in the foreground and treats an open door as a cupboard.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
