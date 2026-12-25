@@ -100,8 +100,8 @@ def room_cards(shots, plan, sizes):
     cards = []
     shots = [q for q in shots if q['view'] != 'overview']
     lead = next((q for k in LEAD for q in shots if q.get('kind') == k), None)
-    if lead and len(shots) > 3:               # the room at the top of the page comes round last, not twice in a row
-        shots = [q for q in shots if q is not lead] + [lead]
+    if lead and len(shots) > 3:               # the room at the top of the page has its size and its reason there
+        shots = [q for q in shots if q is not lead]
     for q in shots:
         n, view = q['name'], spot(q['view'])
         if q['view'] == 'garden':
@@ -173,9 +173,12 @@ def page():
         kinds = {q.get('kind'): q for q in shots}
         lead = next((kinds[k] for k in LEAD if k in kinds), next((q for q in shots if q['view'] != 'overview'), shots[0]))
         over = next((q for q in shots if q['view'] == 'overview'), None)
+        lr, lw = sizes.get(lead['name']), (plan.get('why') or {}).get(lead['name'], '')
+        lsize = f" · {lr['w'] / 100:.2f} × {lr['d'] / 100:.2f} m · {exact(lr['w'] * lr['d'] / 1e4)} m²" if lr else ''
+        lwhy = f' · {esc(lw[0].upper() + lw[1:])}.' if lw else '.'
         hero = (f'<figure class="lead"><a href="3d.html#{esc(spot(lead["view"]))}"><img src="{esc(lead["file"])}" alt="{esc(lead["name"])}, in 3D" width="1500" height="1000">'
                 f'<span class="leadgo" aria-hidden="true">Stand in this room, in&nbsp;3D&nbsp;→</span></a>'
-                f'<figcaption>{esc(lead["name"])} · {hhmm(lead.get("hour", 12))} · made from the plan, in 3D</figcaption></figure>')
+                f'<figcaption><b>{esc(lead["name"])}</b>{lsize}{lwhy} Made from the plan, in 3D, at {hhmm(lead.get("hour", 12))}.</figcaption></figure>')
         plansec = ('<section class="plansec" aria-label="The plan"><div><div class="eyebrow">The plan</div><h2>The plan, furnished</h2>'
                    '<p class="hint" style="margin-bottom:10px">Walls, doors and windows as the architect drew them, with the studio\'s furniture.</p>'
                    '<a class="planprev planlink" href="plan.html" aria-label="Open the plan">' + plan_svg + '</a>'
