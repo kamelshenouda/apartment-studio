@@ -6587,7 +6587,7 @@ function phShoot(o,done){
       for(i=0;i<px.length;i+=4)q.push([px[i]*.3+px[i+1]*.59+px[i+2]*.11,px[i],px[i+1],px[i+2]]); return q.sort(function(a,b){ return a[0]-b[0]; }); }
     var L=look(fin.texture), SN=indoor?look(PH.sunL.texture):null; sm.dispose();
     var md=L[Math.floor(L.length*.5)][0]||.2, hi=L[Math.floor(L.length*.8)][0]||.4, ex=Math.max(.05,Math.min(60,Math.min((o.key||.56)/md,1.15/hi))), R=0, Gg=0, B=0; L.slice(Math.floor(L.length*.1),Math.floor(L.length*.85)).forEach(function(q){ var l=q[0]||1; R+=q[1]/l; Gg+=q[2]/l; B+=q[3]/l; });
-    if(tr)ex=Math.max(.05,Math.min(60,Math.min((o.key||(indoor?.56:.46))/md,(indoor?1.05:1.4)/hi)));   // a room is far darker than the day outside: a photographer holds the window back, so the garden keeps its greens
+    if(tr)ex=Math.max(.05,Math.min(60,Math.min((o.key||(indoor?.56:.38))/md,(indoor?1.05:1.1)/hi)));   // a room is far darker than the day outside: a photographer holds the window back, so the garden keeps its greens
     if(SN){ var lit=SN.filter(function(q){ return q[0]>SN[SN.length-1][0]*.08; }), top=lit.length?lit[Math.floor(lit.length*.85)][0]*ex:0; if(top>1.7)PH.sunk(Math.max(.12,1.7/top)); }   // a floor in full sun is many times brighter than its room: brought near enough to keep its rug and its boards
     var wb=indoor?(tr?.62:.7):0, a=(R+Gg+B)/3||1, wr=Math.pow(a*1.075/(R||1),wb), wg=Math.pow(a/(Gg||1),wb), wbl=Math.pow(a*.91/(B||1),wb);
     if(!indoor&&mode==='eye')PH.sum=fin=PH.hold(new T.Vector3(1,1,1),8.5);   // out of doors, only what is far off is a little soft

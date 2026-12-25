@@ -177,6 +177,15 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **A style has its own pieces**: `acc.table` (`coffeeTable`) and `acc.seat` (the sofa branches of `fBuild`) in `styles.json`; Japandi has the plain ones. They keep the
     catalogue's footprint, so nothing on the plan moves.
   - `rdim` texts on a plan carry `data-b`, the room's own box, so a page can move its name.
+- **The ninth review's lessons** (25 Dec 2026):
+  - **Furniture an architect would sign.** `pfCorner` and `pfFaces`: seating faces the screen, and a corner sofa comes in both hands (`mir` in the catalogue). `pfElle`: hob on one wall with
+    worktop both sides, sink under the window on the other, the fridge closing the run. Tall pieces never stand across a window. Two garden sets that touch share one paving. After any
+    change to placement run `python3 tools/test_homes.py` (8 homes, 5 households, about 3 minutes; look at its sheets, not only its words).
+  - **An untouched design raises no warnings.** An L-shaped piece is two boxes (`fParts`), and a pair of pieces is reported once.
+  - **Layout cards** draw the plan (`optPic`), with the wall that comes out in red, and every option that removes a wall says a structural engineer has to confirm it.
+  - **Framing.** `phGardenSpot` places the garden's camera (sets whole, a glazed door in view, no long blank wall). `phSpotFor` loses points for a shut door in the picture; a kitchen must show its hob.
+  - **The question camera** stands a hair off the grid and off square (`answer` in `viewer.html`): exactly on it, some phones lost the floor.
+  - **The front page's picture** is three layers in one frame: the plan (`hero-plan.jpg`), the room as a drawing, its photograph. `EYE` in `make_hero.py` is where the photograph was taken from.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
