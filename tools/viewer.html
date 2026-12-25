@@ -6773,7 +6773,7 @@ function studioRenders(o){
       else if(v.k==='garden'){ PHOTO={hf:58*Math.PI/180,ar:W/H}; setEyeFov(); } else return null;
       controls.update(); camera.lookAt(c); camera.updateMatrixWorld(); try{ mirrorLook(); }catch(e){} return shot(); }
     finally{ W=w0; H=h0; PHOTO=f0; } }
-  function stand(q,down){ controls.target.copy(camera.position).add(new T.Vector3(q.f.x,down?-Math.tan(5*Math.PI/180):0,q.f.z).normalize().multiplyScalar(.05)); }
+  function stand(q,down){ controls.target.copy(camera.position).add(new T.Vector3(q.f.x,down?-Math.tan((q.lo||5)*Math.PI/180):0,q.f.z).normalize().multiplyScalar(.05)); }
   function next(){
     if(i>=list.length){ SHOOTING=false; AET=1; aeSet(1); resize(); phModel(false); if(LAWN){ scene.remove(LAWN); LAWN.geometry.dispose(); LAWN.dispose(); LAWN=null; } PHOTO=null; camera.fov=was.fov; camera.updateProjectionMatrix(); DPR_MAX=was.dpr; HQ_KEYS.forEach(function(k){ hqSet(k,!!was.hq[k],true); }); hqUI();
       if(!was.clean)document.documentElement.classList.remove('clean'); if(state.d!==was.d){ setKey('d',was.d,true); applyState(); } if(was.st){ setKey('st',was.st,true); applyState(); fSync(); } setKey('cut',was.cut,true); setKey('wm',was.wm,true); applyState(); setHour(was.h); goto('overview'); dirty=true;
@@ -6807,7 +6807,7 @@ function studioRenders(o){
     renderer.shadowMap.needsUpdate=true; dirty=true;
     setTimeout(function(){ try{ mirrorLook(); }catch(e){} draw(true); setTimeout(function(){
       function sent(url,up){ window.parent.postMessage({studio:'rendering',i:i,n:list.length,k:v.k,name:v.n,kind:v.t||null,hour:v.h,look:v.spot?{out:v.spot.out,wall:v.spot.wall,hero:v.spot.hero}:null,url:url,tall:up||null},'*'); i++; next(); }
-      function old(){ var url=null, up=null; try{ url=shot(); if(W===UPR[0]){ up=url; url=across(); } else if(o.tall)up=onEnd(v); }catch(e){} sent(url,up); }
+      function old(){ var url=null, up=null; try{ if(v.spot){ stand(v.spot,true); controls.update(); camera.lookAt(controls.target); camera.updateMatrixWorld(); } /* the plain picture looks down by itself: a photograph shifts its lens instead */ url=shot(); if(W===UPR[0]){ up=url; url=across(); } else if(o.tall)up=onEnd(v); }catch(e){} sent(url,up); }
       if(plain||up1&&sect){ old(); return; }
       var pic=null, upr=null, dn=function(info,err){ if(err){ console.warn('photograph: '+err.message); plain=true; old(); return; } sent(pic,upr); }; dn.shot=function(){ pic=grab(); if(up1){ upr=pic; pic=across(); } };   // if this computer can't, the plain picture
       if(v.spot&&v.spot.hero<.45&&!/^(kitchen|bath)$/.test(v.t||'')&&!o.only){ sent(null); return; }   // nothing in it worth a photograph: a bare hall is left out
