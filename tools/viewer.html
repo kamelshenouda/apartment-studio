@@ -1564,6 +1564,11 @@ renderer.shadowMap.enabled=Q.get('shadow')!=='0'; renderer.shadowMap.type=T.PCFS
 renderer.xr.enabled=true; renderer.localClippingEnabled=true;
 renderer.toneMapping={neutral:T.NeutralToneMapping,agx:T.AgXToneMapping,aces:T.ACESFilmicToneMapping}[FX.tone]||T.NeutralToneMapping;
 renderer.toneMappingExposure=+(Q.get('exp')||0.82);
+// One pixel that is not a number spreads through the bloom as a white haze or a black screen. A weave seen edge on makes them (the bump's normal
+// has no length there), so that normal falls back to the surface's own, and a colour that is still no number is drawn black before anything reads it.
+(function(){ var C=T.ShaderChunk, was='return normalize( abs( fDet ) * surf_norm - vGrad );', b=C.bumpmap_pars_fragment; if(b.indexOf(was)<0)console.warn('three.js words its bump maps differently now: look for haze on phones');
+  C.bumpmap_pars_fragment=b.replace(was,'vec3 bumped = abs( fDet ) * surf_norm - vGrad; float bl = dot( bumped, bumped ); return bl > 1e-20 ? bumped * inversesqrt( bl ) : surf_norm;');
+  C.opaque_fragment+='\nif ( ! ( dot( abs( gl_FragColor.rgb ), vec3( 1.0 ) ) < 6e4 ) ) gl_FragColor.rgb = vec3( 0.0 );'; })();
 var EXPO=renderer.toneMappingExposure, EXPO0=EXPO, OUTK=1, AEK=1;   // AEK: the meter indoors (aeMeter); OUTK: standing outdoors in the sun, the eye closes down a little
 stage.appendChild(renderer.domElement);
 var scene=new T.Scene();
@@ -6556,7 +6561,7 @@ window.addEventListener('keydown',function(e){ if(/input|textarea|select/i.test(
   if(PV){ if(document.getElementById('picdlg').open||e.key==='Tab'||e.key==='Shift'||((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.phvbar')))return; photoAway(); if(e.key==='Escape')e.stopImmediatePropagation(); }
   else if(e.code==='KeyC'&&!e.shiftKey&&!e.repeat)photoHere(); },true);
 function studioRenders(o){
-  o=o||{}; var plain=!!o.plain||LOWEND||Q.get('photo')==='0', phN=64, warm=0, W=o.w||1500, H=o.h||1000, roles=(ALL.brief&&ALL.brief.roles)||{}, list=[{k:'overview',n:'The whole home',h:15.5}];
+  o=o||{}; var plain=!!o.plain||Q.get('photo')==='0', phN=64, warm=0, UPR=[1080,1440], up1=LOWEND&&!!o.tall, cvLast=null, W=o.w||1500, H=o.h||1000, W0=W, H0=H, roles=(ALL.brief&&ALL.brief.roles)||{}, list=[{k:'overview',n:'The whole home',h:15.5}];
   var HOURS={living:16,reception:16,recdin:16,open:16,dining:13,kitchen:11,master:9.5,bed:9.5,kids:10,nursery:10,office:10.5,bath:11,dressing:11,entry:12};
   (SCENE.rooms||[]).forEach(function(r,i){ if(!r.r||!VIEWS['room'+i])return; var a=(r.r[2]-r.r[0])*(r.r[3]-r.r[1])/1e4, t=roles[r.n]||pfType(r.n);
     if(a<(t==='bath'?4:6)||/^(corridor|entry|store|wc|laundry|nanny|outdoor)$/.test(t||'')||!t&&a<9)return;
@@ -6571,20 +6576,21 @@ function studioRenders(o){
   (o.hq||['win','glass','shadow','ao','dof']).forEach(function(k){ if(k!=='win'||!LOWEND)hqSet(k,true,true); }); hqSet('dv',false,true);
   document.documentElement.classList.add('clean');
   if((o.doors||'closed')!==state.d&&state.d!=='none'){ setKey('d',o.doors||'closed',true); applyState(); }   // doors shut, as a photographer would have them: no leaf across the frame
-  DPR_MAX=Math.min(3,Math.max(was.dpr,W/Math.max(1,innerWidth),H/Math.max(1,innerHeight)));
+  DPR_MAX=Math.min(3,Math.max(was.dpr,(up1?UPR[0]:W)/Math.max(1,innerWidth),(up1?UPR[1]:H)/Math.max(1,innerHeight)));
   SHOOTING=true; resize();
   var i=0; draw(true);   // the sharper frame now, so the canvas has its size before the first picture
   function shot(){ var no=NORTH&&NORTH.visible; if(no)NORTH.visible=false; draw(true); if(mode==='eye'&&SLAB)for(var ae=0;ae<5;ae++){ var ak=aeMeter(); if(Math.abs(ak-1)<.03)break; aeSet(AEK*ak); draw(true); } if(no)NORTH.visible=true; return grab(); }
   function grab(){ var s=renderer.domElement, sw=s.width, sh=s.height, cw=sw, ch=sw*H/W; if(ch>sh){ ch=sh; cw=sh*W/H; }
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d'); g.imageSmoothingQuality='high';
-    g.drawImage(s,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H); dirty=true; return cv.toDataURL('image/jpeg',.86); }
+    g.drawImage(s,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H); dirty=true; cvLast=cv; return cv.toDataURL('image/jpeg',.86); }
+  function across(){ var c=document.createElement('canvas'), h=Math.round(cvLast.width/1.5); c.width=cvLast.width; c.height=h; c.getContext('2d').drawImage(cvLast,0,-Math.round((cvLast.height-h)*.72)); return c.toDataURL('image/jpeg',.86); }   // a 3:2 part of the upright picture just taken, where the furniture is
   function above(turn){ PHOTO=null; var ov=camera.position.clone().sub(controls.target), ol=ov.length(), oe=54*Math.PI/180, oz=Math.atan2(ov.z,ov.x)+(turn||0); ov.set(Math.cos(oz)*Math.cos(oe),Math.sin(oe),Math.sin(oz)*Math.cos(oe));
         PHOTO={hf:40*Math.PI/180,ar:W/H}; setEyeFov(); var ow=Math.min(1,W/H/camera.aspect), oq=Math.min(1,camera.aspect*H/W), ob=homeBox(), op=[[ob[0],ob[1]],[ob[2],ob[1]],[ob[0],ob[3]],[ob[2],ob[3]]].concat(SCENE.garden||[]), ot=controls.target, ou=[1e9,1e9,-1e9,-1e9];
         for(var oi=0;oi<8;oi++){ camera.position.copy(ot).addScaledVector(ov,ol); camera.lookAt(ot); camera.updateMatrixWorld(); ou=[1e9,1e9,-1e9,-1e9]; op.forEach(function(q){ [0,125].forEach(function(z){ var u=P(q[0],q[1],z).project(camera); ou=[Math.min(ou[0],u.x),Math.min(ou[1],u.y),Math.max(ou[2],u.x),Math.max(ou[3],u.y)]; }); });
           var om=new T.Vector3((ou[0]+ou[2])/2,(ou[1]+ou[3])/2,ot.clone().project(camera).z).unproject(camera).sub(ot); ot.add(om); ol*=Math.max((ou[2]-ou[0])/ow,(ou[3]-ou[1])/oq)/1.84; }   // home and garden, whole, in the middle
         camera.position.copy(ot).addScaledVector(ov,ol); return ol; }
   // the same subject once more, upright, for the reveal on a phone held upright: framed anew, not cropped
-  function onEnd(v){ var w0=W, h0=H, f0=PHOTO; W=1080; H=1260;
+  function onEnd(v){ var w0=W, h0=H, f0=PHOTO; W=UPR[0]; H=UPR[1];
     try{ var c=controls.target;
       if(v.k==='overview'){ var p0=camera.position.clone(), t0=c.clone(), far=function(q){ camera.position.copy(p0); c.copy(t0); return above(q); }; if(far(0)>far(Math.PI/2)){} else far(0); }
       else if(v.spot){ var q=phSpotFor(roomAt(v.spot.x,v.spot.y),phSolids(),W/H,v.w,66); if(!q)return null; camera.position.x=q.x*S; camera.position.z=q.y*S; stand(q,true); PHOTO={hf:66*Math.PI/180,ar:W/H}; setEyeFov(); }
@@ -6596,7 +6602,8 @@ function studioRenders(o){
     if(i>=list.length){ SHOOTING=false; AET=1; aeSet(1); resize(); phModel(false); if(LAWN){ scene.remove(LAWN); LAWN.geometry.dispose(); LAWN.dispose(); LAWN=null; } PHOTO=null; camera.fov=was.fov; camera.updateProjectionMatrix(); DPR_MAX=was.dpr; HQ_KEYS.forEach(function(k){ hqSet(k,!!was.hq[k],true); }); hqUI();
       if(!was.clean)document.documentElement.classList.remove('clean'); if(state.d!==was.d){ setKey('d',was.d,true); applyState(); } if(was.st){ setKey('st',was.st,true); applyState(); fSync(); } setKey('cut',was.cut,true); setKey('wm',was.wm,true); applyState(); setHour(was.h); goto('overview'); dirty=true;
       window.parent.postMessage({studio:'rendered',n:list.length},'*'); return; }
-    phModel(false); var v=list[i], sect=v.k==='overview'; if(sect!==(state.cut==='cut'&&state.wm==='solid')){ setKey('cut',sect?'cut':was.cut,true); setKey('wm',sect?'solid':was.wm,true); applyState(); }   // the whole home is photographed as a model: solid walls, cut at 1.25 m
+    phModel(false); var v=list[i], sect=v.k==='overview'; if(up1&&!plain&&!sect){ W=UPR[0]; H=UPR[1]; }else{ W=W0; H=H0; }   // a phone held upright: one upright photograph a room, and the wide one is cut from it
+    if(sect!==(state.cut==='cut'&&state.wm==='solid')){ setKey('cut',sect?'cut':was.cut,true); setKey('wm',sect?'solid':was.wm,true); applyState(); }   // the whole home is photographed as a model: solid walls, cut at 1.25 m
     try{ goto(v.go||v.k,1); if(anim){ camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null; }
       if(mode==='eye'){   // as an architectural photographer: a wide lens, the camera at 1.3 m, tilted only a little down
         var p=camera.position, d=controls.target.clone().sub(p); d.y=0; if(d.lengthSq()<1e-9)d.set(1,0,0); d.normalize();
@@ -6613,7 +6620,7 @@ function studioRenders(o){
           for(var st=5;st<=400;st+=5){ var qx=px+bx*st, qy=py+by*st; if(qx<rr[0]+25||qx>rr[2]-25||qy<rr[1]+25||qy>rr[3]-25)break;
             if(tall.some(function(f){ return qx>f[0]-20&&qx<f[3]+20&&qy>f[1]-20&&qy<f[4]+20; }))break; back=st; }
           if(back>0){ p.x+=bx*back*S; p.z+=by*back*S; } }
-        v.w=v.want||{living:/^(sofa|corner|low|chair)$/,kids:/^(bunk|bed|cot|deskL|table)$/,nursery:/^(cot|bed)$/,bath:/^(bath|vanity|shower)$/,kitchen:/^(hob|sink|island|table|tableR)$/,master:/^bed$/,bed:/^bed$/}[v.t]; var spot=rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H,v.w):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; stand(spot,plain); v.spot=spot; }
+        v.w=v.want||{living:/^(sofa|corner|low|chair)$/,kids:/^(bunk|bed|cot|deskL|table)$/,nursery:/^(cot|bed)$/,bath:/^(bath|vanity|shower)$/,kitchen:/^(hob|sink|island|table|tableR)$/,master:/^bed$/,bed:/^bed$/}[v.t]; var spot=rr&&v.k!=='garden'&&!o.keep?phSpotFor(roomAt(p.x/S,p.z/S),phSolids(),W/H,v.w,W<H?68:undefined):null; if(spot){ p.x=spot.x*S; p.z=spot.y*S; stand(spot,plain); v.spot=spot; }
         PHOTO={hf:(spot&&!o.lens?spot.lens:o.lens||(small||v.t==='bath'||v.t==='entry'?80:plain?76:70))*Math.PI/180,ar:W/H}; setEyeFov(); }
       else above();   // the whole home from higher up and nearer
       controls.update(); camera.lookAt(controls.target); camera.updateMatrixWorld();
@@ -6624,15 +6631,15 @@ function studioRenders(o){
     renderer.shadowMap.needsUpdate=true; dirty=true;
     setTimeout(function(){ try{ mirrorLook(); }catch(e){} draw(true); setTimeout(function(){
       function sent(url,up){ window.parent.postMessage({studio:'rendering',i:i,n:list.length,k:v.k,name:v.n,kind:v.t||null,hour:v.h,look:v.spot?{out:v.spot.out,wall:v.spot.wall,hero:v.spot.hero}:null,url:url,tall:up||null},'*'); i++; next(); }
-      function old(){ var url=null, up=null; try{ url=shot(); if(o.tall)up=onEnd(v); }catch(e){} sent(url,up); }
-      if(plain){ old(); return; }
-      var pic=null, dn=function(info,err){ if(err){ console.warn('photograph: '+err.message); plain=true; old(); return; } sent(pic); }; dn.shot=function(){ pic=grab(); };   // if this computer can't, the plain picture
+      function old(){ var url=null, up=null; try{ url=shot(); if(W===UPR[0]){ up=url; url=across(); } else if(o.tall)up=onEnd(v); }catch(e){} sent(url,up); }
+      if(plain||up1&&sect){ old(); return; }
+      var pic=null, upr=null, dn=function(info,err){ if(err){ console.warn('photograph: '+err.message); plain=true; old(); return; } sent(pic,upr); }; dn.shot=function(){ pic=grab(); if(up1){ upr=pic; pic=across(); } };   // if this computer can't, the plain picture
       if(v.spot&&v.spot.hero<.45&&!/^(kitchen|bath)$/.test(v.t||'')&&!o.only){ sent(null); return; }   // nothing in it worth a photograph: a bare hall is left out
       if(!o.n&&!warm){ warm=1; var nil=function(){ var t=function(){ if(PH_LAST)phN=Math.max(24,Math.min(320,Math.round(6*6000/Math.max(60,PH_LAST.ms)))); if(PH_LAST&&PH_LAST.ms*4>30000){ plain=true; old(); return; } take(); }; phShoot({rm:v.rm||null,n:6},t); }; try{ phShoot({rm:v.rm||null,n:3},nil); }catch(e){ PH=null; take(); } return; }   // how quick is this computer? (the first drawing also prepares the shaders, so it isn't timed)
       take();
       function mirrored(){ var L=[]; fList().forEach(function(p){ var o=fObjs[p.id]; if(o&&o.visible)o.traverse(function(m){ if(m.isMesh&&m.userData.look)L.push(m.material); }); }); return L; }
       function take(){ var mir=mirrored(); if(mir.length&&mode==='eye'&&!v.mir){ v.mir=1; try{ phShoot({rm:v.rm||null,n:6},function(){ if(PH_LAST&&PH_LAST.ex)mir.forEach(function(m){ m.envMapIntensity=.42/PH_LAST.ex; }); take(); }); return; }catch(e){ PH=null; } }   // a mirror's picture of its room, as bright as the room will be
-        try{ phShoot({rm:v.rm||null,n:o.n||phN,spp:o.spp,ms:o.ms,shift:mode==='eye'?-Math.tan(5*Math.PI/180)/Math.tan(camera.fov*Math.PI/360):0},dn); if(PH_LAST)phN=Math.max(24,Math.min(320,Math.round(phN*6000/Math.max(300,PH_LAST.ms)))); }catch(e){ PH=null; plain=true; old(); } } },350); },700); }
+        try{ phShoot({rm:v.rm||null,n:o.n||phN,spp:o.spp,ms:o.ms||(LOWEND?6000:undefined),min:LOWEND?20:0,shift:mode==='eye'?-Math.tan(5*Math.PI/180)/Math.tan(camera.fov*Math.PI/360):0},dn); if(PH_LAST)phN=Math.max(24,Math.min(320,Math.round(phN*6000/Math.max(300,PH_LAST.ms)))); }catch(e){ PH=null; plain=true; old(); } } },350); },700); }
   next();
 }
 // ---------- layout options, for the studio: from the owner's brief, the changes to the plan worth weighing, each made as
