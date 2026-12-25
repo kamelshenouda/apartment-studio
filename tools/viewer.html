@@ -4758,7 +4758,7 @@ function draw(full){
   var t0=performance.now();
   var pr=full?DPR_MAX:(DPR_MOVE||DPR_MAX); if(pr!==DPR){ DPR=pr; renderer.setPixelRatio(DPR); resize(); STATS.dpr=DPR; }   // still: always full sharpness
   txSize(full);
-  if(NORTH&&!PH)NORTH.visible=mode==='overview'; sunArc.visible=arcOn();                       // decided before drawing, so a jump into a room never shows the guide for a frame
+  if(NORTH&&!PH)NORTH.visible=mode==='overview'&&!SHOOTING; sunArc.visible=arcOn();                       // decided before drawing, so a jump into a room never shows the guide for a frame
   if(aoPass)aoPass.enabled=HQ.ao&&(full||!FX.prog);
   var dofOn=full&&HQ.dof&&!LOWEND&&mode==='overview'&&!renderer.xr.isPresenting;
   if(dofOn){ var dist=camera.position.distanceTo(controls.target); dofPass.uniforms.focus.value=dist; dofPass.uniforms.aperture.value=.00035*20/Math.max(8,dist); }
@@ -6760,7 +6760,7 @@ function phShoot(o,done){
     composer.insertPass(phPass,1); renderer.setRenderTarget(null); composer.render(); done.shot&&done.shot();
     composer.removePass(phPass); renderPass.enabled=rp; if(aoPass)aoPass.enabled=ao; dofPass.enabled=dof; if(smaaPass)smaaPass.enabled=sa; renderer.toneMappingExposure=te; end(); done(PH_LAST);
   }
-  function end(){ (PH&&PH.pane||[]).forEach(function(q){ q.visible=true; }); if(NORTH)NORTH.visible=true; PH_LAST=PH&&PH.info; (PH.mir||[]).forEach(function(q){ q[0].envMapIntensity=q[1]; }); PH.all.forEach(function(q){ if(q.depthTexture)q.depthTexture.dispose(); q.dispose(); }); PH.spots.forEach(function(q){ scene.remove(q,q.target); }); PH.lx.forEach(function(m){ m.visible=true; }); PH=null;
+  function end(){ (PH&&PH.pane||[]).forEach(function(q){ q.visible=true; }); if(NORTH)NORTH.visible=!SHOOTING; PH_LAST=PH&&PH.info; (PH.mir||[]).forEach(function(q){ q[0].envMapIntensity=q[1]; }); PH.all.forEach(function(q){ if(q.depthTexture)q.depthTexture.dispose(); q.dispose(); }); PH.spots.forEach(function(q){ scene.remove(q,q.target); }); PH.lx.forEach(function(m){ m.visible=true; }); PH=null;
     LAMPP.forEach(function(l,i){ l.intensity=lit[i]; });
     winLights.forEach(function(l){ l.visible=HQ.win; }); hemi.intensity=was.hemi; scene.environmentIntensity=was.env; scene.backgroundIntensity=1; M.ceiling.emissiveIntensity=was.emi; sun.color.copy(was.col); sun.intensity=sunI; sun.position.copy(was.sp); sun.target.position.copy(was.tp); sun.target.updateMatrixWorld(); sun.shadow.normalBias=was.nb;
     sc.left=was.cam[0]; sc.right=was.cam[1]; sc.top=was.cam[2]; sc.bottom=was.cam[3]; sc.near=was.cam[4]; sc.far=was.cam[5]; sc.updateProjectionMatrix(); camera.projectionMatrix.copy(pr); camera.projectionMatrixInverse.copy(pr).invert(); renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate=true; dirty=true; }
