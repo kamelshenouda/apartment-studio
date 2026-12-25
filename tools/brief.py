@@ -29,7 +29,7 @@ SAY = {   # the plain sentence for a room's set, when nothing more particular wa
     ('kitchen', 'L'): 'an L-shaped kitchen, with worktop enough to cook every day', ('kitchen', 'run'): 'one straight run: quick to cook in, easy to keep tidy',
     ('kitchen', 'table'): 'a kitchen with a table, to cook and talk together', ('dining', 'rect'): 'a long table, with room for everyone',
     ('dining', 'round'): 'a round table: easy to sit at, easy to pass around', ('bath', 'bath'): 'a full bath', ('bath', 'shower'): 'a walk-in shower',
-    ('entry', 'bench'): 'a bench to sit on and take shoes off by the door', ('entry', 'shoe'): 'a shoe cabinet and a mirror by the door',
+    ('entry', 'bench'): 'a bench to sit on and take shoes off by the door', ('entry', 'cupb'): 'a coat cupboard, and a bench to sit on', ('entry', 'shoe'): 'a shoe cabinet and a mirror by the door',
     ('dressing', 'built'): 'built-in storage, wall to wall', ('dressing', 'open'): 'open rails and shelves', ('office', 'two'): 'two desks, side by side',
     ('office', 'desk'): 'a desk by the window', ('bed', 'ward'): 'a bed and a full wardrobe', ('bed', 'desk'): 'a bed and a desk',
     ('corridor', 'console'): 'a console for keys and post', ('corridor', 'art'): 'art along the wall', ('laundry', 'stack'): 'washer and dryer stacked',
@@ -135,7 +135,7 @@ def plan(rooms, brief):
         elif k == 'bath':
             s = 'bath' if kids or r['area'] >= 5 else 'shower'
         elif k == 'entry':
-            s = 'bench' if kids else 'shoe'
+            s = 'cupb' if 'storage' in pri else 'bench' if kids else 'shoe'
         elif k == 'dressing':
             s = 'built' if 'storage' in pri or r['area'] < 6 else 'open'
         elif k == 'corridor':
@@ -215,7 +215,7 @@ def truly(plan, rooms, pieces):
         elif k == 'bath':
             why[n] = 'a full bath' if n_of(c, 'bath') else 'a walk-in shower' if c.get('sh120') else 'a shower' if n_of(c, 'sh') else ''
         elif k == 'entry':
-            why[n] = 'a bench to sit on and take shoes off by the door' if c.get('ebench') else 'a shoe cabinet by the door' if c.get('shoe') else ''
+            why[n] = 'a coat cupboard, and a bench to sit on' if n_of(c, 'ward') and c.get('ebench') else 'a coat cupboard' if n_of(c, 'ward') else 'a bench to sit on and take shoes off by the door' if c.get('ebench') else 'a shoe cabinet by the door' if c.get('shoe') else ''
         elif k == 'office':
             why[n] = 'two desks, side by side' if desk >= 2 else 'a desk of its own' if desk else ''
         if not why.get(n):
@@ -259,9 +259,14 @@ def because(rooms, brief, plan, pieces):
         if run >= 180:
             out.append({'you': 'You cook every day' if b['cook'] == 'daily' else 'You love cooking for others', 'did': f"{run / 100:g} m of kitchen units, with the sink and the hob along one worktop", 'room': kit})
     if 'storage' in pri:
-        w = n_of(tot, 'ward', 'bw')
+        halls = [n for n in at if n and plan['roles'].get(n) in ('entry', 'corridor')]
+        cup = sum(n_of(at[n], 'ward') for n in halls)
+        w = n_of(tot, 'ward', 'bw') - cup
+        bare = [r['name'] for r in rooms if plan['roles'].get(r['name']) in ('master', 'bed', 'kids') and at.get(r['name']) and not n_of(at[r['name']], 'ward', 'bw')]
         if w:
-            out.append({'you': 'You asked for plenty of storage', 'did': f"{some(w, 'wardrobe').capitalize()}" + (' and a sideboard' if tot.get('sideboard') else '') + (', and a console in the corridor' if any(c.get('console') and plan['roles'].get(n) == 'corridor' for n, c in at.items() if n) else ''), 'room': having('ward', 'bw')})
+            parts = [some(w, 'wardrobe')] + (['a coat cupboard by the door'] if cup else []) + (['a sideboard'] if tot.get('sideboard') else [])
+            out.append({'you': 'You asked for plenty of storage', 'did': ((', '.join(parts[:-1]) + ' and ' + parts[-1]) if len(parts) > 1 else parts[0]).capitalize()
+                        + (f". {bare[0]} has no free wall for one" if len(bare) == 1 else ''), 'room': having('ward', 'bw')})
     if 'calm' in pri and where('master'):
         m = where('master')
         out.append({'you': 'You asked for a calm bedroom', 'did': 'The largest bedroom is yours' + (', with a chair to read in' if at[m].get('arm') else ''), 'room': m})

@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 SITE = os.path.join(ROOT, 'site')
 TOOLS = ['apartment.py', 'sunpath.py', 'openings.py', 'plan_lock.py', 'build_plans.py', 'plan_template.html', 'build_3d.py',
-         'viewer.html', 'build_site.py', 'build_studio.py', 'index_template.html', 'dxf_import.py', 'pdf_import.py', 'catalogue.json', 'plan_trial.js', 'brief.py', 'styles.json']
+         'viewer.html', 'build_site.py', 'build_studio.py', 'index_template.html', 'dxf_import.py', 'pdf_import.py', 'catalogue.json', 'plan_trial.js', 'brief.py', 'styles.json', 'horizon.webp']
 
 
 def wanted():
@@ -33,18 +33,18 @@ def showcase():
         return ''
     import build_site, brief as B
     rank = {'living': 0, 'reception': 0, 'master': 1, 'kitchen': 2, 'kids': 3, 'dining': 3}
-    pick = sorted([q for q in shots if q['view'] != 'overview'], key=lambda q: (rank.get(q.get('kind'), 5) if q['view'] != 'garden' else 2.5))[:4]
+    pick = sorted([q for q in shots if q['view'] != 'overview'], key=lambda q: (rank.get(q.get('kind'), 5) if q['view'] != 'garden' else 2.5))[:5]
     over = [q for q in shots if q['view'] == 'overview']
-    pick = pick[:1] + pick[1:4] + over[:1] if len(pick) >= 4 else pick + over
-    pick = pick[:5]
+    hero = pick[0]['file'] if pick else ''
+    pick = over[:1] + pick[1:5] if len(pick) >= 4 else pick + over     # not the living room: it is the picture at the top of the page
     b = ex.get('brief') or {}
     w = build_site.who(b) or 'a household'
     st = next((S for S in json.load(open(os.path.join(HERE, 'styles.json')))['styles'] if S['id'] == b.get('style')), None)
     cells = ''.join(f'<a href="example/3d.html#{html.escape(build_site.spot(q["view"]))}"><img src="example/{html.escape(q["file"])}" alt="{html.escape(q["name"])}, photographed in the 3D" loading="lazy" width="1500" height="1000"><span>{html.escape(q["name"])}</span></a>' for q in pick)
-    return ('  <section class="show" id="show" aria-labelledby="showh">\n    <div class="copy"><div class="eyebrow">Made here, from the sample plan</div>'
+    return (f'  <section class="show" id="show" aria-labelledby="showh" data-hero="example/{html.escape(hero)}">\n    <div class="copy"><div class="eyebrow">Made here, from the sample plan</div>'
             '<h2 id="showh">This is what you get</h2>'
             f'<p>The sample plan, furnished for {html.escape(w)}' + (f' in a {html.escape(build_site.sname(st))} style' if st else '') +
-            ', then photographed room by room by the 3D. Nothing here was drawn by hand: every picture came out of this page, in about two minutes.</p>'
+            ', then photographed room by room by the 3D. Nothing here was drawn by hand: every picture came out of this page.</p>'
             '<div class="row"><a class="btn" href="example/index.html">See the finished home →</a><a class="btn ghost" href="example/3d.html">Walk through it</a></div></div>\n'
             f'    <div class="showgrid">{cells}</div>\n  </section>\n')
 

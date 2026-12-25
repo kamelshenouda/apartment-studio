@@ -1302,6 +1302,9 @@ def scene():
     sc['furnish'] = {k: [dict({'id': 'p%d' % i}, **q) for i, q in enumerate(v['pieces'])]       # the viewer tracks each piece by id
                      for k, v in (json.load(open(fj)) if os.path.exists(fj) else {}).items()}
     sc['context'] = [{'name': n, 'p': [list(q) for q in poly], 'z': [lo, hi]} for n, poly, lo, hi in sunpath.CONTEXT]
+    hz = os.path.join(HERE, 'horizon.webp')                # the far trees outside a home whose neighbours aren't modelled
+    if not sc['context'] and os.path.exists(hz):
+        sc['horizon'] = 'data:image/webp;base64,' + base64.b64encode(open(hz, 'rb').read()).decode()
     sc['entry'] = entry()
     sc['tz'] = {k: tz for k, _, _, tz, _ in sunpath.DAYS}
     sc['site'] = {'lat': apartment.LAT, 'lon': apartment.LON, 'facing': apartment.FACING}

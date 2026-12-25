@@ -82,9 +82,6 @@ p{margin:0;max-width:66ch}
 .showgrid span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font:600 11px var(--mono);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:860px){ .show{grid-template-columns:1fr} .showgrid{grid-template-columns:repeat(2,minmax(0,1fr))} .showgrid a:first-child{grid-column:span 2} }
 @media (prefers-reduced-motion:reduce){ .showgrid img{transition:none} }
-.gets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.gets div{border-top:2px solid var(--ink);padding-top:10px;display:grid;gap:4px;align-content:start}
-.gets b{font-size:15px} .gets span{font-size:14px;color:var(--ink2)}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px}
 .how div{display:grid;gap:6px;align-content:start} .how .n{font:600 13px var(--mono);color:var(--accent)}
 button.btn,a.btn,span.btn,summary.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:9px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:600 15px var(--display);text-decoration:none;cursor:pointer}
@@ -211,7 +208,7 @@ dialog iframe{display:block;width:100%;height:min(76vh,800px);border:0}
 details{font-size:13px;color:var(--muted)} details pre{white-space:pre-wrap;font:12px var(--mono);max-height:240px;overflow:auto;background:var(--sheet);border:1px solid var(--line);padding:8px;border-radius:6px}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;display:grid;gap:4px}
 @media (max-width:980px){ .hero{grid-template-columns:minmax(0,1fr)} .work{grid-template-columns:minmax(0,1fr)} .stage{position:static} .frame iframe{height:62vh} }
-@media (max-width:640px){ .gets,.how{grid-template-columns:minmax(0,1fr)} .styles{grid-template-columns:minmax(0,1fr)} .bar nav,.flow{display:none} .wrap{padding-inline:16px} }
+@media (max-width:640px){ .how{grid-template-columns:minmax(0,1fr)} .styles{grid-template-columns:minmax(0,1fr)} .bar nav,.flow{display:none} .wrap{padding-inline:16px} }
 @media (prefers-reduced-motion:no-preference){ .log li.now::before{animation:blink 1s steps(2) infinite} @keyframes blink{50%{opacity:.2}} .card{animation:rise .25s ease-out} @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}} }
 /* ================= the 2026-12 skin: Premium, glass, calm motion ================= */
 b,strong{font-weight:600}
@@ -251,11 +248,6 @@ button.btn.ghost::after{transition:transform .3s var(--ease);display:inline-bloc
 .drop b{font:600 22px var(--font);letter-spacing:-.02em}
 .drop .ico{width:52px;height:52px;border-radius:6px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--accent);margin-bottom:6px}
 .chip{font:400 13px var(--font);color:var(--muted)}
-.gets{gap:12px}
-.gets div{border:1px solid var(--line);border-radius:6px;background:var(--glass);padding:14px 16px;gap:6px;transition:transform .4s var(--ease),border-color .3s}
-.gets div:hover{transform:translateY(-3px);border-color:var(--line2)}
-.gets b{font-weight:600;font-size:15px} .gets span{font-size:13.5px;line-height:1.5;color:var(--ink2)}
-.gets i{width:30px;height:30px;color:var(--accent);display:block;margin-bottom:4px}
 /* the showcase: a gallery that rises in */
 .show{gap:40px;padding-block:28px}
 .show h2{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;line-height:1.1}
@@ -516,8 +508,7 @@ footer .credits{font-size:12px}
 .drop,.try{min-height:0;padding:18px 16px;gap:8px;display:grid;justify-items:center;align-content:start;text-align:center;border:1px solid var(--line2);border-radius:14px;background:var(--glass)} .drop{border-style:dashed;border-color:var(--ink2)}
 .drop b,.try b{font:600 17px var(--font);letter-spacing:-.01em} .drop .ico,.try .ico{width:40px;height:40px;margin:0;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--accent)}
 .drop .btn,.try .btn{min-height:44px;width:100%;justify-content:center;white-space:nowrap;padding-inline:10px} .drop .chip,.try .chip{font-size:13px;color:var(--ink2);line-height:1.4} .drop .chip.mute{margin-top:-2px;font-size:12.5px}
-.gets{margin-block:26px 8px}
-@media (max-width:640px){ .starts{grid-template-columns:minmax(0,1fr)} .drop,.try{padding:14px;gap:7px} .drop .ico,.try .ico{display:none} .gets{margin-block:4px 8px} }
+@media (max-width:640px){ .starts{grid-template-columns:minmax(0,1fr)} .drop,.try{padding:14px;gap:7px} .drop .ico,.try .ico{display:none} }
 /* phone, while a question is open: the home stays in sight above it, so each answer is seen as it is given */
 @media (max-width:640px){ .work:has(#qcard:not([hidden])) .stagehead{display:none} .work:has(#qcard:not([hidden])) .frame:not(.full) iframe{height:36vh;height:36svh}
   .work:has(#qcard:not([hidden])) .stage:not(:has(.frame.full)){position:sticky;top:69px;z-index:3;background:var(--paper);box-shadow:0 0 0 16px var(--paper);clip-path:inset(-16px 0 0 0)} }
@@ -534,6 +525,7 @@ footer .credits{font-size:12px}
   .rvpics img.glow{display:block;inset:-12vw;width:124vw;height:calc(100% + 24vw);filter:blur(46px) brightness(.42) saturate(1.1)} .rvpics img.glow.on{opacity:.9;animation:none}
   .reveal.uptall{--ph:min(116.667vw,56svh);--top:0px} .uptall .rvpics img:not(.glow):not(.tall){height:66.667vw;top:calc((var(--ph) - 66.667vw)/2)}
   .rvtext{top:calc(var(--top) + var(--ph) + 22px);grid-template-rows:1fr auto auto;align-items:start;gap:14px} }
+.how i{width:30px;height:30px;color:var(--accent);display:block}
 </style>
 </head>
 <body>
@@ -566,17 +558,12 @@ footer .credits{font-size:12px}
       <div class="fileerr" id="fileerr" role="alert" hidden></div>
     </div>
   </section>
-  <div class="gets" id="gets">
-    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 12h8v8M11 4v5M15 12h6"/></svg></i><b>The exact plan</b><span>Every wall, door and window to the centimetre, with each room's size.</span></div>
-    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></i><b>A 3D walk-through</b><span>Stand in each room at true size, with your city's real sun.</span></div>
-    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5"/><path d="M2 18h20M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg></i><b>Designed for you</b><span>Furnished for your family, in your style, with a photo of every main room to keep.</span></div>
-  </div>
-{{SHOWCASE}}
   <section id="how" class="how" aria-label="How it works">
-    <div><span class="n">01 · YOUR PLAN</span><b>Drop the drawing</b><span class="hint">The DWG straight from AutoCAD, a DXF from Revit or ArchiCAD, or a PDF printed from CAD. A scan or a photo can't be read.</span></div>
-    <div><span class="n">02 · ABOUT YOU</span><b>See it at once</b><span class="hint">Your apartment appears in 3D and in plan, already furnished. Then a few questions, all by choices: nothing to type but your city.</span></div>
-    <div><span class="n">03 · YOUR DESIGN</span><b>Make it yours</b><span class="hint">Each answer shapes the rooms: who sleeps where, where you work, how you cook and host, and the look. Then the 3D photographs every main room, and the whole site is yours to take.</span></div>
+    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 12h8v8M11 4v5M15 12h6"/></svg></i><span class="n">1 · YOUR PLAN</span><b>Drop the drawing</b><span class="hint">Every wall, door and window is read to the centimetre, with each room's size.</span></div>
+    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></i><span class="n">2 · ABOUT A MINUTE LATER</span><b>Walk through it</b><span class="hint">Stand in every room at true size, already furnished, in your city's real sun.</span></div>
+    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5"/><path d="M2 18h20M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg></i><span class="n">3 · TWO MINUTES OF TAPS</span><b>Make it yours</b><span class="hint">Who sleeps where, how you cook and host, the look you like: each answer changes the rooms in front of you. Then every main room is photographed, and the whole site is yours to keep.</span></div>
   </section>
+{{SHOWCASE}}
 
   <section id="work" class="work" hidden aria-label="Your home">
     <div class="stage">
@@ -762,7 +749,7 @@ footer .credits{font-size:12px}
     if(!(end>0))return; function f(t){ if(t0===null)t0=t; var k=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-k,3), v=(end*e).toFixed(dec);
       b.textContent=m[1]+(m[2].indexOf(',')>=0?Number(v).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v)+m[3]; if(k<1)requestAnimationFrame(f); } requestAnimationFrame(f); }
   (function(){ [].forEach.call(document.querySelectorAll('.show .copy,.showgrid a,.how>div'),function(x,i){ x.classList.add('rise'); x.style.setProperty('--i',x.matches('.showgrid a')?[].indexOf.call(x.parentNode.children,x):i%3); });
-    var sh=document.querySelector('.showgrid img'), h=$('heroshot'); if(h){ if(sh){ h.src=sh.getAttribute('src'); $('heroline').src='example/renders/hero-line.jpg'; $('heroplan').src='example/renders/hero-plan.jpg'; } else h.parentNode.hidden=true; }
+    var sh=$('show'), h=$('heroshot'); if(h){ if(sh){ h.src=sh.dataset.hero; $('heroline').src='example/renders/hero-line.jpg'; $('heroplan').src='example/renders/hero-plan.jpg'; } else h.parentNode.hidden=true; }
     var R2=document.querySelectorAll('.rise'); if(!('IntersectionObserver' in window)){ [].forEach.call(R2,function(x){ x.classList.add('in'); }); return; }
     var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -6% 0px'});
     [].forEach.call(R2,function(x){ io.observe(x); });
@@ -804,7 +791,7 @@ footer .credits{font-size:12px}
     if(ext==='dwg')dwgLoad().catch(function(){});
     clearTimeout(cloudT); cloudKey=null; guest=false; upload=f; $('fname').textContent=f.name+' · '+mbs(f.size);
     var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
-    $('start').hidden=true; $('how').hidden=true; $('gets').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
+    $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); this.value=''; });
   // a photo or another file instead of the drawing: say what it is, what to ask for, and offer a way on
   var ARCHMSG='Hello, could you send me the floor plan of my apartment as a DWG file (or a PDF exported straight from AutoCAD or Revit, not scanned)? I would like to see it in 3D. Thank you.';
@@ -1237,7 +1224,7 @@ footer .credits{font-size:12px}
   function shareSaves(){ var o={}, n=0; Object.keys(STORE).forEach(function(k){ if(/^apt3d-(copies|trials|plan|furnish|fin)$|^apt3d-trial2-/.test(k)){ o[k]=STORE[k]; n++; } }); return n?o:null; }   // her copies and changes go with the link
   async function openShared(code){ var D; try{ D=await unpack(code); }catch(e){ D=null; } return openDesign(D,false); }
   async function openDesign(D,mine,here){ guest=!mine; $('sharedcard').hidden=true;
-    $('start').hidden=true; $('how').hidden=true; $('gets').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('design'); window.scrollTo(0,0);
+    $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('design'); window.scrollTo(0,0);
     $('stepn').textContent=''; $('eyeb').textContent=mine?'Your design':'A shared design'; $('hname').textContent='Opening the design…'; $('veil').hidden=false;
     if(!D||D.v!==1||!D.apartment||!Array.isArray(D.apartment.plan)){ fail('This link is not complete: ask for it again, and copy all of it.'); return; }
     var X=D.apartment; A.name=X.name||'A shared design'; tips(true); storeOpen(X.plan); if(mine&&cloudKey)STKEY=cloudKey; if(D.saves&&typeof D.saves==='object'){ Object.keys(D.saves).forEach(function(k){ if((mine||!(k in STORE))&&typeof D.saves[k]==='string')STORE[k]=D.saves[k]; }); storeSave(); }   // from her account, its saves are hers; from a link, hers on this device stay

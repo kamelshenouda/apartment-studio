@@ -316,6 +316,14 @@
     "m": "low"
    },
    {
+    "t": "ward80",
+    "name": "Wardrobe",
+    "w": 80,
+    "d": 60,
+    "h": 240,
+    "m": "tall"
+   },
+   {
     "t": "ward1",
     "name": "Wardrobe",
     "w": 100,

@@ -98,9 +98,11 @@ def spot(view):
 
 def room_cards(shots, plan, sizes):
     cards = []
+    shots = [q for q in shots if q['view'] != 'overview']
+    lead = next((q for k in LEAD for q in shots if q.get('kind') == k), None)
+    if lead and len(shots) > 3:               # the room at the top of the page comes round last, not twice in a row
+        shots = [q for q in shots if q is not lead] + [lead]
     for q in shots:
-        if q['view'] == 'overview':
-            continue
         n, view = q['name'], spot(q['view'])
         if q['view'] == 'garden':
             why, dim = GARDEN.get(plan.get('garden') or '', ''), ''
@@ -136,7 +138,7 @@ def facts():
     lived = [e for e in rooms if not any(w in (e.get('name') or '').lower() for w in PASSAGE)]
     more = len(rooms) - len(lived)
     out = [('Floor area', f'{exact(area)} m²'),
-           ('Rooms', str(len(lived)) + (f'<small> + {"a corridor" if more == 1 else f"{more} corridors"}</small>' if more else ''))]
+           ('Rooms', str(len(rooms)) + (f'<small> with the {"corridor" if more == 1 else "corridors"}</small>' if more else ''))]     # counted as the studio counts them
     if garden:
         out.append(('Garden', f'{exact(garden)} m²'))
     out.append(('Windows & glass doors', str(len(apartment.OPENINGS))))
