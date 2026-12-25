@@ -18,7 +18,7 @@
   "name": "The dining table",
   "view": "room0t",
   "kind": "dining",
-  "hour": 12.5
+  "hour": 8.5
  },
  {
   "file": "renders/master-bedroom.jpg",
@@ -46,7 +46,7 @@
   "name": "Kitchen",
   "view": "room5",
   "kind": "kitchen",
-  "hour": 9
+  "hour": 8.5
  },
  {
   "file": "renders/the-garden.jpg",
