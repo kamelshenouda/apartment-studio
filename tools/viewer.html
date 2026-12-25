@@ -296,6 +296,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .bprint rect{fill:none;stroke:#2E5A74;stroke-width:5;stroke-dasharray:2200;stroke-dashoffset:2200;animation:bpdraw 1.4s ease-out forwards;animation-delay:calc(var(--i) * 70ms)}
 .bprint .bgarden{fill:rgba(126,154,104,.10);stroke:rgba(126,154,104,.6);stroke-width:3;stroke-dasharray:14 10}
 @keyframes bpdraw{to{stroke-dashoffset:0}}
+.loading:not(.done)~.lbl{visibility:hidden}
 .loading{transition:opacity .6s ease}.loading.done{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important;scroll-behavior:auto!important}
@@ -6145,13 +6146,13 @@ function phHour(obs,wins,usual){   // the hour the sun comes in where the camera
 // where to stand for a room's photograph: every place in it is tried, in several directions and through two lenses, and the
 // frame is judged as a photographer would: the room's main piece whole and facing you, daylight at one side, some depth;
 // nothing at your elbow, no wall filling the picture
-function phSpotFor(rm,obs,asp,want){   // want: the kinds of piece the picture is about, when it is about some
+function phSpotFor(rm,obs,asp,want,lens){   // want: the kinds of piece the picture is about, when it is about some; lens: how wide it sees across, when the screen decides that
   obs=obs.filter(function(o){ return !o.userData.air; });      // a lamp over a table never decides where to stand
   var r=rm.r, own=new Map(), W={sofa:3,corner:3,bed:3.4,bunk:3.4,cot:2.6,table:2,tableR:2,deskL:2.4,island:2.4,vanity:2.4,bath:2.6,shower:1.2,hob:2.6,sink:2,ovens:1.4,open:1.4,low:1,chair:1,mirror:.8,plant:1,fridge:.7}, feet=[], ps={}, tall={}, w0=r[2]-r[0], d0=r[3]-r[1], small=Math.min(w0,d0)<300, best=null;
   fList().forEach(function(p){ if(p.gone||!fObjs[p.id])return; var D=fDim(p); fObjs[p.id].traverse(function(o){ if(o.isMesh)own.set(o,p.id); }); var a=p.r*Math.PI/180, inn=p.x>r[0]&&p.x<r[2]&&p.y>r[1]&&p.y<r[3]; ps[p.id]={k:want&&inn&&want.test(D.m||'')?D.m:null,w:(W[D.m]||.5)*(inn?1:.4)*(!want?1:want.test(D.m||'')?2.2:.45),f:[-Math.sin(a),Math.cos(a)],x:p.x,y:p.y,face:/^(sofa|corner|bed|chair|vanity|open|low)$/.test(D.m)}; if(D.h>150&&!(want&&want.test(D.m||'')))tall[p.id]=1; if(fBlocks(p)&&D.h>30)feet.push(fFoot(p)); });
   var leaves=(SCENE.items||[]).filter(function(i){ return i.t==='b'&&/^d-open/.test(i.v||'')&&i.b[5]>150; }).map(function(i){ return i.b; });   // a door standing open fills the frame as a cupboard does
   var lev=(SCENE.items||[]).filter(function(i){ return i.m==='black'&&i.t==='b'&&/^d-(open|closed)/.test(i.v||'')&&i.b[2]>=98&&i.b[5]<=112; }).map(function(i){ return [(i.b[0]+i.b[3])/2,(i.b[1]+i.b[4])/2]; });
-  var nx=Math.max(3,Math.min(8,Math.round(w0/60))), ny=Math.max(3,Math.min(8,Math.round(d0/60))), inset=26, L=small?[80]:[62,72], vt=5*Math.PI/180, cand=[];
+  var nx=Math.max(3,Math.min(8,Math.round(w0/60))), ny=Math.max(3,Math.min(8,Math.round(d0/60))), inset=26, L=lens?[lens]:small?[80]:[62,72], vt=5*Math.PI/180, cand=[];
   for(var ix=0;ix<nx;ix++)for(var iy=0;iy<ny;iy++){ var x=r[0]+inset+(w0-2*inset)*ix/(nx-1), y=r[1]+inset+(d0-2*inset)*iy/(ny-1);
     if(feet.some(function(f){ return x>f[0]-18&&x<f[3]+18&&y>f[1]-18&&y<f[4]+18; }))continue; var o=P(x,y,130), base=Math.atan2((r[1]+r[3])/2-y,(r[0]+r[2])/2-x);
     for(var k=-3;k<=3;k++){ var th=base+k*.3, f=new T.Vector3(Math.cos(th),0,Math.sin(th)), rt=new T.Vector3(-f.z,0,f.x);
@@ -6669,7 +6670,7 @@ window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio|
   if(d.studio==='view'){ try{ goto((d.v||'overview').replace(/^(room\d+)t$/,'$1')); }catch(e){} return; }
   if(d.studio==='answer'){   // an answer just given: the rooms it changes are furnished again, and the camera goes to see it
     if(d.plan)ALL.brief=Object.assign({},ALL.brief||{},d.plan); var dw=d.see&&d.see!=='overview'&&d.see!=='garden'?'closed':'open'; if(state.d!==dw){ setKey('d',dw,true); applyState(); }   /* in a room, no open door stands in the picture */ try{ if(d.only&&d.only.length){ pfAutoAll(d.only); pfSettle(); fSave(); fSync(); } }catch(e){}
-    var ai=-1; (SCENE.rooms||[]).forEach(function(r,i){ if(r.n===d.see)ai=i; }); try{ var sp=ai>-1&&VIEWS['room'+ai]?phSpotFor(SCENE.rooms[ai],phSolids(),1.5,d.want?new RegExp('^('+d.want+')$'):null):null;
+    var ai=-1; (SCENE.rooms||[]).forEach(function(r,i){ if(r.n===d.see)ai=i; }); try{ EYEZ0=phoneZ(.5); var as=Math.max(.5,(stage.clientWidth-(window.APT_RIN||0))/stage.clientHeight); /* framed for the part of the screen that is free: upright on a phone, beside the card on a desktop */ var sp=ai>-1&&VIEWS['room'+ai]?phSpotFor(SCENE.rooms[ai],phSolids(),as,d.want?new RegExp('^('+d.want+')$'):null,2*Math.atan(trueHalfTan()/(EYEZ0*1.25*(stage.clientWidth/stage.clientHeight))*as)*180/Math.PI):null;
       if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x,sp.y,140],look:[sp.x+sp.f.x*300,sp.y+sp.f.z*300,115]}; dissolve(function(){ goto('answer',1); EYEZ=EYEZ0*1.25; setEyeFov(); }); }   /* room to room is a dissolve, never a flight through the walls */ else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
     window.parent.postMessage({studio:'answered',see:d.see,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0}; })))},'*'); return; }
   if(d.studio==='sunpath'){ setKey('sp',d.on?'on':'off'); applyState(); dirty=true; return; }   // the studio shows the sun's path only when it asks about the sun
@@ -6818,7 +6819,7 @@ goto(VIEWS[h0]?h0:ALL.preview||ALL.brief?'overview':VIEWS[ALL.opens]?ALL.opens:'
 if(anim){camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null;}
 if(SHARE)applyCam(SHARE);
 applyState();
-progress(.94,'Preparing the shaders…');
+progress(.94,'Turning the lights on…');
 if(renderer.compileAsync){ try{ await Promise.race([renderer.compileAsync(scene,camera),new Promise(function(r){ setTimeout(r,8000); })]); }catch(e){} }
 progress(1,'Ready');
 var ld=document.getElementById('loading'); if(ld){ ld.classList.add('done'); setTimeout(function(){ ld.remove(); },700); }
