@@ -1151,7 +1151,7 @@ footer .credits{font-size:12px}
     return new Promise(function(ok){ var t=setTimeout(fin,240000), all=0;   // the 3D has to load in any case; from then on quick pictures get 45 s in all
      
       function h(e){ if(e.source!==fr.contentWindow||!e.data)return; var d=e.data;
-        if(d.studioReady){ if(quick&&!all)all=setTimeout(fin,(+new URLSearchParams(location.search).get('picwait')||45)*1000); fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000,plain:quick,tall:!quick&&matchMedia('(max-aspect-ratio:3/4)').matches},'*'); return; }
+        if(d.studioReady){ if(quick&&!all)all=setTimeout(fin,(+new URLSearchParams(location.search).get('picwait')||15)*1000); fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000,plain:quick,tall:!quick&&matchMedia('(max-aspect-ratio:3/4)').matches},'*'); return; }
         if(d.studio==='rendering'){ clearTimeout(t); t=setTimeout(fin,quick?30000:120000); onstep(d); if(d.url)shots.push(d); }
         if(d.studio==='rendered')fin(); }
       function fin(){ clearTimeout(t); clearTimeout(all); window.removeEventListener('message',h); try{ if(shots.length){ keepShots(shots); SHOTS=shots; } }catch(e){ console.warn('pictures: '+e.message); } ok(all||shots.length?shots.length:-1); }
