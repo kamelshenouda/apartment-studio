@@ -1947,7 +1947,7 @@ function clearModel(){
 
 // ---------- states (needed by the material factory, so declared before the first build)
 var DRESS=!(ALL.context||[]).length, PROPS_ON=DRESS||((ALL.furnish||{})[LAYOUT]||[]).length>9;   // a home furnished with placed pieces opens dressed; a drawn design opens as drawn
-var state={snd:'off',pl:Q.get('planting')==='proposal'?'prop':'design',st:PROPS_ON?'on':'off',pw:'off',dof:'on',chg:'on',sp:'on',isl:'design',k:'open',p:'open',d:'open',v:'now',season:'mar',hour:12,cut:'full',up:'on',sh:'open',gs:'pergola',aw:'out',fu:'all',fl:'stone',dim:'off',rn:(function(){ try{ return localStorage.getItem('apt3d-rn')||'fit'; }catch(e){ return 'fit'; } })(),
+var state={snd:'off',pl:Q.get('planting')==='proposal'?'prop':'design',st:PROPS_ON?'on':'off',pw:'off',dof:'on',chg:'on',sp:matchMedia('(max-width:760px)').matches?'off':'on',isl:'design',k:'open',p:'open',d:'open',v:'now',season:'mar',hour:12,cut:'full',up:'on',sh:'open',gs:'pergola',aw:'out',fu:'all',fl:'stone',dim:'off',rn:(function(){ try{ return localStorage.getItem('apt3d-rn')||'fit'; }catch(e){ return 'fit'; } })(),
            wm:Q.get('walls')==='solid'?'solid':Q.get('walls')==='glass'?'glass':'auto',look:Q.get('look')==='model'?'model':'natural'};
 // designed furniture moved as a trial: the piece's triangles in the merged model fold to a point (nothing is rebuilt)
 // and an exact copy becomes a Furnish piece ('@' and its number) that drags, turns and measures like the others
@@ -3128,7 +3128,7 @@ function makeLabels(){ makeDims(); labelEls.forEach(function(L){L.el.remove();})
     return {el:d,p:P(l[1],l[2],60),a:a||(/garden/i.test(l[0])?1e9:0)};});
   labelEls.sort(function(x,y){ return y.a-x.a; });   // the larger the room, the first its name is placed
   lblMeasure();
-  var n=document.createElement('div');n.className='lbl north';n.textContent='N';n.title='North';stage.appendChild(n);<@v97>var na=(180-SITE.facing)*Math.PI/180, nr=Math.hypot(BND[2]-BND[0],BND[3]-BND[1])/2+120; </@v97>labelEls.unshift({el:n,p:P(<@v98>CX-Math.sin(na)*nr,CY+Math.cos(na)*nr</@v98>,5)}); n.dataset.w=24; n.dataset.h=24; n.north=1; }
+  var n=document.createElement('div');n.className='lbl north';n.textContent='N';n.title='North';stage.appendChild(n);<@v97>var na=(180-SITE.facing)*Math.PI/180, nr=Math.hypot(BND[2]-BND[0],BND[3]-BND[1])/2+120; </@v97>labelEls.unshift({el:n,p:P(<@v98>CX-Math.sin(na)*200,BND[3]+120+Math.cos(na)*200</@v98>,5)}); n.dataset.w=24; n.dataset.h=24; n.north=1; }
 function lblMeasure(){ (labelEls||[]).forEach(function(L){ if(L.el.north)return; var hid=L.el.hidden; L.el.hidden=false; L.w=L.el.offsetWidth; L.h=L.el.offsetHeight; L.el.hidden=hid; }); }   // sizes read once, never in the frame loop   // north, outside the home, so it never reads as a room's name
 makeLabels();
 // layout switch: rebuild the model from the chosen plan
@@ -3193,6 +3193,7 @@ function drawLabels(){
       for(var t=0;t<3&&!ok;t++){ var yy=y+tries[t]; ok=true;
         for(var i=0;i<placed.length;i++){ var q=placed[i]; if(Math.abs(q[0]-x)<bw+q[2]&&Math.abs(q[1]-yy)<bh+q[3]){ ok=false; break; } }
         if(ok)y=yy; }
+      if(Math.abs(x-(v.x+1)/2*w)>60||Math.abs(y-(1-v.y)/2*h)>60)ok=false;   // pushed this far, a name would stand on another room
       vis=ok; if(vis)placed.push([x,y,bw,bh]); }
     L.el.hidden=!vis; if(vis){L.el.style.left=x+'px';L.el.style.top=y+'px';}});
 }
@@ -6421,7 +6422,7 @@ function phShoot(o,done){
     var fin=smooth(); PH.sum=fin; var sm=new T.WebGLRenderTarget(96,64,{type:T.FloatType,depthBuffer:false}), px=new Float32Array(96*64*4), tmp=phAdd.blending; phAdd.blending=T.NoBlending; phAdd.uniforms.t.value=fin.texture; phAdd.uniforms.k.value=1; phQuad.material=phAdd; renderer.setRenderTarget(sm); phQuad.render(renderer); renderer.readRenderTargetPixels(sm,0,0,96,64,px); phAdd.blending=tmp; sm.dispose();
     var L=[], i; for(i=0;i<px.length;i+=4)L.push([px[i]*.3+px[i+1]*.59+px[i+2]*.11,px[i],px[i+1],px[i+2]]); L.sort(function(a,b){ return a[0]-b[0]; });
     var md=L[Math.floor(L.length*.5)][0]||.2, hi=L[Math.floor(L.length*.8)][0]||.4, ex=Math.max(.05,Math.min(60,Math.min((o.key||.56)/md,1.15/hi))), R=0, Gg=0, B=0; L.slice(Math.floor(L.length*.1),Math.floor(L.length*.85)).forEach(function(q){ var l=q[0]||1; R+=q[1]/l; Gg+=q[2]/l; B+=q[3]/l; });
-    if(tr)ex=Math.max(.05,Math.min(60,Math.min((o.key||(indoor?.56:.46))/md,1.4/hi)));   // a room is far darker than the day outside: a photographer holds the window back, so the garden keeps its greens
+    if(tr)ex=Math.max(.05,Math.min(60,Math.min((o.key||(indoor?.56:.46))/md,(indoor?1.05:1.4)/hi)));   // a room is far darker than the day outside: a photographer holds the window back, so the garden keeps its greens
     var wb=indoor?(tr?.62:.7):0, a=(R+Gg+B)/3||1, wr=Math.pow(a*1.075/(R||1),wb), wg=Math.pow(a/(Gg||1),wb), wbl=Math.pow(a*.91/(B||1),wb);
     if(!indoor&&mode==='eye')PH.sum=fin=PH.hold(new T.Vector3(1,1,1),8.5);   // out of doors, only what is far off is a little soft
     if(indoor&&ex>PHOUT){ var hk=PHOUT/ex; PH.sum=fin=PH.hold(new T.Vector3(hk/Math.pow(wr,.75),hk/Math.pow(wg,.75),hk/Math.pow(wbl,.75))); }   // held back, and not turned blue by the white balance of the room

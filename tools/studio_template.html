@@ -212,7 +212,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 @media (prefers-reduced-motion:no-preference){ .log li.now::before{animation:blink 1s steps(2) infinite} @keyframes blink{50%{opacity:.2}} .card{animation:rise .25s ease-out} @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}} }
 /* ================= the 2026-12 skin: Premium, glass, calm motion ================= */
 b,strong{font-weight:600}
-.bar{background:color-mix(in srgb,var(--solid) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding-block:12px}
+.bar{background:color-mix(in srgb,var(--solid) 92%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding-block:12px}
 .brand{font:600 16px var(--font);letter-spacing:-.01em;font-stretch:normal}
 .brand i{border-radius:5px;border-color:var(--ink)} .brand i::after{border-color:var(--ink)}
 .bar nav{font:500 13.5px var(--font)} .bar nav a{color:var(--ink2);transition:color .2s} .bar nav a:hover{color:var(--ink);text-decoration:none}
@@ -265,6 +265,7 @@ button.btn.ghost::after{transition:transform .3s var(--ease);display:inline-bloc
 .how .n{font:600 11px var(--font);letter-spacing:.14em;color:var(--accent)} .how b{font-weight:600;font-size:17px;letter-spacing:-.01em}
 /* the work: the frame is a big glass container */
 .work{gap:24px}
+.ren{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 0 -8px 2px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer;vertical-align:middle} .ren:hover{color:var(--ink);background:var(--line)} .renin{font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--blue,currentColor);padding:0;width:min(100%,16em);outline:none}
 .stagehead h2{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.03em;line-height:1.2;margin-bottom:4px}
 .nums{font:400 14px var(--font);gap:6px 20px;color:var(--muted)} .nums b{font:600 17px var(--num);color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
 .seg{border-radius:999px;padding:3px;border-color:var(--line);background:var(--glass)}
@@ -319,7 +320,7 @@ dialog.reveal{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-
 .rvpics,.rvpics img{position:absolute;inset:0;width:100%;height:100%} .rvpics img{object-fit:cover;opacity:0;transition:opacity 1.1s ease} .rvpics img.on{opacity:1}
 .rvpics::after{content:'';position:absolute;inset:0;background:radial-gradient(95% 105% at 0% 100%,rgba(12,10,8,.86),rgba(12,10,8,.6) 34%,transparent 70%)}   /* dark only behind the words */
 .rvtext{position:absolute;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:max(clamp(20px,5vh,56px),env(safe-area-inset-bottom));display:grid;gap:18px;max-width:820px}
-.rvyou{margin:0 0 6px;font:500 16px var(--font);color:rgba(255,255,255,.82)} .reveal h2{margin:0;font:600 clamp(26px,4.4vw,52px)/1.12 var(--font);letter-spacing:-.02em;color:#fff;text-wrap:balance} .rvroom{margin:10px 0 0;font:500 14px var(--font);color:rgba(255,255,255,.75)}
+.rvyou{margin:0 0 6px;font:500 16px var(--font);color:rgba(255,255,255,.82)} .reveal h2{margin:0;font:600 clamp(26px,4.4vw,52px)/1.12 var(--font);letter-spacing:-.02em;color:#fff;text-wrap:balance} .reveal h2.long{font-size:clamp(22px,2.5vw,32px);line-height:1.22;max-width:24em} .rvroom{margin:10px 0 0;font:500 14px var(--font);color:rgba(255,255,255,.75)}
 .rvnav{display:flex;align-items:center;gap:8px} .rvnav button,.rvx{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(20,18,15,.38);color:#fff;cursor:pointer;font:500 13px var(--font)} .rvnav svg,.rvx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rvplay{padding:0 16px} .rvdots{display:flex;gap:6px;padding:0 4px} .rvdots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.4);transition:width .3s,background .3s} .rvdots i.on{width:22px;background:#fff}
 .rvx{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;z-index:2} .rvacts{display:flex;flex-wrap:wrap;gap:10px} .rvacts .btn:not(.primary){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
@@ -573,7 +574,7 @@ footer .credits{font-size:12px}
   <section id="work" class="work" hidden aria-label="Your home">
     <div class="stage">
       <div class="stagehead">
-        <div><div class="eyebrow"><span class="stepn" id="stepn">Step 1 of 3 · </span><span id="eyeb">Your home</span></div><h2 id="hname">Reading your plan…</h2><div class="nums" id="nums"></div></div>
+        <div><div class="eyebrow"><span class="stepn" id="stepn">Step 1 of 3 · </span><span id="eyeb">Your home</span></div><h2><span id="hname">Reading your plan…</span><button type="button" class="ren" id="renbtn" aria-label="Rename your home" title="Rename your home" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></h2><div class="nums" id="nums"></div></div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="panelbtn" id="panelbtn" aria-pressed="false">Hide the panel</button><div class="seg" id="seg" role="group" aria-label="Show" hidden><button type="button" data-p="3d" aria-pressed="true">3D</button><button type="button" data-p="plan" aria-pressed="false">Plan</button><button type="button" data-p="index" aria-pressed="false">Home page</button></div></div>
       </div>
       <div class="frame"><iframe id="siteframe" title="Your home" allow="fullscreen" sandbox="allow-scripts allow-popups allow-downloads"></iframe><p class="saycap" id="saycap" role="status"></p><div class="dev" id="dev" hidden aria-hidden="true"><img id="devimg" alt=""><p id="devsay"></p></div><div class="veil" id="veil"><div class="board" id="board" aria-hidden="true"></div><div class="side"><div class="bar2" aria-hidden="true"><i id="pbar"></i></div><ol class="log" id="log" role="status" aria-live="polite"></ol><div class="facts" id="facts"></div><div class="tip" id="tip"></div></div></div></div>
@@ -754,9 +755,9 @@ footer .credits{font-size:12px}
     if(!(end>0))return; function f(t){ if(t0===null)t0=t; var k=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-k,3), v=(end*e).toFixed(dec);
       b.textContent=m[1]+(m[2].indexOf(',')>=0?Number(v).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v)+m[3]; if(k<1)requestAnimationFrame(f); } requestAnimationFrame(f); }
   [].forEach.call(document.querySelectorAll('[data-go]'),function(b){ b.addEventListener('click',function(){ $(b.dataset.go).click(); }); });   // the foot of the front page starts the same two ways as its top
-  (function(){ var T=document.querySelectorAll('.lookt button'), im=$('lookimg'); if(!im)return;   // the same room in each style: the new picture comes in over the old one
+  (function(){ var T=document.querySelectorAll('.lookt button'), im=$('lookimg'); if(!im)return; var P=im.parentNode;   // the same room in each style: the new picture comes in over the old one
     [].forEach.call(T,function(b){ b.addEventListener('click',function(){ [].forEach.call(T,function(x){ x.setAttribute('aria-pressed',String(x===b)); }); $('lookb').textContent=b.dataset.b;
-      var n=new Image(); n.className='over'; n.alt='The sample living room, '+b.textContent.trim(); n.onload=function(){ if(b.getAttribute('aria-pressed')!=='true')return; var P=im.parentNode; P.appendChild(n); setTimeout(function(){ [].slice.call(P.children).forEach(function(c){ if(c!==n&&c.compareDocumentPosition(n)&4)P.removeChild(c); }); },650); }; n.src='studio/styles/'+b.dataset.s+'.jpg'; }); }); })();
+      var n=new Image(); n.className='over'; n.alt='The sample living room, '+b.textContent.trim(); n.onload=function(){ if(b.getAttribute('aria-pressed')!=='true')return; P.appendChild(n); setTimeout(function(){ [].slice.call(P.children).forEach(function(c){ if(c!==n&&c.compareDocumentPosition(n)&4)P.removeChild(c); }); },650); }; n.src='studio/styles/'+b.dataset.s+'.jpg'; }); }); })();
   (function(){ [].forEach.call(document.querySelectorAll('.show .copy,.showgrid a,.how>div'),function(x,i){ x.classList.add('rise'); x.style.setProperty('--i',x.matches('.showgrid a')?[].indexOf.call(x.parentNode.children,x):i%3); });
     var sh=$('show'), h=$('heroshot'); if(h){ if(sh){ h.src=sh.dataset.hero; $('heroline').src='example/renders/hero-line.jpg'; $('heroplan').src='example/renders/hero-plan.jpg'; } else h.parentNode.hidden=true; }
     var R2=document.querySelectorAll('.rise'); if(!('IntersectionObserver' in window)){ [].forEach.call(R2,function(x){ x.classList.add('in'); }); return; }
@@ -799,7 +800,7 @@ footer .credits{font-size:12px}
     $('fname').classList.remove('err'); $('fileerr').hidden=true;
     if(ext==='dwg')dwgLoad().catch(function(){});
     clearTimeout(cloudT); cloudKey=null; guest=false; upload=f; $('fname').textContent=f.name+' · '+mbs(f.size);
-    var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
+    var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=/^sample apartment$/i.test(nm)?'Sample apartment':'Your apartment';   // never the file's name: the home page is made to be shared
     [].forEach.call($('work').parentNode.children,function(q){ if(q.tagName==='SECTION')q.hidden=q!==$('work'); }); flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); this.value=''; });
   // a photo or another file instead of the drawing: say what it is, what to ask for, and offer a way on
@@ -881,7 +882,7 @@ footer .credits{font-size:12px}
       site={}; ['index','plan','3d'].forEach(function(n){ site[n]=py.FS.readFile('/app/site/'+n+'.html',{encoding:'utf8'}); });
       done(); $('seg').hidden=false; preview(view); $('veil').hidden=true; cloudSoon();
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('Something went wrong: '+(e&&e.message||e)); }
-    building=false; }
+    building=false; renShow(); }
   async function runBuild(list){ var names={'build_plans.py':'Drawing the plan','build_3d.py':'Building your home in 3D','build_site.py':'Making your home page'}, out='';
     for(var i=0;i<list.length;i++){ say(names[list[i]]); await tick(); var r=step(list[i],[],{APT_VENDOR:'skip'}); out+=r.out; if(!r.ok){ fail(names[list[i]]+' stopped.',out); throw new Error('build stopped'); } } }
   // the 3D, in the frame, furnishes every room from the brief and hands the pieces back
@@ -1156,7 +1157,7 @@ footer .credits{font-size:12px}
     var box=$('rvpics'); box.innerHTML=''; L.forEach(function(q){ [1,0].forEach(function(g){ var im=new Image(), up=q.d.tall&&matchMedia('(max-aspect-ratio:3/4)').matches; im.alt=''; im.src=up?q.d.tall:q.d.url; im.className=g?'glow':up?'tall':''; box.appendChild(im); }); }); $('reveal').classList.toggle('uptall',!!box.querySelector('.tall')); $('rvdots').innerHTML=L.map(function(){ return '<i></i>'; }).join('');
     RV.play=!at&&!matchMedia('(prefers-reduced-motion: reduce)').matches; if(!$('reveal').open)$('reveal').showModal(); rvShow(); $('rvwalk').focus({preventScroll:true}); }
   function rvShow(){ var q=RV.s[RV.i]; clearTimeout(RV.t); [].forEach.call($('rvpics').children,function(m,i){ m.classList.toggle('on',(i>>1)===RV.i); }); [].forEach.call($('rvdots').children,function(m,i){ m.classList.toggle('on',i===RV.i); });
-    $('rvyou').textContent=q.you; $('rvyou').hidden=!q.you; $('rvdid').textContent=q.did; $('rvroom').textContent=q.room; $('rvroom').hidden=!q.room; var s=$('rvsay'); s.classList.remove('rvin'); void s.offsetWidth; s.classList.add('rvin');
+    $('rvyou').textContent=q.you; $('rvyou').hidden=!q.you; $('rvdid').textContent=q.did; $('rvdid').classList.toggle('long',q.did.length>48); $('rvroom').textContent=q.room; $('rvroom').hidden=!q.room; var s=$('rvsay'); s.classList.remove('rvin'); void s.offsetWidth; s.classList.add('rvin');
     $('rvsay').setAttribute('aria-live',RV.play?'off':'polite'); $('rvplay').textContent=RV.play?'Pause':'Play'; if(RV.play)RV.t=setTimeout(function(){ if(RV.i<RV.s.length-1){ RV.i++; rvShow(); } else { RV.play=false; $('rvplay').textContent='Play again'; } },6000); }
   function rvGo(n){ RV.play=false; RV.i=(RV.i+n+RV.s.length)%RV.s.length; rvShow(); }
   $('revealbtn').addEventListener('click',function(){ reveal(); }); $('rvprev').addEventListener('click',function(){ rvGo(-1); }); $('rvnext').addEventListener('click',function(){ rvGo(1); });
@@ -1191,6 +1192,15 @@ footer .credits{font-size:12px}
       py.globals.get('write_text')('/tmp/story.txt',j.story); py.runPython("import json\nX=json.load(open('/app/apartment.json'))\nX['story']=open('/tmp/story.txt').read()\njson.dump(X,open('/app/apartment.json','w'),indent=1)");
       var o=step('build_site.py',[],{APT_VENDOR:'skip'}); if(o.ok&&site){ site.index=py.FS.readFile('/app/site/index.html',{encoding:'utf8'}); if(view==='index'||view==='home')preview(view); }
     }catch(e){ h.textContent=(e instanceof TypeError?'No connection just now.':(e&&e.message)||'The story could not be written just now.')+' Your home page is complete without it; try again later if you like.'; b.disabled=false; } });
+  // the home's name is hers to give: it heads the home page, the plan and the shared link
+  function renShow(){ $('renbtn').hidden=!(site&&site.index)||guest||building; }
+  function renameHome(nm){ nm=nm.replace(/\s+/g,' ').trim().slice(0,60); if(!nm||nm===A.name)return; A.name=nm;
+    py.globals.get('write_text')('/tmp/name.txt',nm); py.runPython("import json\nX=json.load(open('/app/apartment.json'))\nX['name']=open('/tmp/name.txt').read()\njson.dump(X,open('/app/apartment.json','w'),indent=1)");
+    [['build_site.py','index'],['build_plans.py','plan']].forEach(function(q){ var o=step(q[0],[],{APT_VENDOR:'skip'}); if(o.ok)site[q[1]]=py.FS.readFile('/app/site/'+q[1]+'.html',{encoding:'utf8'}); });
+    if(view!=='3d')preview(view); localSoon(); cloudSoon(); }
+  $('renbtn').addEventListener('click',function(){ var h=$('hname'), i=document.createElement('input'), b=this, over=false; i.className='renin'; i.value=A.name; i.maxLength=60; i.setAttribute('aria-label','The name of your home'); h.hidden=true; b.hidden=true; h.parentNode.insertBefore(i,h); i.focus(); i.select();
+    function end(keep){ if(over)return; over=true; var v=i.value; i.remove(); h.hidden=false; b.hidden=false; if(keep)try{ renameHome(v); }catch(e){} h.textContent=A.name; b.focus(); }
+    i.addEventListener('keydown',function(e){ if(e.key==='Enter')end(true); if(e.key==='Escape')end(false); }); i.addEventListener('blur',function(){ end(true); }); });
   $('askarch').addEventListener('click',function(){ var b=this, m='Hello, could you please send me the floor plan of my apartment as a DWG or DXF file, or as a PDF exported straight from your CAD program (not a scan)? The plan with walls, doors, windows, room names and dimensions is enough. Thank you!'; function said(t){ b.textContent=t; setTimeout(function(){ b.textContent='Copy a message for your architect'; },3500); } try{ navigator.clipboard.writeText(m).then(function(){ said('Copied. Paste it to your architect'); },function(){ window.prompt('Copy this message',m); }); }catch(e){ window.prompt('Copy this message',m); } });
   $('againbtn').addEventListener('click',function(){ changeList(); });
   function qTotal(){ var B=brief()||{}; return QS.length+(B.household==null&&QS.some(function(q){ return q.id==='household'; })?2:0); }   // the two questions about children are counted until we know: the end never moves away
@@ -1248,7 +1258,7 @@ footer .credits{font-size:12px}
       $('seg').hidden=false; preview('3d'); $('veil').hidden=true; $('sharedcard').hidden=false;
       actsTo(mine?'shared':'done'); $('sharehint').textContent='Anyone with the link sees the 3D, the plan and the home page.'; $('sharelink').hidden=true; $('sharedq').textContent=mine?'Your design':'A shared design for you'; $('sharedwhy').textContent=here?'Kept in this browser, with all your changes. Keep working: every change saves itself.':mine?'From your account, with all your changes. Keep working: every change saves itself.':'Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect\'s drawing.';
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('The design could not be opened: '+(e&&e.message||e)); }
-    building=false; }
+    building=false; renShow(); }
   $('sharedzip').addEventListener('click',function(){ $('zipbtn').click(); });
   var ACTS=$('donecard').querySelector('.doneacts'), SBOX=$('sharebox');   // Share and Download: on the design card, or on a design reopened from her account
   function actsTo(w){ var c=w==='done'?$('donecard'):$('sharedcard'), at=w==='done'?c.querySelector('.decided'):c.querySelector('.row'); c.insertBefore(ACTS,at); c.insertBefore(SBOX,at);
