@@ -35,12 +35,30 @@
     "m": "corner"
    },
    {
+    "t": "cornerR",
+    "name": "Corner sofa, right-hand",
+    "w": 280,
+    "d": 200,
+    "h": 80,
+    "m": "corner",
+    "mir": 1
+   },
+   {
     "t": "chaise",
     "name": "Sofa with chaise",
     "w": 260,
     "d": 160,
     "h": 80,
     "m": "corner"
+   },
+   {
+    "t": "chaiseR",
+    "name": "Sofa with chaise, right-hand",
+    "w": 260,
+    "d": 160,
+    "h": 80,
+    "m": "corner",
+    "mir": 1
    },
    {
     "t": "arm",

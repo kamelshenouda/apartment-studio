@@ -123,7 +123,7 @@ footer{font-size:13px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--sheet));color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
 .rl,.rdim,.ra{paint-order:stroke;stroke:var(--sheet);stroke-width:6px;stroke-linejoin:round}
 .rl{font-size:calc(21px * var(--lk,1))} .rdim{font-size:calc(17px * var(--lk,1))}
-@media (min-width:761px){ .stage{max-height:calc(100vh - 90px)} } .stage[data-zoom="1"] svg{max-height:calc(100vh - 114px)}
+@media (min-width:761px){ .stage{max-height:calc(100vh - 90px)} } .stage[data-zoom="1"]{max-height:none} .stage[data-zoom="1"] svg{max-height:calc(100vh - 160px)}   /* the whole plan and the line under it, never cut */
 tfoot td{font-weight:600;border-top:1px solid var(--line)}
 th.grp{text-align:center;border-bottom:1px solid var(--line)}
 .sp-jun.sp-h{fill:#B5651A} .sp-mar.sp-h{fill:#8A7A1C}
@@ -160,7 +160,7 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
     </div>
     <div class="stage no-dims" id="stage" data-zoom="1" data-furn="all">{{PLAN}}</div>
   </section>
-  <p class="hint">All sizes are in metres, measured inside the walls. To move furniture or walls, use <b>Edit</b> above the plan or the <a href="3d.html">3D</a>. <a href="#sun">When does the sun come in? ↓</a></p>
+  <p class="hint">All sizes are in metres, measured inside the walls. To move furniture or walls, use <b>Edit a copy</b> under the plan, or the <a href="3d.html">3D</a>. <a href="#sun">When does the sun come in? ↓</a></p>
 
   <div class="cols">
     <section><h2>Rooms</h2><div class="tablewrap"><table><thead><tr><th>Room</th><th>Size</th><th>Area</th></tr></thead><tbody>{{ROOMS}}</tbody><tfoot><tr><td>All rooms together</td><td></td><td>{{AREA}} m²</td></tr></tfoot></table></div></section>
@@ -197,6 +197,14 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
     if(k==='zoom'){ var cx=(stage.scrollLeft+stage.clientWidth/2)/Math.max(1,stage.scrollWidth), cy=(stage.scrollTop+stage.clientHeight/2)/Math.max(1,stage.scrollHeight); stage.dataset.zoom=v; requestAnimationFrame(function(){ stage.scrollLeft=cx*stage.scrollWidth-stage.clientWidth/2; stage.scrollTop=cy*stage.scrollHeight-stage.clientHeight/2; fit(); }); }   // zoom in where she is looking, not the top corner
     try{ localStorage.setItem('plan-'+k,v); }catch(e){}
   }
+  // a name, with its size under it, goes to the clearest spot in its room: off the furniture, the doors' swings and the walls
+  function clear(sv,t){ var S=[t], n=t.nextElementSibling, r=null; while(n&&/rdim|ra/.test(n.getAttribute('class')||'')){ S.push(n); if(n.dataset.b)r=n.dataset.b.split(' ').map(Number); n=n.nextElementSibling; } if(!r)return;
+    S.forEach(function(q){ if(q.dataset.y)q.setAttribute('y',q.dataset.y); else q.dataset.y=q.getAttribute('y'); });
+    var M=sv.getScreenCTM().inverse(), box=function(q){ var c=q.getBoundingClientRect(), p=sv.createSVGPoint(); p.x=c.left; p.y=c.top; var u=p.matrixTransform(M); p.x=c.right; p.y=c.bottom; var v=p.matrixTransform(M); return [u.x,u.y,v.x,v.y]; };
+    var B=S.filter(function(q){ return q.getClientRects().length; }).map(box); if(!B.length)return; var b=B.reduce(function(p,q){ return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[2],q[2]),Math.max(p[3],q[3])]; });
+    var F=[].map.call(sv.querySelectorAll('.furn rect,.furn circle,.furn path,.furn ellipse,.swing,.door'),function(q){ return q.getClientRects().length&&!/rug/.test(q.getAttribute('class')||'')?box(q):null; }).filter(function(q){ return q&&q[2]>r[0]&&q[0]<r[2]&&q[3]>r[1]&&q[1]<r[3]; });
+    var W=b[2]-b[0], H=b[3]-b[1], best=null; for(var x=r[0]+5;x<=Math.max(r[0]+5,r[2]-W-5);x+=8)for(var y=r[1]+5;y<=Math.max(r[1]+5,r[3]-H-5);y+=8){ var c=Math.hypot(x-b[0],y-b[1])*W*H*.0006; F.forEach(function(q){ c+=Math.max(0,Math.min(x+W,q[2])-Math.max(x,q[0]))*Math.max(0,Math.min(y+H,q[3])-Math.max(y,q[1])); }); if(!best||c<best[0])best=[c,x,y]; }
+    if(W>r[2]-r[0]-10)best[1]=(r[0]+r[2]-W)/2; S.forEach(function(q){ q.setAttribute('x',+q.getAttribute('x')+best[1]-b[0]); q.setAttribute('y',+q.getAttribute('y')+best[2]-b[1]); }); }
   function fit(){ var sv=stage.querySelector('svg'); if(!sv||!sv.viewBox||!sv.viewBox.baseVal)return; var k=sv.getBoundingClientRect().width/sv.viewBox.baseVal.width; if(!k)return; stage.style.setProperty('--lk',Math.max(1,12.5/(21*k)).toFixed(3));
     var L=[].slice.call(sv.querySelectorAll('.rl')).filter(function(t){ return t.getClientRects().length; }); L.forEach(function(t){ t.style.fontSize=''; });
     [].forEach.call(sv.querySelectorAll('.rl[data-r]'),function(t){ var r=t.getAttribute('data-r').split(' '), a=+r[0]+10, b=+r[1]-10, nx=t.nextElementSibling, full=t.dataset.n||(t.dataset.n=t.textContent), x0=t.dataset.x||(t.dataset.x=t.getAttribute('x')), w;
@@ -205,6 +213,7 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
       if(w>b-a){ t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*(b-a)/w)+'px'; w=b-a; }
       var x=Math.max(a+w/2,Math.min(b-w/2,+x0)); t.setAttribute('x',x); if(nx&&/rdim|ra/.test(nx.getAttribute('class')||''))nx.setAttribute('x',x); });
       // room names about 12.5 px on screen at least
+    L.forEach(function(t){ clear(sv,t); });
     // two names that would touch: both a little smaller
     for(var n=0;n<6;n++){ var B=L.map(function(t){ return t.getBoundingClientRect(); }), hit={}; B.forEach(function(a,i){ B.forEach(function(b,j){ if(j>i&&a.left<b.right+5&&b.left<a.right+5&&a.top<b.bottom&&b.top<a.bottom)hit[i]=hit[j]=1; }); });
       var H=Object.keys(hit); if(!H.length)break; H.forEach(function(i){ L[i].style.fontSize=(parseFloat(getComputedStyle(L[i]).fontSize)*.93).toFixed(2)+'px'; }); } }

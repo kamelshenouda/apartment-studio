@@ -387,6 +387,8 @@ def placed_symbol(t, w, d, c=None):
     elif m == 'corner':
         o.append(f'<path d="M{f(-hw)} {f(-hd)} H{f(hw)} V{f(-hd + 95)} H{f(-hw + 95)} V{f(hd)} H{f(-hw)} Z" class="sofa"/>')
         R(-hw, -hd, hw, -hd + 18, 'pfl', 3); R(-hw, -hd + 18, -hw + 18, hd, 'pfl', 3)
+        if t.endswith('R'):  # the short side on the right
+            o[:] = ['<g transform="scale(-1 1)">'] + o + ['</g>']
     elif m in ('pouf', 'lounger'):
         R(-hw, -hd, hw, hd, B, min(8, hw / 3))
         if m == 'lounger':
@@ -556,6 +558,10 @@ def clear_labels(body, layout):
     boxes = placed_boxes(layout)
     if not boxes:
         return body
+    for d in apartment.A['plan']:   # a door's swing is no place for a name either
+        if d.get('k') == 'door' and d.get('leaf'):
+            xs, ys = zip(d['hinge'], d['leaf'], d['end'])
+            boxes.append((min(xs), min(ys), max(xs), max(ys)))
     for r in apartment.A['plan']:
         if r.get('k') != 'room' or not r.get('rect') or not r.get('label'):
             continue
