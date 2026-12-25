@@ -1808,9 +1808,9 @@ function wallRun(it){ var W=itemShape.walls;
   W.runs.forEach(function(q){ if((q[3]-q[0]>=q[4]-q[1]?0:1)===k||q[c]>b[c]+.02||q[c+3]<b[c+3]-.02||q[2]>b[2]+.02||q[5]<b[5]-.02)return;
     if(Math.abs(q[k]-b[k])<.02&&q[k+3]<b[k+3])b[k]=(q[k]+q[k+3])/2; if(Math.abs(q[k+3]-b[k+3])<.02&&q[k]>b[k])b[k+3]=(q[k]+q[k+3])/2; }); return b; }
 function itemShape(it){ if(it.t==='b'&&LEAFY.test(it.m)&&Math.min(it.b[3]-it.b[0],it.b[4]-it.b[1],it.b[5]-it.b[2])>=20)return {geo:leafyBox(it),tall:it.b[5]>130};
-  var geo=null, tall=false;
+  var geo=null, tall=false; if(it.t==='b'&&it.g==='wall'&&!it.v&&itemShape.walls)it=Object.assign({},it,{b:wallRun(it)});
   if(it.t==='b'){
-    var b=it.g==='wall'&&!it.v&&itemShape.walls?wallRun(it):it.b,w=b[3]-b[0],d=b[4]-b[1],h=b[5]-b[2], r=bevelFor(it,w,d,h);
+    var b=it.b,w=b[3]-b[0],d=b[4]-b[1],h=b[5]-b[2], r=bevelFor(it,w,d,h);
     geo=r>0?new RoundedBoxGeometry(w*S,h*S,d*S,r>=2?3:1,r*S):new T.BoxGeometry(w*S,h*S,d*S);
     geo.translate((b[0]+w/2)*S,(b[2]+h/2)*S,(b[1]+d/2)*S);
     tall=b[5]>130&&it.g!=='ceiling'&&it.g!=='floor';
@@ -1827,7 +1827,7 @@ function itemShape(it){ if(it.t==='b'&&LEAFY.test(it.m)&&Math.min(it.b[3]-it.b[0
     geo=new T.IcosahedronGeometry(it.r*S,it.dt!=null?it.dt:2); geo.scale(1,it.sy||1,1); geo.translate(it.c[0]*S,it.z*S,it.c[1]*S);
   }
   return geo&&{geo:geo,tall:tall}; }
-function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEach(function(p){ delete p._moved; });
+function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEach(function(p){ if(p.gone)p._moved=true; else delete p._moved; });   /* gone: a project stands it as a catalogue piece instead */
   var B={}, wallsGlass=state.wm==='glass';
   var pcAt=[];      // which piece each merged geometry belongs to, so a piece can be moved out of the model as a trial
   var ARCH=archRuns(SCENE.items);
@@ -3447,7 +3447,7 @@ var FDEF={}; FCAT.forEach(function(c){ c[1].forEach(function(d){ var q=d[5]; FDE
 var fSolid=false, furn={}, fObjs={}, fSel=null, fOn=false, fDrag=null, fStore=null, fCanWrite=true, fSaveT=null, fSaving=false, fDirtySave=false, fsolids=[];
 var fbar=document.getElementById('fbar'), fbname=document.getElementById('fbname'), fbinfo=document.getElementById('fbinfo');
 function fList(){ return (furn[LAYOUT]=furn[LAYOUT]||[]); }
-function fDim(p){ var D=FDEF[p.t]; return {w:p.w||D.w,d:p.d||D.d,h:D.h,n:D.n,m:D.m||'box',y:D.y||0,o:D.o===0?0:1,mat:D.mat}; }
+function fDim(p){ var D=FDEF[p.t]; return {w:p.w||D.w,d:p.d||D.d,h:D.h,n:D.n,m:D.m||'box',y:D.y||0,o:D.o===0?0:1,mat:p.mat||D.mat}; }   // mat: a piece can wear a material of its own
 function fGet(){ return fList().filter(function(q){return q.id===fSel;})[0]; }
 function fBox(w,d,h,y0,mat,x,z){ var r=Math.min(1.5,Math.min(w,d,h)*.3), g=new T.Mesh(FX.bevel&&Math.min(w,d,h)>3?new RoundedBoxGeometry(w*S,h*S,d*S,2,r*S):new T.BoxGeometry(w*S,h*S,d*S),mat);
   g.position.set((x||0)*S,(y0+h/2)*S,(z||0)*S); g.castShadow=true; g.receiveShadow=true; return g; }
@@ -3585,7 +3585,7 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
       var bc=A(fSoft(sw-1.5,15,h-lh-32+4,lh+31,fb,cx,-(hd-bk*.72),{r:6.5,side:1.6})); bc.rotation.x=-.16; }
     if(w>=150){ var c1=Pp(fPillow(46,46,15,fM(seed%2?'cushA':'cushB'),-(hw-ar-24),lh+53,-(hd-bk-13))); c1.rotation.set(-.3,.25,.06); var c2=Pp(fPillow(42,42,14,M.linen,hw-ar-23,lh+51,-(hd-bk-13))); c2.rotation.set(-.32,-.3,-.08); }
     else { var c3=Pp(fPillow(42,32,12,fM(seed%2?'cushB':'cushA'),2,lh+46,-(hd-bk-9))); c3.rotation.x=-.3; } }
-  else if(m==='corner'){ var fc=M.fabric, ch=t==='chaise', sD=95, lh2=9, Lw=95, aw=14; [[-hw+8,-hd+8],[hw-8,-hd+8],[hw-8,-hd+sD-8],[-hw+8,hd-8],[-hw+Lw-8,hd-8]].forEach(function(q){ A(fBox(4,4,lh2,0,M.oakdark,q[0],q[1])); });   /* legs under the L, none in its empty corner */
+  else if(m==='corner'){ var fc=MT(M.fabric), ch=t==='chaise', sD=95, lh2=9, Lw=95, aw=14; [[-hw+8,-hd+8],[hw-8,-hd+8],[hw-8,-hd+sD-8],[-hw+8,hd-8],[-hw+Lw-8,hd-8]].forEach(function(q){ A(fBox(4,4,lh2,0,M.oakdark,q[0],q[1])); });   /* legs under the L, none in its empty corner */
    
     A(fSoft(w-3,sD-3,17,lh2,fc,0,-(hd-sD/2),{r:3})); A(fSoft(Lw-3,d-3,17,lh2,fc,-(hw-Lw/2),0,{r:3})); A(fSoft(w-4,13,h-lh2-9,lh2+3,fc,0,-(hd-7),{r:6})); A(fSoft(aw,sD-2,h*.7-lh2,lh2+1,fc,hw-aw/2,-(hd-sD/2),{r:6,puff:.8}));
     if(!ch)A(fSoft(13,d-3,h-lh2-9,lh2+3,fc,-(hw-7),0,{r:6})); else A(fSoft(aw,sD-2,h*.7-lh2,lh2+1,fc,-(hw-aw/2),-(hd-sD/2),{r:6,puff:.8}));
@@ -3615,8 +3615,9 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
     else if(/^dt|otable/.test(t)){ vase(0,0,h,22,true); bowl(w*.2,2,h,12,M.ceramic); } else if(/^desk/.test(t)){ Pp(fBox(33,23,1.2,h,fM('grey'),-4,6)); var lp=Pp(fBox(33,.9,21,h+1,M.black,-4,-7)); lp.rotation.x=-.25; books(w*.33,-8,h,3,.1); } else if(t==='console'){ vase(-w*.28,0,h,28,true); books(w*.2,0,h,3,.1); } else if(t==='vanityt')vase(w*.32,-6,h,16,true); }
   else if(m==='deskL'){ A(fBox(w,70,3.4,h-3.4,M.oak,0,-(hd-35))).userData.along=1; A(fBox(70,d-70,3.4,h-3.4,M.oak,-(hw-35),35)); [[-hw+6,-hd+6],[hw-6,-hd+6],[hw-6,-hd+64],[-hw+6,hd-6],[-hw+64,hd-6]].forEach(function(q){ A(fLeg(1.9,2.8,h-3.4,M.oak,q[0],q[1])); });
     Pp(fBox(33,23,1.2,h,fM('grey'),10,-hd+38)); var lq=Pp(fBox(33,.9,21,h+1,M.black,10,-hd+25)); lq.rotation.x=-.25; books(-hw+30,hd-40,h,3,.2); }
-  else if(m==='tableR'){ var tr=hw, sc=d/w, tt=fTurn([[0,h-3.4],[tr-2,h-3.4],[tr,h-2],[tr,h-.8],[tr-.8,h],[0,h]],M.oak,0,0,56); tt.scale.z=sc; A(tt); var pr=Math.max(3.5,Math.min(8,hw/8)), br=hw*.5;
-    var ped=fTurn([[0,0],[br,0],[br,1.4],[br*.8,2.4],[pr*1.15,Math.min(12,h*.3)],[pr,h*.55],[pr*1.5,h-3.4],[0,h-3.4]],M.oak,0,0,40); ped.scale.z=sc; A(ped);
+  else if(m==='tableR'){ var tr=hw, sc=d/w, tt=fTurn([[0,h-3.4],[tr-2,h-3.4],[tr,h-2],[tr,h-.8],[tr-.8,h],[0,h]],MT(M.oak),0,0,56); tt.scale.z=sc; A(tt); var pr=Math.max(3.5,Math.min(8,hw/8)), br=hw*.5;
+    var ped=fTurn(D.mat?[[0,0],[tr*.44,0],[tr*.44,h-3.4],[0,h-3.4]]:[[0,0],[br,0],[br,1.4],[br*.8,2.4],[pr*1.15,Math.min(12,h*.3)],[pr,h*.55],[pr*1.5,h-3.4],[0,h-3.4]],M.oak,0,0,40);   /* a stone top stands on an oak drum */
+     ped.scale.z=sc; A(ped);
     if(t==='coffeeR'){ books(-14,6,h,3,.3); bowl(16,-8,h,10); } else if(t==='side')vase(0,0,h,18,true); else if(/^dtR/.test(t))vase(0,0,h,24,true);
     else if(t==='btable'){ bowl(-7,-5,h,14,M.ceramic); [[-12,-7,0],[-4,-10,0],[-5,-1,0],[-11,0,1],[-7,-5,6]].forEach(function(q){ var f=new T.Mesh(new T.SphereGeometry(3.9*S,18,14),fM(q[2]===1?'lime':'orange')); f.position.set(q[0]*S,(h+6.6+(q[2]>1?q[2]:0))*S,q[1]*S); f.castShadow=true; Pp(f); });   // breakfast: fruit in a bowl and two cups
       [[17,-16],[15,15]].forEach(function(q){ Pp(fTurn([[0,h+.2],[7,h+.2],[7.6,h+1.2],[0,h+.9]],M.ceramic,q[0],q[1])); Pp(fTurn([[0,h+1],[2.6,h+1],[3.9,h+4],[4,h+7],[3.6,h+7],[3.4,h+3],[0,h+2]],M.ceramic,q[0],q[1])); }); } }
@@ -4166,6 +4167,8 @@ furn=JSON.parse(JSON.stringify(ALL.furnish||{}));   // the <@v111>pieces saved i
 try{ var fl=JSON.parse(localStorage.getItem('<@v112>apt3d</@v112>-furnish')||'null'); if(fl&&typeof fl==='object'&&!Array.isArray(fl))Object.keys(fl).forEach(function(L){ if(Array.isArray(fl[L]))furn[L]=fl[L]; }); }catch(e){}
 (function(){ var seen={}; try{ seen=JSON.parse(localStorage.getItem('<@v112>apt3d</@v112>-fseed')||'{}')||{}; }catch(e){} var ch=false;   // a copy made on the plan page starts with its plan's furniture, as a copy made here does
   CPS.forEach(function(c){ if(seen[c.id])return; seen[c.id]=1; ch=true; if(!(furn[c.id]&&furn[c.id].length)&&furn[c.from]&&furn[c.from].length)furn[c.id]=JSON.parse(JSON.stringify(furn[c.from])); });
+  (ALL.refurn||[]).forEach(function(L){ var own=function(q){ return String(q.id).indexOf(L+'-')===0; }; if(!furn[L]||!furn[L].some(own))furn[L]=JSON.parse(JSON.stringify(ALL.furnish[L]));   // a plan whose drawn furniture has become pieces: copies made before keep theirs
+    CPS.forEach(function(c){ if(c.from!==L||seen[c.id+'+'])return; seen[c.id+'+']=1; ch=true; if(!(furn[c.id]||[]).some(own))furn[c.id]=(furn[c.id]||[]).concat(JSON.parse(JSON.stringify(ALL.furnish[L]))); }); });
   if(ch)try{ localStorage.setItem('<@v112>apt3d</@v112>-fseed',JSON.stringify(seen)); localStorage.setItem('<@v112>apt3d</@v112>-furnish',JSON.stringify(furn)); }catch(e){} })();
 fSync();
 if(window.claude&&window.claude.use){
