@@ -185,7 +185,7 @@ def room(x, y, name, rect=None, dims=None, note=None):
         dims = dims or f'{(x1 - x0) / 100:.2f} × {(y1 - y0) / 100:.2f}'
     rec('room', name=name, at=(x, y), rect=rect, dims=dims)
     if rect:
-        s += text(x, y + 26, dims, 'rdim')
+        s += text(x, y + 26, dims, 'rdim', f' data-b="{f(x0)} {f(y0)} {f(x1)} {f(y1)}"')   # the room's own size, so a page can find its name a clearer spot
         s += text(x, y + 50, f'{(x1 - x0) * (y1 - y0) / 1e4:.1f} m²', 'ra')
     elif dims:
         s += text(x, y + 26, dims, 'rdim')
@@ -561,7 +561,7 @@ def clear_labels(body, layout):
             continue
         x0, y0, x1, y1 = r['rect']
         lx, ly = r['label']
-        m = re.search(r'<text x="%s" y="%s" class="rl">.*?</text>(<text [^>]*class="rdim">.*?</text>)?(<text [^>]*class="ra">.*?</text>)?' % (re.escape(f(lx)), re.escape(f(ly))), body)
+        m = re.search(r'<text x="%s" y="%s" class="rl">.*?</text>(<text [^>]*class="rdim"[^>]*>.*?</text>)?(<text [^>]*class="ra">.*?</text>)?' % (re.escape(f(lx)), re.escape(f(ly))), body)
         if not m:
             continue
         half = max(len(r['name']) * 15, 11 * 10) / 2 + 4
