@@ -168,6 +168,13 @@ When the owner asks for this (or anything like it), go through these steps in or
   the `geo=null` line of `itemShape`; ends finish inside crossing walls). The example's photographs are taken with `msaa=0`: the test browser's software
   smoothing leaks lines through walls. A placed piece may wear another material (`p.mat`), a drawn piece may be replaced (`gone`), and `refurn` in the scene
   gives older copies their furniture once. On the plan page a design's edit bar stands under the drawing, a copy's over it.
+- **The eighth review's lessons** (25 Dec 2026):
+  - **Not-a-number pixels.** Sheen fabric seen edge-on gave a broken surface direction, and the bloom spread that one pixel into white haze or a black
+    room. The guard is in `T.ShaderChunk.bumpmap_pars_fragment` and `opaque_fragment` in `viewer.html`: keep it when three.js is updated.
+  - **Phones take real photographs** (`up1` in `studioRenders`): one upright 1080 x 1440 a room, the wide one cut from it; the timing test still falls back to plain.
+  - **A bed that rolls out** (`bedOut`): `phSpotFor` scores how much of it shows (`outSeen`), holds the camera at 152 and looks 14 degrees down (`eye`, `lo` on the spot).
+  - **The dining wall**: a table 150 long or more gets a pair of prints on the wall beside it and a single one round the corner. Only pieces in the same room block a print.
+  - `rdim` texts on a plan carry `data-b`, the room's own box, so a page can move its name.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
