@@ -1312,7 +1312,7 @@ def scene():
     st = json.load(open(os.path.join(HERE, 'styles.json'), encoding='utf-8'))
     sid = lambda S, t: 's-%s-%s' % (S['id'], t)
     sc['fin'] = [dict({k: v for k, v in f.items()}, id=sid(S, f['t'])) for S in st['styles'] for f in S['fin']]
-    sc['styles'] = [{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'fl': S['fl'], 'fin': {f['t']: sid(S, f['t']) for f in S['fin']}} for S in st['styles']]
+    sc['styles'] = [{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'fl': S['fl'], 'fin': {f['t']: sid(S, f['t']) for f in S['fin']}, 'acc': S.get('acc')} for S in st['styles']]
     if apartment.BRIEF:
         import brief
         sc['style'] = apartment.BRIEF.get('style') or st['default']

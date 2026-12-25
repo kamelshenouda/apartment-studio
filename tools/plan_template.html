@@ -155,10 +155,10 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
       <div class="ctl">Furniture <span class="seg" data-k="furn"><button type="button" data-v="all" aria-pressed="true">Shown</button><button type="button" data-v="none" aria-pressed="false">Hidden</button></span></div>
       <div class="ctl" title="Width × length of each room, in metres">Room sizes <span class="seg" data-k="sizes"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Off</button></span></div>
       <div class="ctl" title="Each room’s floor area, in m²">Floor areas <span class="seg" data-k="area"><button type="button" data-v="on" aria-pressed="false">On</button><button type="button" data-v="off" aria-pressed="true">Off</button></span></div>
-      <div class="ctl" title="The measuring lines along the walls">Measuring lines <span class="seg" data-k="dims"><button type="button" data-v="on" aria-pressed="true">On</button><button type="button" data-v="off" aria-pressed="false">Off</button></span></div>
+      <div class="ctl" title="The measuring lines along the walls">Measuring lines <span class="seg" data-k="dims"><button type="button" data-v="on" aria-pressed="false">On</button><button type="button" data-v="off" aria-pressed="true">Off</button></span></div>
       <div class="ctl">Zoom <span class="seg" data-k="zoom"><button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="2" aria-pressed="false">2×</button><button type="button" data-v="3" aria-pressed="false">3×</button></span></div>
     </div>
-    <div class="stage" id="stage" data-zoom="1" data-furn="all">{{PLAN}}</div>
+    <div class="stage no-dims" id="stage" data-zoom="1" data-furn="all">{{PLAN}}</div>
   </section>
   <p class="hint">All sizes are in metres, measured inside the walls. To move furniture or walls, use <b>Edit</b> above the plan or the <a href="3d.html">3D</a>. <a href="#sun">When does the sun come in? ↓</a></p>
 

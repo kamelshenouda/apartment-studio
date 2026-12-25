@@ -536,9 +536,59 @@ def placed_furniture(layout):
               f'<title>{c["name"]} · {f(w)} × {f(d)} cm</title>{placed_symbol(p["t"], w, d)}</g>')
     return f'<g class="furn">{s}</g>' if s else ''
 
+def placed_boxes(layout):
+    """Where the placed pieces stand, as (x0, y0, x1, y1); rugs and paving are left out, a name reads well on them."""
+    fj = os.path.join(ROOT, 'furnish.json')
+    pieces = (json.load(open(fj)).get(layout) or {}).get('pieces', []) if os.path.exists(fj) else []
+    out = []
+    for p in pieces:
+        c = CATALOGUE.get(p.get('t'))
+        if not c or str(p['t']).startswith(('rug', 'terr', 'playmat')):
+            continue
+        hw, hd, a = (p.get('w') or c['w']) / 2, (p.get('d') or c['d']) / 2, math.radians(p.get('r', 0))
+        ex, ey = abs(hw * math.cos(a)) + abs(hd * math.sin(a)), abs(hw * math.sin(a)) + abs(hd * math.cos(a))
+        out.append((p['x'] - ex, p['y'] - ey, p['x'] + ex, p['y'] + ey))
+    return out
+
+
+def clear_labels(body, layout):
+    """Each room's name (with its size under it) moves to the clearest spot in the room, off the furniture."""
+    boxes = placed_boxes(layout)
+    if not boxes:
+        return body
+    for r in apartment.A['plan']:
+        if r.get('k') != 'room' or not r.get('rect') or not r.get('label'):
+            continue
+        x0, y0, x1, y1 = r['rect']
+        lx, ly = r['label']
+        m = re.search(r'<text x="%s" y="%s" class="rl">.*?</text>(<text [^>]*class="rdim">.*?</text>)?(<text [^>]*class="ra">.*?</text>)?' % (re.escape(f(lx)), re.escape(f(ly))), body)
+        if not m:
+            continue
+        half = max(len(r['name']) * 15, 11 * 10) / 2 + 4
+        near = [b for b in boxes if b[0] < x1 and b[2] > x0 and b[1] < y1 and b[3] > y0]
+
+        def cost(x, y):   # the furniture covered (cm2), then how far the name has moved
+            a = (x - half, y - 22, x + half, y + 34)
+            over = sum(max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])) for b in near)
+            return over + math.hypot(x - lx, y - ly) * 1.5
+
+        spots = [(lx, ly)]
+        nx, ny = int((x1 - x0 - 2 * half - 8) // 10), int((y1 - y0 - 70) // 10)
+        for i in range(max(0, nx) + 1):
+            for j in range(max(0, ny) + 1):
+                spots.append((x0 + 4 + half + i * 10 if nx > 0 else (x0 + x1) / 2, y0 + 30 + j * 10))
+        x, y = min(spots, key=lambda q: cost(*q))
+        if (x, y) == (lx, ly):
+            continue
+        moved = re.sub(r'<text x="[^"]*" y="([^"]*)"', lambda t: f'<text x="{f(x)}" y="{f(float(t.group(1)) - ly + y)}"', m.group(0))
+        body = body[:m.start()] + moved + body[m.end():]
+    return body
+
+
 def with_placed(body, layout):
     """The placed pieces go under the room names, so the names stay readable."""
     pf = placed_furniture(layout)
+    body = clear_labels(body, layout)
     i = body.find('<g class="labels">')
     return body[:i] + pf + body[i:] if i >= 0 else body + pf
 
