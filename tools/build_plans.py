@@ -589,6 +589,9 @@ def with_placed(body, layout):
     """The placed pieces go under the room names, so the names stay readable."""
     pf = placed_furniture(layout)
     body = clear_labels(body, layout)
+    for r in apartment.A['plan']:          # each name knows its room's width, so a phone can shorten it to fit (fit() in the page)
+        if r.get('k') == 'room' and r.get('rect'):
+            body = re.sub(r'class="rl">(?=%s<)' % re.escape(htmlmod.escape(r['name'], quote=False)), 'class="rl" data-r="%s %s">' % (f(r['rect'][0]), f(r['rect'][2])), body, count=1)
     i = body.find('<g class="labels">')
     return body[:i] + pf + body[i:] if i >= 0 else body + pf
 

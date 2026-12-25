@@ -519,7 +519,9 @@ footer .credits{font-size:12px}
 @media (max-width:640px){ .work:has(#qcard:not([hidden])) .stagehead{display:none} .work:has(#qcard:not([hidden])) .frame:not(.full) iframe{height:36vh;height:36svh}
   .work:has(#qcard:not([hidden])) .stage:not(:has(.frame.full)){position:sticky;top:69px;z-index:3;background:var(--paper);box-shadow:0 0 0 16px var(--paper);clip-path:inset(-16px 0 0 0)} }
 .rvacts .btn.primary{background:#fff;border-color:#fff;color:#14120f}
-.done.busy .doneacts,.done.busy .share,.done.busy .keepline,.done.busy .decided{display:none!important}   /* while the rooms are photographed: the pictures alone */
+.shots .more{display:none} .told{display:grid;gap:8px} .told div{font:400 14px/1.45 var(--font);color:var(--ink)} .told b{display:block;font:500 12.5px/1.4 var(--font);color:var(--muted)}
+#checkline .btn{display:inline;padding:0;border:0;background:none;box-shadow:none;min-height:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.done.busy .doneacts,.done.busy .told,.done.busy #checkline,.done.busy .share,.done.busy .keepline,.done.busy .decided{display:none!important}   /* while the rooms are photographed: the pictures alone */
 .veil.lived{background-size:cover;background-position:center} .veil.lived .board{visibility:hidden}
 .dev{position:absolute;inset:0;z-index:3;background:#d9d3c8 center/cover;overflow:hidden} .dev[hidden]{display:none} .dev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .dev img:not([src]){display:none}
 .dev p{position:absolute;left:16px;bottom:16px;margin:0;padding:9px 14px;border-radius:999px;background:rgba(18,22,30,.72);color:#fff;font:500 14px var(--font);font-variant-numeric:tabular-nums}
@@ -594,14 +596,16 @@ footer .credits{font-size:12px}
         <div class="q">Your design is ready</div>
         <p class="why" id="donesub">Walk through it in 3D. Every room is furnished for you and photographed here.</p>
         <div class="shotsay" id="shotsay" role="status" aria-live="polite" hidden></div>
-        <button type="button" class="btn" id="revealbtn" hidden>See your home full screen</button>
+        <div class="told" id="told" hidden></div>
         <div class="shots" id="shots" hidden></div>
-        <div class="doneacts"><button type="button" class="btn primary" id="sharebtn">Share link</button>
+        <button type="button" class="btn" id="revealbtn" hidden>See the photographs full screen</button>
+        <div class="doneacts"><button type="button" class="btn primary" id="sharebtn">Share your home</button><button type="button" class="btn" id="walkbtn">Walk through it</button>
           <button type="button" class="btn" id="againbtn">Change an answer</button><details class="dl"><summary class="btn">Download</summary><div class="dlmenu"><button type="button" id="zipbtn"><b>Your home's website</b><span>Every page and photo in one file. Open it on any computer, or put it online.</span></button><button type="button" id="jsonbtn"><b>The plan as data</b><span>A file your architect or another design tool can read</span></button></div></details></div>
         <div class="share" id="sharebox"><p class="hint" id="sharehint">Anyone with the link can walk through your 3D, see the plan and the home page. Your drawing file stays on this device.</p><div class="sharelink" id="sharelink" hidden><input type="text" readonly id="shareurl" aria-label="Your link"><button type="button" class="btn" id="sharecopy">Copy</button></div></div>
         <p class="keepline" id="keepline" hidden><span id="keepsay"></span> <button type="button" class="btn ghost" id="keepbtn">Keep it in your account</button></p>
         <details class="decided" open><summary>What we designed for you, and why</summary><div class="story" id="story"></div>
           <div class="storyai" id="storyai" hidden><button type="button" class="btn" id="storybtn">Tell it as a short story</button><p class="hint" id="storyhint">Claude writes about 100 words from the lines above, for your home page. Only these lines are sent (with your room names and city); your drawing stays here.</p><p class="storytext" id="storytext" hidden></p></div></details>
+        <p class="hint" id="checkline" hidden>Your drawing doesn’t say which way each door swings or how high each window sits, so the studio used the usual ones. <button type="button" class="btn ghost" id="checkbtn">Check the doors and windows</button></p>
       </div>
     </div>
   </section>
@@ -923,7 +927,7 @@ footer .credits{font-size:12px}
   // ---------- 3 · the questions: one at a time, by choices, asked only when they matter
   var QI=0, QS=[];
   function brief(){ return A.brief; }
-  function questions(){ var B=brief(), R=rooms(), list=[];
+  function questions(all){ var B=brief(), R=rooms(), list=[];
     list.push({id:'where',q:'Where is your apartment?',why:'For the real sun through your windows, at every hour of the year.',kind:'city'});
     R.filter(function(r){ return !kindOf(r.orig); }).slice(0,4).forEach(function(r){ list.push({id:'name:'+r.orig,q:'What is the room called “'+r.orig+'”?',why:r.area.toFixed(1)+' m², '+(r.w/100).toFixed(2)+' × '+(r.d/100).toFixed(2)+' m. The drawing does not say what it is: the likeliest come first, or type it.',
       opts:roomGuess(r.area), roomType:true,
@@ -933,14 +937,15 @@ footer .credits{font-size:12px}
     list.push({id:'household',q:'Who lives here?',why:'It decides who sleeps where, and how each room is furnished.',opts:ch('household'),key:'household'});
     if(B.household==='family'||B.household==='extended'){ list.push({id:'kids',q:'How many children?',opts:ch('kids'),key:'kids'}); list.push({id:'ages',q:'How old are they?',why:'Pick every age that applies.',multi:9,opts:ch('ages'),key:'ages'}); }
     list.push({id:'work',q:'Does anyone work from home?',why:'So a desk gets a quiet spot with daylight.',opts:ch('work'),key:'work'});
+    if(R.filter(function(r){ return /^(master|bed|kids|nursery|office)$/.test(kindOf(r.name)||''); }).length>1)list.push({id:'roles',q:'Who sleeps where?',why:'Suggested from your answers. Tap to change any room.',kind:'roles'});
     list.push({id:'cook',q:'How do you cook?',why:'It sets the size of your kitchen and its worktops.',opts:ch('cook'),key:'cook'});
     list.push({id:'guests',q:'How often do you have people over?',why:'It decides how many people your living and dining rooms seat.',opts:ch('guests'),key:'guests'});
     list.push({id:'priorities',q:'What matters most at home?',why:'Pick up to three.',multi:3,count:1,opts:ch('priorities'),key:'priorities'});
     list.push({id:'style',q:'Which style feels like home?',why:'The same living room in each. Tap one to see it on your own home.',kind:'style'});
-    var im=(draft&&draft['import'])||{}; if((im.assumed||[]).length||(im.warnings||[]).length)list.push({id:'check',q:'Do the doors and windows look right?',kind:'check'});
+    if((all||A.changing)&&guesses())list.push({id:'check',q:'Do the doors and windows look right?',kind:'check'});
     list.push({id:'layout',q:'Which layout suits you?',why:'A few changes to the walls that suit your answers. Each one is checked: every room keeps a door, daylight and a usable size. Tap one to see it in 3D, or keep the plan as drawn.',kind:'layout'});
-    if(R.filter(function(r){ return /^(master|bed|kids|nursery|office)$/.test(kindOf(r.name)||''); }).length>1)list.push({id:'roles',q:'Who sleeps where?',why:'Suggested from your answers. Tap to change any room.',kind:'roles'});
     return list; }
+  function guesses(){ var im=(draft&&draft['import'])||{}; return (im.assumed||[]).length+(im.warnings||[]).length; }   // what the drawing didn't say. Asked for on the done card, not on the way there
   // what an unnamed room may be: every type the studio furnishes, with the words people use for it
   var ROOMT=[['Master bedroom','main bedroom, parents, master suite'],['Bedroom','sleeping room'],['Kids’ room','children, child, boys, girls, kids bedroom'],['Nursery','baby room'],
     ['Guest room','guest bedroom, visitors'],['Nanny’s room','maid, helper, staff'],['Living room','lounge, sitting, salon'],['Reception','salon, majlis, formal living'],['Family room','tv room, den, hangout'],
@@ -1053,7 +1058,7 @@ footer .credits{font-size:12px}
     var was=LASTP||{roles:{},sets:{}}, P=briefFor3d(), nx=QS[QI], names=Object.keys(P.roles||{}), only=names.filter(function(n){ return P.roles[n]!==was.roles[n]||(P.sets||{})[n]!==(was.sets||{})[n]; }); if(P.garden!==was.garden)only.push('g'); LASTP=P;
     if(nx&&/^(sun|compass|city|layout|check)$/.test(nx.kind||''))return tell3d({studio:'answer',plan:P,only:only,see:'overview'});
     var see=seeOf(k,P); if(!see){ INROOM&&home3d(); return lookNext(nx,900); }
-    INROOM=true; ask3d({studio:'answer',plan:P,only:only,see:see,want:WANT[k]},'answered').then(function(d){ if(!d)return; var t=''; try{ var pl=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(roomsR()),JSON.stringify(brief()),JSON.stringify(d.pieces))), nm=(rooms().filter(function(r){ return inFrame(r)===see; })[0]||{name:see}).name, b=(pl.because||[]).filter(function(x){ return x.room===nm; }), hit={kids:/child/,work:/work/,cook:/cook/,guests:/friends|visits|Guests|host/,priorities:/asked|want/}[k==='ages'?'kids':k]; b=b.filter(function(x){ return !hit||hit.test(x.you); })[0]; if(!b&&k==='priorities'){ b=(pl.because||[]).filter(function(x){ return hit.test(x.you); })[0]; if(b)nm='Done for that'; } t=b?nm+': '+b.did.charAt(0).toLowerCase()+b.did.slice(1):pl.why[nm]?nm+': '+pl.why[nm]:nm; }catch(e){} sayCap(t); lookNext(nx,6000); }); }
+    INROOM=true; ask3d({studio:'answer',plan:P,only:only,see:see,want:WANT[k]},'answered').then(function(d){ if(!d)return; var t=''; try{ var pl=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(roomsR()),JSON.stringify(brief()),JSON.stringify(d.pieces))), nm=(rooms().filter(function(r){ return inFrame(r)===see; })[0]||{name:see}).name, b=(pl.because||[]).filter(function(x){ return x.room===nm; }), hit={kids:/child/,work:/work/,cook:/cook/,guests:/friends|visits|Guests|host/,priorities:/asked|want/}[k==='ages'?'kids':k]; b=b.filter(function(x){ return !hit||hit.test(x.you); })[0]; if(!b&&k==='priorities'){ b=(pl.because||[]).filter(function(x){ return hit.test(x.you); })[0]; if(b)nm='Done for that'; } t=b?capt(nm,b.did):pl.why[nm]?capt(nm,pl.why[nm]):nm; }catch(e){} sayCap(t); lookNext(nx,6000); }); }
   function home3d(){ INROOM=false; tell3d({studio:'view',v:'overview'}); sayCap(''); }
   function sayCap(t){ var c=$('saycap'), old=$('seecap'); if(old)old.remove(); if(t&&!WIDE.matches&&!$('qcard').hidden){ var n=document.createElement('p'); n.id='seecap'; n.className='seeup'; n.setAttribute('role','status'); n.textContent=t+'.'; $('qcard').prepend(n); clearTimeout(sayCap.t); sayCap.t=setTimeout(function(){ n.remove(); },9000); return; }   /* a phone has no room on the picture: it reads just under it */ if(!t){ c.classList.remove('on'); return; } c.textContent=t+'.'; c.classList.add('on'); clearTimeout(sayCap.t); sayCap.t=setTimeout(function(){ c.classList.remove('on'); },9000); }
   function cityUI(body){ var w=document.createElement('div'); w.className='city'; w.innerHTML='<input type="search" id="cityin" autocomplete="off" placeholder="Start typing your city" aria-label="Your city"><div class="sug" id="sug" hidden></div>'; body.appendChild(w);
@@ -1112,6 +1117,7 @@ footer .credits{font-size:12px}
     var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Check them on the plan'; b.style.marginTop='10px'; b.addEventListener('click',function(){ var f=$('checkframe'); $('checkdlg').showModal(); f.removeAttribute('srcdoc'); requestAnimationFrame(function(){ f.srcdoc=checkHTML||''; }); });   /* Safari: fill the frame once its dialog is open */ body.appendChild(b); }
   $('checkclose').addEventListener('click',function(){ $('checkdlg').close(); });
   window.addEventListener('message',function(e){ if(e.source!==$('checkframe').contentWindow||!e.data||!e.data.checkDraft)return; draft=e.data.checkDraft; });
+  function capt(nm,x){ var l=x.toLowerCase(), n=nm.toLowerCase(); return l.indexOf(n)>-1||/^(the|a) .*\broom\b/.test(l)&&l.length<40?x.charAt(0).toUpperCase()+x.slice(1)+'.':nm+': '+x.charAt(0).toLowerCase()+x.slice(1)+'.'; }   // the room's name once, never twice
   // ---------- 4 · the design, built from the answers
   var LOOKED='';
   async function finish(){ sunpath(false); sayCap(''); INROOM=false; LASTP=null; A.changing=false; await syncLayout(); LOOKED=await lastLook(); $('qcard').hidden=true; flow('design'); $('eyeb').textContent='Your design'; $('log').textContent='';
@@ -1136,7 +1142,7 @@ footer .credits{font-size:12px}
               py.FS.writeFile('/app/site/renders/'+n+'.jpg',u); delete PICS['renders/'+n+'.jpg']; idx.push({file:'renders/'+n+'.jpg',name:d.name,view:d.k,kind:d.kind,hour:d.hour}); });
             py.globals.get('write_text')('/app/site/renders/renders.json',JSON.stringify(idx,null,1));
             var r=step('build_site.py',[],{APT_VENDOR:'skip'}); if(r.ok)site.index=py.FS.readFile('/app/site/index.html',{encoding:'utf8'});
-            A.photos=idx.length; sy.textContent='Your home page opens with these '+idx.length+' photographs.'; SHOTS=shots; (function(k){ [].forEach.call(box.children,function(f){ f.classList.toggle('lead',f.dataset.k===k); }); })(leadShot().k); $('revealbtn').hidden=false; reveal(); }
+            A.photos=idx.length; sy.hidden=true; SHOTS=shots; (function(k){ var n=0; [].forEach.call(box.children,function(f){ f.classList.toggle('lead',f.dataset.k===k); f.classList.toggle('more',f.dataset.k!==k&&++n>3); }); })(leadShot().k); $('revealbtn').hidden=false; $('revealbtn').textContent=shots.length>4?'See all '+shots.length+' photographs, full screen':'See the photographs, full screen'; reveal(); }
           else sy.textContent='The photographs could not be taken in this browser; the 3D and the plan are ready.'; }
         catch(e){ sy.textContent='The photographs could not be saved: '+(e&&e.message||e); }
         ok(shots); }
@@ -1168,7 +1174,7 @@ footer .credits{font-size:12px}
   $('rvshare').addEventListener('click',function(){ $('reveal').close(); $('sharebox').scrollIntoView({block:'center'}); $('sharebtn').click(); });
   function homeOf(f){ var g=rooms().length, out=f.rooms-g; return out>0?'Every room and the garden furnished':f.rooms>=g?'Every room furnished':f.rooms+' of '+g+' rooms furnished'; }   // counted as the plan's own heading counts them
   function doneSum(n){ var B=brief()||{}, o=((CH&&CH.household)||[]).filter(function(x){ return x[0]===B.household; })[0], S=(STYLES||[]).filter(function(q){ return q.id===B.style; })[0], f=A.furnished;
-    var hl=o?(o[0]==='solo'?'you':o[1].charAt(0).toLowerCase()+o[1].slice(1)):'', t=(o?'For '+hl+(S?', in '+S.n:'')+'. ':S?'In '+S.n+'. ':'')+(f?homeOf(f):'Every room furnished')+(n?' and '+n+' photographs taken':'')+'. Walk through it in 3D, or share it.'; return t; }
+    var hl=o?(o[0]==='solo'?'you':o[1].charAt(0).toLowerCase()+o[1].slice(1)):'', t=(o?'For '+hl+(S?', in '+S.n:'')+'. ':S?'In '+S.n+'. ':'')+(f?homeOf(f):'Every room furnished')+(n?', and '+n+' photographs taken':'')+'.'; return t; }
   function showDone(){ var c=$('donecard'), st=$('story'); actsTo('done'); if(typeof keepUpdate==='function')keepUpdate(); $('sharedcard').hidden=true; c.hidden=false; c.scrollTop=0; $('sharelink').hidden=true; $('sharehint').textContent='Anyone with the link can walk through your 3D, see the plan and the home page. Your drawing file stays on this device.';   // a link made before a change would show the old design
     st.innerHTML=''; LINES=[]; var plan=null; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(roomsR()),JSON.stringify(brief()),JSON.stringify((A.furnished&&A.furnished.pieces)||[]))); if(plan.because&&plan.because.length)plan.summary=[]; }catch(e){}
     var S=(STYLES||[]).filter(function(q){ return q.id===brief().style; })[0];
@@ -1180,6 +1186,8 @@ footer .credits{font-size:12px}
     if(S)line(S.n,S.blurb); if(A.layout&&A.layout.what)line(A.layout.name,A.layout.what.join(' ')); if(A.setup.place)line('The sun',A.setup.place+', at every hour of the year');
     ((plan&&plan.because)||[]).forEach(function(q){ line(q.you,q.did+(q.did.toLowerCase().indexOf(q.room.toLowerCase())<0?', in '+q.room:'')); });
     ((plan&&plan.summary)||[]).forEach(function(s){ var i=s.indexOf(': '); line(s.slice(0,i),s.slice(i+2)); });
+    (function(T,L){ T.innerHTML=''; T.hidden=!L.length; L.slice(0,3).forEach(function(q){ var d=document.createElement('div'), b=document.createElement('b'); b.textContent=q.you; d.appendChild(b); d.appendChild(document.createTextNode(q.did+(q.did.toLowerCase().indexOf(q.room.toLowerCase())<0&&!/garden|unit|wardrobe/.test(q.did)?', in '+q.room:''))); T.appendChild(d); }); })($('told'),(plan&&plan.because)||[]);   // three things that came from her answers, beside the pictures
+    $('checkline').hidden=!guesses();
     var gs=Object.keys(A.guess||{}).filter(function(n){ return !(A.rename&&A.rename[n]); });
     if(gs.length)line('Guessed from their size',gs.map(function(n){ return n+' as '+A.guess[n].replace(/ \d+$/,'').toLowerCase(); }).join(', ')+'. Change an answer to name them.');
     if(A.furnished)line('Furnished',homeOf(A.furnished).replace(/ furnished$/,'')+', '+A.furnished.pieces.length+' pieces at their real size');
@@ -1203,6 +1211,8 @@ footer .credits{font-size:12px}
     i.addEventListener('keydown',function(e){ if(e.key==='Enter')end(true); if(e.key==='Escape')end(false); }); i.addEventListener('blur',function(){ end(true); }); });
   $('askarch').addEventListener('click',function(){ var b=this, m='Hello, could you please send me the floor plan of my apartment as a DWG or DXF file, or as a PDF exported straight from your CAD program (not a scan)? The plan with walls, doors, windows, room names and dimensions is enough. Thank you!'; function said(t){ b.textContent=t; setTimeout(function(){ b.textContent='Copy a message for your architect'; },3500); } try{ navigator.clipboard.writeText(m).then(function(){ said('Copied. Paste it to your architect'); },function(){ window.prompt('Copy this message',m); }); }catch(e){ window.prompt('Copy this message',m); } });
   $('againbtn').addEventListener('click',function(){ changeList(); });
+  $('checkbtn').addEventListener('click',function(){ changeList(); A.changing=true; QS.some(function(q,i){ if(q.id==='check'){ QI=i; showQ(); return true; } }); });
+  $('walkbtn').addEventListener('click',function(){ var far=view!=='3d', k=(SHOTS.length&&leadShot()||{}).k; if(far)preview('3d'); if(!WIDE.matches)document.querySelector('.frame').scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(function(){ try{ $('siteframe').contentWindow.postMessage({studio:'view',v:k&&k!=='overview'?k.replace(/t$/,''):'door'},'*'); }catch(e){} },far?2500:60); });
   function qTotal(){ var B=brief()||{}; return QS.length+(B.household==null&&QS.some(function(q){ return q.id==='household'; })?2:0); }   // the two questions about children are counted until we know: the end never moves away
   function curAns(q){ var B=brief()||{}; function lab(k,v){ var o=((CH&&CH[k])||[]).filter(function(o){ return o[0]==v; })[0]; return o?o[1]:''; }
     if(q.id==='where')return A.setup.place||'Not answered'; if(q.id==='facing')return A.setup.sunAns||(A.setup.facing!=null?'Set by compass':'Not answered');
@@ -1210,7 +1220,7 @@ footer .credits{font-size:12px}
     if(q.id==='layout')return A.layout?A.layout.name:'As drawn'; if(q.id==='roles')return 'As suggested'; if(q.id==='check')return 'As read from the drawing';
     if(q.id.indexOf('name:')===0)return (A.rename&&A.rename[q.id.slice(5)])||'Not named yet';
     if(q.key){ var v=B[q.key]; if(v==null||(v.length===0))return 'Not answered'; return Array.isArray(v)?v.map(function(x){ return lab(q.key,x); }).join(', '):lab(q.key,v); } return ''; }
-  function changeList(){ QS=questions(); var c=$('qcard'); $('donecard').hidden=true; flow('home'); sunpath(false); c.hidden=false; c.innerHTML='';   // straight to the one answer she wants to change
+  function changeList(){ QS=questions(true); var c=$('qcard'); $('donecard').hidden=true; flow('home'); sunpath(false); c.hidden=false; c.innerHTML='';   // straight to the one answer she wants to change
     var h=document.createElement('div'); h.className='q'; h.textContent='Which answer would you like to change?'; c.appendChild(h);
     var p=document.createElement('p'); p.className='why'; p.textContent='Pick one. The rest stay as they are, and your design updates when you are done.'; c.appendChild(p);
     var top=document.createElement('button'); top.type='button'; top.className='btn ghost'; top.textContent='Keep my design as it is'; top.addEventListener('click',function(){ c.hidden=true; flow('design'); $('donecard').hidden=false; }); c.appendChild(top);
@@ -1235,7 +1245,7 @@ footer .credits{font-size:12px}
   $('sharebtn').addEventListener('click',async function(){ var b=this, h=$('sharehint'); b.disabled=true;
     try{ var X=JSON.parse(py.FS.readFile('/app/apartment.json',{encoding:'utf8'})), F=null; delete X['import']; try{ F=JSON.parse(py.FS.readFile('/app/furnish.json',{encoding:'utf8'})); }catch(e){}
       var url=location.href.split('#')[0].replace(/\?.*$/,'')+'#d='+await pack({v:1,apartment:X,furnish:F,saves:shareSaves()});
-      $('shareurl').value=url; var copied=false; try{ await navigator.clipboard.writeText(url); copied=true; }catch(e){} $('sharelink').hidden=copied; if(copied){ b.textContent='Link copied ✓'; clearTimeout(b._t); b._t=setTimeout(function(){ b.textContent='Share link'; },2500); }
+      $('shareurl').value=url; var copied=false; try{ await navigator.clipboard.writeText(url); copied=true; }catch(e){} $('sharelink').hidden=copied; if(copied){ b.textContent='Link copied ✓'; clearTimeout(b._t); b._t=setTimeout(function(){ b.textContent='Share your home'; },2500); }
       if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){ try{ await navigator.share({title:X.name||'My apartment',url:url}); }catch(e){} }
       h.textContent=copied?'Paste it into WhatsApp, an email or anywhere. Whoever opens it sees this design; nothing is stored on any server.':'Copy the link below and send it. Whoever opens it sees this design; nothing is stored on any server.';
     }catch(e){ h.textContent='The link could not be made in this browser: '+(e&&e.message||e); } b.disabled=false; });
@@ -1261,7 +1271,7 @@ footer .credits{font-size:12px}
     building=false; renShow(); }
   $('sharedzip').addEventListener('click',function(){ $('zipbtn').click(); });
   var ACTS=$('donecard').querySelector('.doneacts'), SBOX=$('sharebox');   // Share and Download: on the design card, or on a design reopened from her account
-  function actsTo(w){ var c=w==='done'?$('donecard'):$('sharedcard'), at=w==='done'?c.querySelector('.decided'):c.querySelector('.row'); c.insertBefore(ACTS,at); c.insertBefore(SBOX,at);
+  function actsTo(w){ var c=w==='done'?$('donecard'):$('sharedcard'), at=w==='done'?$('told'):c.querySelector('.row'); $('walkbtn').hidden=w!=='done'; c.insertBefore(ACTS,at); c.insertBefore(SBOX,at);
     $('sharedcard').querySelector('.row').hidden=w!=='done'; $('sharednew').hidden=w==='done'; }
   if(/^#d=/.test(location.hash))openShared(location.hash.slice(3));
   // ---------- accounts (Supabase: Google or an email link). Each design, with all her changes, is kept in her account

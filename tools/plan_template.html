@@ -197,8 +197,15 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
     if(k==='zoom'){ var cx=(stage.scrollLeft+stage.clientWidth/2)/Math.max(1,stage.scrollWidth), cy=(stage.scrollTop+stage.clientHeight/2)/Math.max(1,stage.scrollHeight); stage.dataset.zoom=v; requestAnimationFrame(function(){ stage.scrollLeft=cx*stage.scrollWidth-stage.clientWidth/2; stage.scrollTop=cy*stage.scrollHeight-stage.clientHeight/2; fit(); }); }   // zoom in where she is looking, not the top corner
     try{ localStorage.setItem('plan-'+k,v); }catch(e){}
   }
-  function fit(){ var sv=stage.querySelector('svg'); if(!sv||!sv.viewBox||!sv.viewBox.baseVal)return; var k=sv.getBoundingClientRect().width/sv.viewBox.baseVal.width; if(!k)return; stage.style.setProperty('--lk',Math.max(1,12.5/(21*k)).toFixed(3));   // room names about 12.5 px on screen at least
-    var L=[].slice.call(sv.querySelectorAll('.rl')).filter(function(t){ return t.getClientRects().length; }); L.forEach(function(t){ t.style.fontSize=''; });   // two names that would touch: both a little smaller
+  function fit(){ var sv=stage.querySelector('svg'); if(!sv||!sv.viewBox||!sv.viewBox.baseVal)return; var k=sv.getBoundingClientRect().width/sv.viewBox.baseVal.width; if(!k)return; stage.style.setProperty('--lk',Math.max(1,12.5/(21*k)).toFixed(3));
+    var L=[].slice.call(sv.querySelectorAll('.rl')).filter(function(t){ return t.getClientRects().length; }); L.forEach(function(t){ t.style.fontSize=''; });
+    [].forEach.call(sv.querySelectorAll('.rl[data-r]'),function(t){ var r=t.getAttribute('data-r').split(' '), a=+r[0]+10, b=+r[1]-10, nx=t.nextElementSibling, full=t.dataset.n||(t.dataset.n=t.textContent), x0=t.dataset.x||(t.dataset.x=t.getAttribute('x')), w;
+      t.textContent=full; t.style.fontSize=''; w=t.getBBox().width;
+      if(w>b-a){ t.textContent=full.replace(/bedroom/i,function(q){ return /^bedroom$/i.test(full)||/^bedroom\s/i.test(full)?q.slice(0,3):''; }).replace(/bathroom/i,function(q){ return q.slice(0,4); }).replace(/\s*room$/i,'').trim()||full; w=t.getBBox().width; }   // Master, Bed 2, Bath: the short name, then smaller letters
+      if(w>b-a){ t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*(b-a)/w)+'px'; w=b-a; }
+      var x=Math.max(a+w/2,Math.min(b-w/2,+x0)); t.setAttribute('x',x); if(nx&&/rdim|ra/.test(nx.getAttribute('class')||''))nx.setAttribute('x',x); });
+      // room names about 12.5 px on screen at least
+    // two names that would touch: both a little smaller
     for(var n=0;n<6;n++){ var B=L.map(function(t){ return t.getBoundingClientRect(); }), hit={}; B.forEach(function(a,i){ B.forEach(function(b,j){ if(j>i&&a.left<b.right+5&&b.left<a.right+5&&a.top<b.bottom&&b.top<a.bottom)hit[i]=hit[j]=1; }); });
       var H=Object.keys(hit); if(!H.length)break; H.forEach(function(i){ L[i].style.fontSize=(parseFloat(getComputedStyle(L[i]).fontSize)*.93).toFixed(2)+'px'; }); } }
   addEventListener('resize',fit); setTimeout(fit,50);
