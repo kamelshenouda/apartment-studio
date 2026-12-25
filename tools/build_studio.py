@@ -58,7 +58,8 @@ def looks(now):
                    + ''.join(f'<i style="background:{c}"></i>' for c in q['swatch'][:3]) + f'</span>{html.escape(q["n"])}</button>' for i, q in enumerate(S))
     return ('  <section class="looks rise" aria-labelledby="looksh"><div class="lookstop"><h2 id="looksh">The same room, six ways</h2>'
             f'<p id="lookb">{html.escape(S[0]["blurb"])}</p></div>\n    <div class="lookpic"><img id="lookimg" src="studio/styles/{S[0]["id"]}.jpg" alt="The sample living room, {html.escape(S[0]["n"])}" width="1200" height="800" loading="lazy"></div>\n'
-            f'    <div class="lookt" role="group" aria-label="Style">{tabs}</div>\n  </section>\n')
+            f'    <div class="lookt" role="group" aria-label="Style">{tabs}</div>\n'
+            '    <div class="lookend"><b>Your home next.</b><button type="button" class="btn primary" data-go="file">Choose your floor plan</button><button type="button" class="btn ghost" data-go="samplebtn">Try the sample plan</button></div>\n  </section>\n')
 
 
 LEGAL = {
