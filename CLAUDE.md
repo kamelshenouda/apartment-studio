@@ -149,6 +149,12 @@ When the owner asks for this (or anything like it), go through these steps in or
   `looks`: the same room in the six styles, from the style cards' pictures (`tools/studio/styles`, 1200 x 800).
 - **Links and lists**: a link to a view another layout hasn't got goes to the same room (`viewHere`). Outside Claude, "Send to Claude" reads "List my changes"
   (`sendWords`). `.plans[data-wide]` lets a project give its layout buttons two columns.
+- **Open spaces and scale in the importers** (25 Dec 2026): names that share one open space each get their own part of it
+  (`share_open_spaces` in `dxf_import.py`: straight cuts where the space is narrowest); a corridor named inside an open room is the way through it,
+  Revit's "Redundant Room" is dropped, and a kitchen's part over 28 m² gives the rest a room of its own (`kitchen_rest`, usually the living room).
+  In a PDF, five or more dimensions that agree with each other beat the title block's scale. Private real drawings make the best tests: never commit them here.
+- **Photographs use the whole canvas**: `SHOOTING` makes `resize` ignore the studio's floating card, else rooms are framed off-centre.
+- **When the work starts**, every section of the front page but `#work` is hidden (a new section needs nothing more).
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

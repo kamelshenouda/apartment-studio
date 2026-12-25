@@ -323,6 +323,130 @@ def rnd(v):
     return int(v) if v == int(v) else v
 
 
+CIRCULATION = re.compile(r'\b(corridor|hall|hallway|lobby|passage|circulation|entry|entrance|foyer)\b', re.I)
+
+
+def cut_open_space(mask, labels):
+    """Split one open space between the names written in it: straight cuts, each where the space is narrowest between two
+    names (a wall's end, a change of width), else about halfway. mask: the space's cells; labels: [(x, y)].
+    Returns one [x0, y0, x1, y1] for each label, in order (None where its part came out empty)."""
+    def box(m):
+        ys, xs = np.nonzero(m)
+        return [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1] if len(xs) else None
+
+    def go(m, ids):
+        if len(ids) == 1:
+            x, y = labels[ids[0]]
+            parts, _ = ndimage.label(m)                 # only the piece the name stands in
+            n = parts[int(y), int(x)]
+            return {ids[0]: box(parts == n) if n else box(m)}
+        best = None
+        for ax in (0, 1):                               # 0: a cut across x; 1: a cut across y
+            along = m.sum(axis=ax)                      # how much of the space each line crosses
+            order = sorted(ids, key=lambda i: labels[i][ax])
+            for k in range(1, len(order)):
+                a, b = labels[order[k - 1]][ax], labels[order[k]][ax]
+                if b - a < 60:
+                    continue
+                lo, hi = int(a + .2 * (b - a)), int(b - .2 * (b - a))
+                pos = np.arange(lo, hi + 1)
+                pos = pos[along[lo:hi + 1] > 0]
+                if not len(pos):
+                    continue
+                cost = along[pos] + .25 * np.abs(pos - (a + b) / 2) - .2 * (b - a)   # short lines first, then the wider gap, then the middle
+                j = int(np.argmin(cost))
+                if best is None or cost[j] < best[0]:
+                    best = (float(cost[j]), ax, int(pos[j]), order[:k], order[k:])
+        if best is None:                                # the names stand on top of each other
+            return {i: box(m) for i in ids}
+        _, ax, at, first, second = best
+        one, two = m.copy(), m.copy()
+        if ax == 0:
+            one[:, at:] = False; two[:, :at] = False
+        else:
+            one[at:, :] = False; two[:at, :] = False
+        return {**go(one, first), **go(two, second)}
+    got = go(mask, list(range(len(labels))))
+    return [got[i] for i in range(len(labels))]
+
+
+def free_room_name(rooms):
+    """The next free name for a space the drawing leaves unnamed: Room A, Room B..."""
+    used = {r['name'] for r in rooms}
+    return next(nm for nm in ('Room ' + chr(65 + i) for i in range(26)) if nm not in used)
+
+
+def kitchen_rest(mask, group):
+    """In an open space, a kitchen's part over 28 m² holds more than a kitchen: cut off what lies beyond it, where the
+    space is narrowest 3 to 5.5 m from the kitchen's end. Shrinks the kitchen's rect; returns the rest's, or None."""
+    for r in group:
+        x0, y0, x1, y1 = r['rect']
+        if not re.search(r'kitchen', r['name'], re.I) or (x1 - x0) * (y1 - y0) < 280000 or max(x1 - x0, y1 - y0) < 650:
+            continue
+        ax = 0 if x1 - x0 >= y1 - y0 else 1
+        a, b, at = (x0, x1, r['label'][0]) if ax == 0 else (y0, y1, r['label'][1])
+        low = at - a <= b - at                          # the end the kitchen's name is nearer to
+        pos = np.arange(a + 300, a + 550) if low else np.arange(b - 549, b - 299)
+        pos = pos[(pos > a + 250) & (pos < b - 250) & (pos > at + 40 if low else pos < at - 40)]
+        if not len(pos):
+            continue
+        along = mask[y0:y1, x0:x1].sum(axis=ax)
+        cost = along[pos - a] + .1 * np.abs(pos - (a + 350 if low else b - 350))
+        c = int(pos[int(np.argmin(cost))])
+        parts = []
+        for lo, hi in ((a, c), (c, b)):
+            m = np.zeros_like(mask); sl = (slice(y0, y1), slice(lo, hi)) if ax == 0 else (slice(lo, hi), slice(x0, x1))
+            m[sl] = mask[sl]; ys, xs = np.nonzero(m)
+            parts.append([int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1])
+        keep, rest = parts if low else parts[::-1]
+        if (rest[2] - rest[0]) * (rest[3] - rest[1]) >= 100000:
+            r['rect'] = keep
+            return rest
+    return None
+
+
+def share_open_spaces(rooms, lab, report):
+    """Names that share one open space (a kitchen open to the living room) each get their own part of it, so its area is
+    counted once and every part can be furnished. Changes `rooms` in place."""
+    spaces = {}
+    for r in rooms:
+        if r['rect']:
+            spaces.setdefault(r['space'], []).append(r)
+    for n, group in spaces.items():
+        # "Redundant Room" is what Revit writes when a room is placed twice: never a name
+        for r in [r for r in group if re.fullmatch(r'redundant room', r['name'], re.I)]:
+            if len(group) > 1:
+                group.remove(r); rooms.remove(r)
+        seen = {}
+        for r in list(group):                           # the same name written twice in one space is one room
+            if r['name'].lower() in seen:
+                group.remove(r); rooms.remove(r)
+            seen[r['name'].lower()] = 1
+        if len(group) < 2:
+            continue
+        mask = lab == n
+        rects = cut_open_space(mask, [r['label'] for r in group])
+        # a corridor written in the middle of an open room is the way through it, not a room: the others share its part
+        wide = [r for r, q in zip(group, rects) if CIRCULATION.search(r['name']) and (q is None or min(q[2] - q[0], q[3] - q[1]) > 220)]
+        if wide and len(wide) < len(group):
+            for r in wide:
+                group.remove(r); rooms.remove(r)
+                report['assumed'].append(f'"{r["name"]}" is written inside a larger open space and was read as the way through it, not as a room.')
+            rects = cut_open_space(mask, [r['label'] for r in group]) if len(group) > 1 else [r['rect'] for r in group]
+        for r, q in zip(group, rects):
+            r['rect'] = q or r['rect']
+        rest = kitchen_rest(mask, group)
+        if rest:
+            rooms.append({'name': free_room_name(rooms), 'label': [rnd((rest[0] + rest[2]) / 2), rnd((rest[1] + rest[3]) / 2)], 'rect': rest, 'space': n, 'unnamed': True})
+            report['assumed'].append(f'The kitchen opens to a further {(rest[2] - rest[0]) * (rest[3] - rest[1]) / 1e4:.1f} m² with no name of its own; it is called {rooms[-1]["name"]} for now.')
+        if len(group) > 1:
+            report['assumed'].append(' and '.join(r['name'] for r in group) + ' share one open space (no wall or door between them); '
+                                     'the line between them was put where the space is narrowest, or halfway.')
+    for r in [r for r in rooms if re.fullmatch(r'redundant room', r['name'], re.I)]:
+        if not r['rect']:
+            rooms.remove(r)
+
+
 def import_dxf(path, units=None, layers=None, site=None, plan=None):
     doc = ezdxf.readfile(path)
     msp = doc.modelspace()
@@ -700,14 +824,13 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
             ys, xs = np.nonzero(lab == n)
             if n not in edge:
                 rect = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
-            else:
+            elif not re.fullmatch(r'redundant room', nice, re.I):
                 report['warnings'].append(f'"{nice}" is not closed off by walls, doors or windows; it has no size.')
         rooms.append({'name': nice, 'label': [rnd(x), rnd(y)], 'rect': rect, 'space': int(lab[yi, xi]) if 0 <= xi < W and 0 <= yi < H else 0})
     # an enclosed space the drawing gives no name (1.5 m² or more: smaller ones are shafts and cupboards) is still a room:
     # it is called Room A, Room B..., and the studio asks what it is
     used = {r['space'] for r in rooms if r['rect']}
     cnt = np.bincount(lab[~block].ravel()) if lab.size else []
-    unnamed = 0
     for n in range(1, len(cnt)):
         if n in edge or n in used or cnt[n] < 15000:
             continue
@@ -715,17 +838,10 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
         rect = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
         if cnt[n] < .55 * (rect[2] - rect[0]) * (rect[3] - rect[1]):
             continue                                            # not a room's shape (a gap around something, a ring)
-        nm = 'Room ' + chr(65 + unnamed); unnamed += 1
+        nm = free_room_name(rooms)
         rooms.append({'name': nm, 'label': [rnd(float(xs.mean())), rnd(float(ys.mean()))], 'rect': rect, 'space': n, 'unnamed': True})
         report['warnings'].append(f'A space of {cnt[n] / 1e4:.1f} m² has no name on the drawing; it is called {nm} for now.')
-    shared = {}
-    for r in rooms:
-        if r['rect']:
-            shared.setdefault(r['space'], []).append(r['name'])
-    for names in shared.values():
-        if len(names) > 1:
-            report['warnings'].append(' and '.join(names) + ' share one open space (no wall or door between them); '
-                                      'each is given the size of the whole space. Say where the line between them is.')
+    share_open_spaces(rooms, lab, report)
 
     # exterior openings: the side of each window that the outside reaches
     outside = np.isin(lab, list(edge))               # the spaces the drawing's edge reaches
