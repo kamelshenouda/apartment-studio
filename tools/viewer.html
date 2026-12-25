@@ -3201,9 +3201,10 @@ function panelCover(){                       // how much of the left of the view
   if(appEl.classList.contains('hidepanel')||appEl.classList.contains('pefull')||getComputedStyle(panelEl).position!=='absolute')return 0;
   return panelEl.offsetWidth+24;
 }
+var SHOOTING=false;                         // while photographs are taken the picture has the whole canvas: nothing floats over it
 function resize(){
   layRead(); if(typeof labelEls!=='undefined'&&labelEls&&labelEls.length)lblMeasure();
-  var w=stage.clientWidth,h=Math.max(stage.clientHeight,1),off=panelCover(),rin=Math.min(window.APT_RIN||0,w*.45); VW=w+off+rin;
+  var w=stage.clientWidth,h=Math.max(stage.clientHeight,1),off=SHOOTING?0:panelCover(),rin=SHOOTING?0:Math.min(window.APT_RIN||0,w*.45); VW=w+off+rin;
   renderer.setSize(w,h,false); composer.setPixelRatio(DPR); composer.setSize(w,h); camera.aspect=VW/h;
   if(off||rin)camera.setViewOffset(VW,h,rin,0,w,h); else camera.clearViewOffset();   // centre the view in the free space (left of a card the studio floats on the right)
   if(mode==='eye')setEyeFov(); else camera.updateProjectionMatrix();
@@ -6503,6 +6504,7 @@ function studioRenders(o){
   document.documentElement.classList.add('clean');
   if((o.doors||'closed')!==state.d&&state.d!=='none'){ setKey('d',o.doors||'closed',true); applyState(); }   // doors shut, as a photographer would have them: no leaf across the frame
   DPR_MAX=Math.min(3,Math.max(was.dpr,W/Math.max(1,innerWidth),H/Math.max(1,innerHeight)));
+  SHOOTING=true; resize();
   var i=0; draw(true);   // the sharper frame now, so the canvas has its size before the first picture
   function shot(){ var no=NORTH&&NORTH.visible; if(no)NORTH.visible=false; draw(true); if(no)NORTH.visible=true; return grab(); }
   function grab(){ var s=renderer.domElement, sw=s.width, sh=s.height, cw=sw, ch=sw*H/W; if(ch>sh){ ch=sh; cw=sh*W/H; }
@@ -6523,7 +6525,7 @@ function studioRenders(o){
     finally{ W=w0; H=h0; PHOTO=f0; } }
   function stand(q,down){ controls.target.copy(camera.position).add(new T.Vector3(q.f.x,down?-Math.tan(5*Math.PI/180):0,q.f.z).normalize().multiplyScalar(.05)); }
   function next(){
-    if(i>=list.length){ phModel(false); if(LAWN){ scene.remove(LAWN); LAWN.geometry.dispose(); LAWN.dispose(); LAWN=null; } PHOTO=null; camera.fov=was.fov; camera.updateProjectionMatrix(); DPR_MAX=was.dpr; HQ_KEYS.forEach(function(k){ hqSet(k,!!was.hq[k],true); }); hqUI();
+    if(i>=list.length){ SHOOTING=false; resize(); phModel(false); if(LAWN){ scene.remove(LAWN); LAWN.geometry.dispose(); LAWN.dispose(); LAWN=null; } PHOTO=null; camera.fov=was.fov; camera.updateProjectionMatrix(); DPR_MAX=was.dpr; HQ_KEYS.forEach(function(k){ hqSet(k,!!was.hq[k],true); }); hqUI();
       if(!was.clean)document.documentElement.classList.remove('clean'); if(state.d!==was.d){ setKey('d',was.d,true); applyState(); } if(was.st){ setKey('st',was.st,true); applyState(); fSync(); } setKey('cut',was.cut,true); setKey('wm',was.wm,true); applyState(); setHour(was.h); goto('overview'); dirty=true;
       window.parent.postMessage({studio:'rendered',n:list.length},'*'); return; }
     phModel(false); var v=list[i], sect=v.k==='overview'; if(sect!==(state.cut==='cut'&&state.wm==='solid')){ setKey('cut',sect?'cut':was.cut,true); setKey('wm',sect?'solid':was.wm,true); applyState(); }   // the whole home is photographed as a model: solid walls, cut at 1.25 m
@@ -6883,7 +6885,11 @@ if(anim){camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=nu
 if(SHARE)applyCam(SHARE);
 applyState();
 progress(.94,'Turning the lights on…');
-if(renderer.compileAsync){ try{ await Promise.race([renderer.compileAsync(scene,camera),new Promise(function(r){ setTimeout(r,8000); })]); }catch(e){} }
+// Wait for the shaders without holding the page up. three's own compileAsync never ends if a material is thrown away
+// meanwhile (furniture arriving from the studio does that), so a material without a program counts as ready.
+if(renderer.compile){ try{ var shWait=renderer.compile(scene,camera), shEnd=performance.now()+8000;
+  while(shWait&&shWait.size&&performance.now()<shEnd){ await new Promise(function(r){ setTimeout(r,10); });
+    shWait.forEach(function(m){ var p=renderer.properties.get(m).currentProgram; if(!p||p.isReady())shWait.delete(m); }); } }catch(e){} }
 progress(1,'Ready');
 var ld=document.getElementById('loading'); if(ld){ ld.classList.add('done'); setTimeout(function(){ ld.remove(); },700); }
 window.<@v134>APT_READY</@v134>=true;
