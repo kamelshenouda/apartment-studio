@@ -532,6 +532,7 @@ footer .credits{font-size:12px}
 .rvpics .glow{display:none}
 @media (max-aspect-ratio:3/4){ .reveal{background:#14110e;--ph:66.667vw;--top:max(76px,calc(38vh - var(--ph)*.62))} .rvpics img{inset:var(--top) 0 auto;height:var(--ph);object-fit:cover} .rvpics::after{display:none}
   .rvpics img.glow{display:block;inset:-12vw;width:124vw;height:calc(100% + 24vw);filter:blur(46px) brightness(.42) saturate(1.1)} .rvpics img.glow.on{opacity:.9;animation:none}
+  .reveal.uptall{--ph:min(116.667vw,56svh);--top:0px} .uptall .rvpics img:not(.glow):not(.tall){height:66.667vw;top:calc((var(--ph) - 66.667vw)/2)}
   .rvtext{top:calc(var(--top) + var(--ph) + 22px);grid-template-rows:1fr auto auto;align-items:start;gap:14px} }
 </style>
 </head>
@@ -1127,7 +1128,7 @@ footer .credits{font-size:12px}
     $('devimg').removeAttribute('src'); $('dev').style.backgroundImage=LOOKED?'url('+LOOKED+')':''; $('devsay').textContent='Setting up the lights…'; $('dev').hidden=false; $('donecard').classList.add('busy');   /* while the camera works, each photograph shows as it comes out */
     return new Promise(function(ok){ var t=setTimeout(fin,240000);
       function h(e){ if(e.source!==fr.contentWindow||!e.data)return; var d=e.data; if(d.studio==='rendering'){ clearTimeout(t); t=setTimeout(fin,120000); }   // each picture has its own time
-        if(d.studioReady){ fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000},'*'); return; }
+        if(d.studioReady){ fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000,tall:matchMedia('(max-aspect-ratio:3/4)').matches},'*'); return; }
         if(d.studio==='rendering'){ sy.textContent='Photographing '+(d.name||'a room')+' · '+(d.i+1)+' of '+d.n; $('devsay').textContent=(d.name||'A room').replace(/^./,function(c){ return c.toUpperCase(); })+' · '+(d.i+1)+' of '+d.n; if(!d.url)return; shots.push(d); (function(im){ if(im.src)$('dev').style.backgroundImage='url('+im.src+')'; im.src=d.url; im.classList.remove('in'); void im.offsetWidth; im.classList.add('in'); })($('devimg'));
           var f=document.createElement('figure'), im=new Image(); im.src=d.url; im.alt=d.name; var c=document.createElement('figcaption'); c.textContent=d.name.charAt(0).toUpperCase()+d.name.slice(1); f.appendChild(im); f.appendChild(c); f.dataset.k=d.k; box.appendChild(f); (function(k){ f.addEventListener('click',function(){ if(!furnishing)reveal(k); }); })(d.k); }
         if(d.studio==='rendered')fin(); }
@@ -1156,7 +1157,7 @@ footer .credits{font-size:12px}
     because().forEach(function(b){ var d=by[b.room]; if(!d||used[d.k]===2)return; used[d.k]=2; L.push({d:d,you:b.you,did:b.did,room:b.room}); });
     SHOTS.forEach(function(d){ if(used[d.k])return; L.push({d:d,you:'',did:d.k==='overview'?'The whole home, from above':d.k==='garden'?'The garden':d.name.charAt(0).toUpperCase()+d.name.slice(1),room:''}); });
     RV.s=L; RV.i=0; if(at)L.some(function(q,i){ if(q.d.k===at&&(i||at===lead.k)){ RV.i=i; return true; } });
-    var box=$('rvpics'); box.innerHTML=''; L.forEach(function(q){ [1,0].forEach(function(g){ var im=new Image(); im.alt=''; im.src=q.d.url; if(g)im.className='glow'; box.appendChild(im); }); }); $('rvdots').innerHTML=L.map(function(){ return '<i></i>'; }).join('');
+    var box=$('rvpics'); box.innerHTML=''; L.forEach(function(q){ [1,0].forEach(function(g){ var im=new Image(), up=q.d.tall&&matchMedia('(max-aspect-ratio:3/4)').matches; im.alt=''; im.src=up?q.d.tall:q.d.url; im.className=g?'glow':up?'tall':''; box.appendChild(im); }); }); $('reveal').classList.toggle('uptall',!!box.querySelector('.tall')); $('rvdots').innerHTML=L.map(function(){ return '<i></i>'; }).join('');
     RV.play=!at&&!matchMedia('(prefers-reduced-motion: reduce)').matches; if(!$('reveal').open)$('reveal').showModal(); rvShow(); $('rvwalk').focus({preventScroll:true}); }
   function rvShow(){ var q=RV.s[RV.i]; clearTimeout(RV.t); [].forEach.call($('rvpics').children,function(m,i){ m.classList.toggle('on',(i>>1)===RV.i); }); [].forEach.call($('rvdots').children,function(m,i){ m.classList.toggle('on',i===RV.i); });
     $('rvyou').textContent=q.you; $('rvyou').hidden=!q.you; $('rvdid').textContent=q.did; $('rvroom').textContent=q.room; $('rvroom').hidden=!q.room; var s=$('rvsay'); s.classList.remove('rvin'); void s.offsetWidth; s.classList.add('rvin');
