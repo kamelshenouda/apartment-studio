@@ -800,7 +800,7 @@ footer .credits{font-size:12px}
     if(ext==='dwg')dwgLoad().catch(function(){});
     clearTimeout(cloudT); cloudKey=null; guest=false; upload=f; $('fname').textContent=f.name+' · '+mbs(f.size);
     var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
-    $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
+    [].forEach.call($('work').parentNode.children,function(q){ if(q.tagName==='SECTION')q.hidden=q!==$('work'); }); flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); this.value=''; });
   // a photo or another file instead of the drawing: say what it is, what to ask for, and offer a way on
   var ARCHMSG='Hello, could you send me the floor plan of my apartment as a DWG file (or a PDF exported straight from AutoCAD or Revit, not scanned)? I would like to see it in 3D. Thank you.';
@@ -1233,7 +1233,7 @@ footer .credits{font-size:12px}
   function shareSaves(){ var o={}, n=0; Object.keys(STORE).forEach(function(k){ if(/^apt3d-(copies|trials|plan|furnish|fin)$|^apt3d-trial2-/.test(k)){ o[k]=STORE[k]; n++; } }); return n?o:null; }   // her copies and changes go with the link
   async function openShared(code){ var D; try{ D=await unpack(code); }catch(e){ D=null; } return openDesign(D,false); }
   async function openDesign(D,mine,here){ guest=!mine; $('sharedcard').hidden=true;
-    $('start').hidden=true; $('how').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('design'); window.scrollTo(0,0);
+    [].forEach.call($('work').parentNode.children,function(q){ if(q.tagName==='SECTION')q.hidden=q!==$('work'); }); flow('design'); window.scrollTo(0,0);
     $('stepn').textContent=''; $('eyeb').textContent=mine?'Your design':'A shared design'; $('hname').textContent='Opening the design…'; $('veil').hidden=false;
     if(!D||D.v!==1||!D.apartment||!Array.isArray(D.apartment.plan)){ fail('This link is not complete: ask for it again, and copy all of it.'); return; }
     var X=D.apartment; A.name=X.name||'A shared design'; tips(true); storeOpen(X.plan); if(mine&&cloudKey)STKEY=cloudKey; if(D.saves&&typeof D.saves==='object'){ Object.keys(D.saves).forEach(function(k){ if((mine||!(k in STORE))&&typeof D.saves[k]==='string')STORE[k]=D.saves[k]; }); storeSave(); }   // from her account, its saves are hers; from a link, hers on this device stay
