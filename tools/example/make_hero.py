@@ -5,7 +5,7 @@
 
 Needs Pillow, numpy and Playwright. Writes tools/example/renders/hero-line.jpg and hero-plan.jpg.
 """
-import asyncio, io, os
+import asyncio, io, json, os
 import numpy as np
 from PIL import Image, ImageFilter
 from playwright.async_api import async_playwright
@@ -30,22 +30,29 @@ def line_drawing(src):
     return Image.fromarray((paper + (ink - paper) * k[..., None]).astype(np.uint8))
 
 
+EYE = (46, 824, .8638, -.5039)      # where the living room's photograph was taken from and which way (the 3D's spot for room0, printed with it)
+
+
 async def plan():
+    """The sample plan on the photograph's own frame, with the living room lit and an eye where the camera stood."""
     async with async_playwright() as p:
         kw = {'executable_path': '/opt/pw-browsers/chromium'} if os.path.exists('/opt/pw-browsers/chromium') else {}
         b = await p.chromium.launch(**kw)
-        pg = await b.new_page(viewport={'width': 1200, 'height': 900}, device_scale_factor=2, color_scheme='light')
+        pg = await b.new_page(viewport={'width': 1500, 'height': 1000}, color_scheme='light')
         await pg.goto('file://' + os.path.join(ROOT, 'site', 'example', 'plan.html'))
         await pg.wait_for_timeout(800)
-        png = await pg.locator('#stage svg, .stage svg').first.screenshot()
+        box = next(r['box'] for r in json.load(open(os.path.join(ROOT, 'apartment.json')))['plan'] if r.get('k') == 'zone')     # the living room is the plan's first zone
+        await pg.evaluate("""([e, r]) => { const s = document.querySelector('svg.plan'), N = 'http://www.w3.org/2000/svg';
+          const add = (t, a) => { const n = document.createElementNS(N, t); for (const k in a) n.setAttribute(k, a[k]); s.appendChild(n); return n; };
+          s.querySelectorAll('.rdim,.dims,.scale,.north').forEach(n => n.style.display = 'none');
+          add('rect', {x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1], fill: '#1E6FE0', opacity: .13});
+          const a = Math.atan2(e[3], e[2]), L = 330, h = 38 * Math.PI / 180, q = d => (e[0] + L * Math.cos(a + d)) + ' ' + (e[1] + L * Math.sin(a + d));
+          add('path', {d: `M${e[0]} ${e[1]}L${q(-h)}A${L} ${L} 0 0 1 ${q(h)}Z`, fill: '#1E6FE0', opacity: .2});
+          add('circle', {cx: e[0], cy: e[1], r: 26, fill: '#1E6FE0', stroke: '#fff', 'stroke-width': 7}); add('circle', {cx: e[0], cy: e[1], r: 8, fill: '#fff'});
+          s.setAttribute('viewBox', '-830 -40 2100 1400'); s.style.cssText = 'position:fixed;inset:0;width:1500px;height:1000px;max-height:none;z-index:99999;background:#F6F9FD'; document.body.appendChild(s); }""", [EYE, box])
+        png = await pg.screenshot()
         await b.close()
-    im = Image.open(io.BytesIO(png)).convert('RGB')
-    a = np.asarray(im).astype(int)                              # the home and its garden only, not the scale bar and compass
-    busy = np.abs(a - a[4, 4]).max(2) > 12
-    ys, xs = np.flatnonzero(busy.mean(1) > .2), np.flatnonzero(busy[busy.mean(1) > .2].mean(0) > .1)
-    im = im.crop((xs[0] - 14, ys[0] - 14, xs[-1] + 14, ys[-1] + 14))
-    im.thumbnail((560, 560), Image.LANCZOS)
-    return im
+    return Image.open(io.BytesIO(png)).convert('RGB')
 
 
 if __name__ == '__main__':

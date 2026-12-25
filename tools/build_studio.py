@@ -53,7 +53,7 @@ def looks(now):
     """The same living room in each of the studio's styles (the pictures of the style question, tools/studio/styles)."""
     import html
     S = json.load(open(os.path.join(HERE, 'styles.json')))['styles']
-    S.sort(key=lambda q: q['id'] != now)
+    S.sort(key=lambda q: (q['id'] == now, q['id'] != 'modern-classic'))     # opens on the one furthest from the picture at the top of the page, which is the example's own style
     tabs = ''.join(f'<button type="button" data-s="{q["id"]}" data-b="{html.escape(q["blurb"])}" aria-pressed="{"true" if i == 0 else "false"}"><span class="sw" aria-hidden="true">'
                    + ''.join(f'<i style="background:{c}"></i>' for c in q['swatch'][:3]) + f'</span>{html.escape(q["n"])}</button>' for i, q in enumerate(S))
     return ('  <section class="looks rise" aria-labelledby="looksh"><div class="lookstop"><h2 id="looksh">The same room, six ways</h2>'
