@@ -200,6 +200,16 @@ When the owner asks for this (or anything like it), go through these steps in or
     Going on always sends the chosen layout to the 3D again.
   - **A skipped question** moves the camera on too. A family without a number of children is taken as two, and the studio says so.
   - **Names in the 2D editor** stand off the furniture (`peNameAt`) and hold still while something is dragged.
+- **The twelfth review's lessons** (25 Dec 2026):
+  - **Guests who stay** always get a place to sleep: a room of their own, else the living room's sofa becomes a `sofabed` (`pfSleep`, from `brief.plan()['sleep']`), and the brief says which.
+  - **Taking a wall out** raises two warnings in the 2D editor: `eng` (a structural engineer has to confirm it) and `hung` (pieces whose wall is gone, with "Fit the kitchen again" as a
+    fix). `eng` stays out of the studio's own layout options, which say it on their cards.
+  - **The change list** (`peText`) names only what changed against the plan the copy came from (`pePack` gives furniture its `changes`).
+  - **Evening in the walk**: `pieceLamps` puts a hidden light at every lamp piece, rebuilt only when furniture changes (`PLDIRTY`); the fixed pool lends its lights to the nearest. `EVE` is the warm fill.
+  - **Shared links and saved designs** take quick plain pictures when they open (`sharedPics`), so their home page has every room; `?picwait=` lengthens the wait in tests.
+  - **Calmer 3D**: the sun's path shows only with the Light tools open, or when the studio asks (`SPASK`); the Furnish tab opens with two buttons and the rest come with "Change the furniture" (`.fon`).
+  - **The 2D editor on a phone**: undo and redo stay at the top right, the tools fade where there are more, and the overall width stands outside the garden.
+  - **Plain pictures** tilt by the spot's own `lo`, as photographs do. Bathrooms and kitchens may use a wider lens (80 to 90 degrees).
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
