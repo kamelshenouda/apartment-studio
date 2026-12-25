@@ -6587,7 +6587,7 @@ function phShoot(o,done){
       for(i=0;i<px.length;i+=4)q.push([px[i]*.3+px[i+1]*.59+px[i+2]*.11,px[i],px[i+1],px[i+2]]); return q.sort(function(a,b){ return a[0]-b[0]; }); }
     var L=look(fin.texture), SN=indoor?look(PH.sunL.texture):null; sm.dispose();
     var md=L[Math.floor(L.length*.5)][0]||.2, hi=L[Math.floor(L.length*.8)][0]||.4, ex=Math.max(.05,Math.min(60,Math.min((o.key||.56)/md,1.15/hi))), R=0, Gg=0, B=0; L.slice(Math.floor(L.length*.1),Math.floor(L.length*.85)).forEach(function(q){ var l=q[0]||1; R+=q[1]/l; Gg+=q[2]/l; B+=q[3]/l; });
-    if(tr)ex=Math.max(.05,Math.min(60,Math.min((o.key||(indoor?.56:.38))/md,(indoor?1.05:1.1)/hi)));   // a room is far darker than the day outside: a photographer holds the window back, so the garden keeps its greens
+    if(tr)ex=Math.max(.05,Math.min(60,Math.min((o.key||(indoor?.56:.42))/md,(indoor?1.05:1.2)/hi)));   // a room is far darker than the day outside: a photographer holds the window back, so the garden keeps its greens
     if(SN){ var lit=SN.filter(function(q){ return q[0]>SN[SN.length-1][0]*.08; }), top=lit.length?lit[Math.floor(lit.length*.85)][0]*ex:0; if(top>1.7)PH.sunk(Math.max(.12,1.7/top)); }   // a floor in full sun is many times brighter than its room: brought near enough to keep its rug and its boards
     var wb=indoor?(tr?.62:.7):0, a=(R+Gg+B)/3||1, wr=Math.pow(a*1.075/(R||1),wb), wg=Math.pow(a/(Gg||1),wb), wbl=Math.pow(a*.91/(B||1),wb);
     if(!indoor&&mode==='eye')PH.sum=fin=PH.hold(new T.Vector3(1,1,1),8.5);   // out of doors, only what is far off is a little soft
@@ -6704,7 +6704,7 @@ function studioRenders(o){
         if(v.k==='garden'&&SCENE.garden&&SCENE.garden.length>2){   // from the garden's far corner, across it and back at the home
           var G=SCENE.garden, gx=0, gy=0; G.forEach(function(q){ gx+=q[0]; gy+=q[1]; }); gx/=G.length; gy/=G.length; var bq=null, bd=-1;
           G.forEach(function(q){ var L=Math.hypot(gx-q[0],gy-q[1])||1, f=Math.min(.6,90/L), x=q[0]+(gx-q[0])*f, y=q[1]+(gy-q[1])*f, dd=Math.hypot(x-CX,y-CY); if(dd>bd){ bd=dd; bq=[x,y]; } });
-          var gp=P(bq[0],bq[1],0), aim=P(gx*.55+CX*.45,gy*.55+CY*.45,0); p.x=gp.x; p.z=gp.z; d.set(aim.x-p.x,0,aim.z-p.z).normalize(); var gs=!plain&&!o.keep&&phGardenSpot(W/H,o.lens||70,phSolids()); if(gs){ p.x=gs.x*S; p.z=gs.y*S; d.set(gs.f[0],0,gs.f[1]); PH_SPOT=gs; }
+          var gp=P(bq[0],bq[1],0), aim=P(gx*.55+CX*.45,gy*.55+CY*.45,0); p.x=gp.x; p.z=gp.z; d.set(aim.x-p.x,0,aim.z-p.z).normalize(); var gs=!plain&&!o.keep&&phGardenSpot(W/H,o.lens||70,phSolids()); if(gs){ p.x=gs.x*S; p.z=gs.y*S; d.set(gs.f[0],0,gs.f[1]); }
           if(!plain){ var bh=null; for(var hh=8;hh<=17.5;hh+=.5){ var sg=phSunDir(hh); if(sg.el<16)continue; var fc=0; phWindows().forEach(function(w){ if(w.n.dot(d)>.2)fc=Math.max(fc,-sg.d.dot(w.n)); }); var sv=Math.min(fc,.6)-Math.abs(sg.el-32)*.006; if(!bh||sv>bh.s)bh={s:sv,h:hh}; } if(bh)v.h=bh.h; } }   // when the sun is on the side of the home you see
         p.y=(o.eye||(v.k==='garden'?150:130))*S; if(plain)d.y=-Math.tan((o.tilt!=null?o.tilt:5)*Math.PI/180); d.normalize();   // held level, so walls stand upright: the lens is slid down instead (o.shift)
         controls.target.copy(p).addScaledVector(d,.05);
@@ -6733,7 +6733,7 @@ function studioRenders(o){
       take();
       function mirrored(){ var L=[]; fList().forEach(function(p){ var o=fObjs[p.id]; if(o&&o.visible)o.traverse(function(m){ if(m.isMesh&&m.userData.look)L.push(m.material); }); }); return L; }
       function take(){ var mir=mirrored(); if(mir.length&&mode==='eye'&&!v.mir){ v.mir=1; try{ phShoot({rm:v.rm||null,n:6},function(){ if(PH_LAST&&PH_LAST.ex)mir.forEach(function(m){ m.envMapIntensity=.42/PH_LAST.ex; }); take(); }); return; }catch(e){ PH=null; } }   // a mirror's picture of its room, as bright as the room will be
-        try{ phShoot({rm:v.rm||null,n:o.n||phN,spp:o.spp,ms:o.ms||(LOWEND?6000:undefined),min:LOWEND?20:0,shift:mode==='eye'?-Math.tan((v.spot?v.spot.lo:5)*Math.PI/180)/Math.tan(camera.fov*Math.PI/360):0},dn); if(PH_LAST)phN=Math.max(24,Math.min(320,Math.round(phN*6000/Math.max(300,PH_LAST.ms)))); }catch(e){ PH=null; plain=true; old(); } } },350); },700); }
+        try{ phShoot({rm:v.rm||null,n:o.n||phN,spp:o.spp,ms:o.ms||(LOWEND?6000:undefined),min:LOWEND?20:0,shift:mode==='eye'?-Math.tan((v.spot?v.spot.lo:5)*Math.PI/180)/Math.tan(camera.fov*Math.PI/360):0},dn); if(PH_LAST)phN=Math.max(24,Math.min(320,Math.round(phN*6000/Math.max(300,PH_LAST.ms)))); }catch(e){ console.warn('photograph: '+e.message); PH=null; plain=true; old(); } } },350); },700); }
   next();
 }
 // ---------- layout options, for the studio: from the owner's brief, the changes to the plan worth weighing, each made as
