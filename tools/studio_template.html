@@ -724,7 +724,7 @@ footer .credits{font-size:12px}
   function boardFacts(D){ var f=$('facts'), I=(D&&D['import'])||{}, c=I.counts||{}; f.textContent=''; tips(false);
     function add(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; countUp(b); s.appendChild(b); s.appendChild(document.createTextNode(' '+t)); f.appendChild(s); }
     var R=rooms(), area=R.reduce(function(a,r){ return a+r.area; },0);
-    var big=R.slice().sort(function(a,b){ return b.area-a.area; })[0]; if(big&&R.length>1){ var s0=document.createElement('span'); s0.textContent='Largest room: '; var b0=document.createElement('b'); b0.textContent=big.name+', '+big.area+' m\u00b2'; s0.appendChild(b0); f.appendChild(s0); }
+    var big=R.slice().sort(function(a,b){ return b.area-a.area; })[0]; if(big&&R.length>1){ var s0=document.createElement('span'); s0.textContent='Largest room: '; var b0=document.createElement('b'); b0.textContent=big.name+', '+(+big.area.toFixed(2))+' m\u00b2'; s0.appendChild(b0); f.appendChild(s0); }
     var sc=(I.assumed||[]).join(' ').match(/1:(\d+(?:\.\d)?)/); if(sc)add('1:'+sc[1],'scale'); if(c.dimensions)add(c.dimensions,'sizes checked against the drawing\u2019s dimensions');
     $('veil').classList.add('over'); }
   // the site's files: a server that answers 5xx or not at all is tried again, a few times, before giving up
@@ -853,7 +853,7 @@ footer .credits{font-size:12px}
   function num(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; countUp(b); s.appendChild(b); s.appendChild(document.createTextNode(t)); $('nums').appendChild(s); }
   function askScale(){ QS=[]; showCard({q:'What scale is the drawing?',why:'The PDF does not say. It is usually written under the plan, or in the title block.',opts:[['1:50','1:50'],['1:100','1:100'],['1:200','1:200']],pick:function(v){ pdfScale=v; readIt(); }}); }
   function rooms(){ var src=A.layout&&A.layout.plan?A.layout.plan.rooms.map(function(q){ return {k:'room',name:q.name,rect:q.rect}; }):((draft&&draft.plan)||[]);   // the layout chosen, if one is
-    return src.filter(function(e){ return e.k==='room'&&e.rect; }).map(function(e){ var r=e.rect, nm=nameOf(e.name); return {name:nm,area:Math.round((r[2]-r[0])*(r[3]-r[1])/1e3)/10,w:r[2]-r[0],d:r[3]-r[1],orig:e.name}; }); }
+    return src.filter(function(e){ return e.k==='room'&&e.rect; }).map(function(e){ var r=e.rect, nm=nameOf(e.name); return {name:nm,area:(r[2]-r[0])*(r[3]-r[1])/1e4,w:r[2]-r[0],d:r[3]-r[1],orig:e.name}; }); }
   // a room the drawing leaves unnamed, and she has not named, is furnished as what its size suggests, so no room is left bare;
   // the guesses fill what the home lacks first (living room, main bedroom, a bathroom), and her own answer always wins
   function nameOf(n){ return (A.rename&&A.rename[n])||(A.guess&&A.guess[n])||n; }

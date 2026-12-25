@@ -6516,6 +6516,14 @@ function optOps(T,b,re,need){   // openings of the kinds re on the outline of re
   var n=0; T.lines.forEach(function(L){ var h=L.o==='h', lo=h?b[1]:b[0], hi=h?b[3]:b[2], s0=h?b[0]:b[1], s1=h?b[2]:b[3];
     if(!(Math.abs(L.c[1]-lo)<=3||Math.abs(L.c[0]-hi)<=3))return;
     L.ops.forEach(function(op){ var ov=Math.min(op[1],s1)-Math.max(op[0],s0); if(re.test(op[2])&&ov>=(need||1))n++; }); }); return n; }
+// from one view to another as films do it: the last picture stays on top until the next one is drawn, then lets it through. Never an empty screen, however slow the device.
+function dissolve(go){ var ce=renderer.domElement, old=dissolve.old; if(old)old.remove();
+  var c=document.createElement('canvas'); c.width=ce.width; c.height=ce.height; c.setAttribute('aria-hidden','true');
+  try{ draw(true); c.getContext('2d').drawImage(ce,0,0); }catch(e){ go(); dirty=true; return; }
+  c.style.cssText='position:absolute;left:'+ce.offsetLeft+'px;top:'+ce.offsetTop+'px;width:'+ce.clientWidth+'px;height:'+ce.clientHeight+'px;pointer-events:none;transition:opacity .45s'; ce.after(c); dissolve.old=c;
+  go(); if(anim){ camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null; controls.update(); }   // there at once
+  dirty=true; try{ draw(true); }catch(e){}
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.style.opacity='0'; setTimeout(function(){ c.remove(); if(dissolve.old===c)dissolve.old=null; },600); }); }); }
 function optOpen(T,all){   // the kitchen open to the living or dining room (all: to every living room it meets): the walls between them taken out
   var K=T.rooms.filter(function(r){ return optKind(r.n)==='kitchen'; })[0], cand=[]; if(!K)return null;
   T.rooms.forEach(function(X){ if(!/^(living|dining|reception|recdin|open)$/.test(optKind(X.n)||''))return;
@@ -6662,7 +6670,7 @@ window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio|
   if(d.studio==='answer'){   // an answer just given: the rooms it changes are furnished again, and the camera goes to see it
     if(d.plan)ALL.brief=Object.assign({},ALL.brief||{},d.plan); var dw=d.see&&d.see!=='overview'&&d.see!=='garden'?'closed':'open'; if(state.d!==dw){ setKey('d',dw,true); applyState(); }   /* in a room, no open door stands in the picture */ try{ if(d.only&&d.only.length){ pfAutoAll(d.only); pfSettle(); fSave(); fSync(); } }catch(e){}
     var ai=-1; (SCENE.rooms||[]).forEach(function(r,i){ if(r.n===d.see)ai=i; }); try{ var sp=ai>-1&&VIEWS['room'+ai]?phSpotFor(SCENE.rooms[ai],phSolids(),1.5,d.want?new RegExp('^('+d.want+')$'):null):null;
-      if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x,sp.y,140],look:[sp.x+sp.f.x*300,sp.y+sp.f.z*300,115]}; var ce=renderer.domElement; ce.style.transition='opacity .22s'; ce.style.opacity='0'; setTimeout(function(){ goto('answer',1); EYEZ=EYEZ0*1.25; setEyeFov(); dirty=true; setTimeout(function(){ ce.style.opacity=''; },120); },230); }   /* room to room is a cut, softly, never a flight through the walls */ else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
+      if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x,sp.y,140],look:[sp.x+sp.f.x*300,sp.y+sp.f.z*300,115]}; dissolve(function(){ goto('answer',1); EYEZ=EYEZ0*1.25; setEyeFov(); }); }   /* room to room is a dissolve, never a flight through the walls */ else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
     window.parent.postMessage({studio:'answered',see:d.see,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0}; })))},'*'); return; }
   if(d.studio==='sunpath'){ setKey('sp',d.on?'on':'off'); applyState(); dirty=true; return; }   // the studio shows the sun's path only when it asks about the sun
   if(d.studio==='inset'){ window.APT_RIN=Math.max(0,+d.right||0); appEl.style.setProperty('--rin',window.APT_RIN+'px'); appEl.style.setProperty('--rint',Math.max(window.APT_RIN,+d.top||0)+'px'); resize(); dirty=true; return; }   // the studio's floating card covers this much of the right
