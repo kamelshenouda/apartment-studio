@@ -326,6 +326,9 @@ def rnd(v):
 CIRCULATION = re.compile(r'\b(corridor|hall|hallway|lobby|passage|circulation|entry|entrance|foyer)\b', re.I)
 
 
+HIGH_WINDOW = re.compile(r'\b(bath|bathroom|wc|toilet|powder|shower|kitchen|laundry|utility|pantry|maid\'?s?|nanny\'?s?|store|storage|dressing|closet)\b', re.I)
+
+
 def cut_open_space(mask, labels):
     """Split one open space between the names written in it: straight cuts, each where the space is narrowest between two
     names (a wall's end, a change of width), else about halfway. mask: the space's cells; labels: [(x, y)].
@@ -856,6 +859,21 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
         return next((r for r in rooms if r['rect'] and r['rect'][0] <= p[0] < r['rect'][2] and r['rect'][1] <= p[1] < r['rect'][3]), None)
 
     # block doors: a wide one to the outside is a glazed door; the others swing (the side and hinge are assumed)
+    # an opening under 1.20 m from a bathroom, kitchen, utility or small room straight to the outside is a high
+    # window drawn without its glass, not a way out: as long as the home keeps another door to the outside
+    def small_out(d):
+        x0, y0, x1, y1 = d['box']; pa, pb = side_free(d['box'], -1), side_free(d['box'], 1)
+        if max(x1 - x0, y1 - y0) >= 120 or out_at(*pa) == out_at(*pb):
+            return None
+        return room_at(pb if out_at(*pa) else pa) or {'name': ''}
+    ways = [d for d in bdoors if small_out(d) is not None]
+    high = [d for d in ways if HIGH_WINDOW.search(small_out(d)['name'])]
+    if len(high) < 3:                                 # one or two may be real (a kitchen's back door): then the mark decides
+        high = [d for d in high if not d['tag']]
+    if high and len(high) < len(ways):
+        for d in high:
+            bdoors.remove(d); glaz.append({'box': d['box'], 'panes': 0, 'kind': 'window', 'tag': None, 'high': True})
+        report['assumed'].append(f'{len(high)} small opening(s) from a bathroom, kitchen or service room to the outside were read as high windows, not doors.')
     swung = 0
     for d in bdoors:
         x0, y0, x1, y1 = d['box']; horiz = (x1 - x0) >= (y1 - y0); L = (x1 - x0) if horiz else (y1 - y0)
@@ -900,10 +918,10 @@ def import_dxf(path, units=None, layers=None, site=None, plan=None):
         if door:
             nd += 1; code = g.get('tag') or 'D%02d' % nd; sill, hgt = 0, 230
         else:
-            nw += 1; code = g.get('tag') or 'W%02d' % nw; sill, hgt = 100, 120
+            nw += 1; code = g.get('tag') or 'W%02d' % nw; sill, hgt = (140, 90) if g.get('high') else (100, 120)
         openings.append({'code': code, 'room': host, 'box': [rnd(x0), rnd(y0), rnd(x1), rnd(y1)], 'sill': sill, 'height': hgt, 'normal': list(normal), 'assumed': True})
     if openings:
-        report['assumed'].append('Window sills and heights (100 and 120 cm) and glazed-door heights (230 cm) are assumed; '
+        report['assumed'].append('Window sills and heights (100 and 120 cm, or 140 and 90 cm for high ones) and glazed-door heights (230 cm) are assumed; '
                                  + ('frames with sliding panes drawn are read as glazed doors. ' if panes_drawn else 'frames 1.20 m or longer are read as glazed doors. ')
                                  + 'Correct them on the check page.')
 
