@@ -164,6 +164,10 @@ When the owner asks for this (or anything like it), go through these steps in or
 - **A visitor's home is "Your apartment"** until they rename it (the pencil, `renameHome`); never name it after the file.
 - **Photographs use the whole canvas**: `SHOOTING` makes `resize` ignore the studio's floating card, else rooms are framed off-centre.
 - **When the work starts**, every section of the front page but `#work` is hidden (a new section needs nothing more).
+- **The seventh review's lessons** (25 Dec 2026): the walls of an importer's plan are drawn as one length (`wallRun` in `viewer.html`, called on
+  the `geo=null` line of `itemShape`; ends finish inside crossing walls). The example's photographs are taken with `msaa=0`: the test browser's software
+  smoothing leaks lines through walls. A placed piece may wear another material (`p.mat`), a drawn piece may be replaced (`gone`), and `refurn` in the scene
+  gives older copies their furniture once. On the plan page a design's edit bar stands under the drawing, a copy's over it.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
