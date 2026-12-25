@@ -153,6 +153,15 @@ When the owner asks for this (or anything like it), go through these steps in or
   (`share_open_spaces` in `dxf_import.py`: straight cuts where the space is narrowest); a corridor named inside an open room is the way through it,
   Revit's "Redundant Room" is dropped, and a kitchen's part over 28 m² gives the rest a room of its own (`kitchen_rest`, usually the living room).
   In a PDF, five or more dimensions that agree with each other beat the title block's scale. Private real drawings make the best tests: never commit them here.
+- **What a style changes** (25 Dec 2026): besides its surfaces, `acc` in `styles.json` gives cushions, throw, rug, prints, the lamps' metal and their shape
+  (`globe`, `drum`, `dome`, `basket`; none is the plain cone). `accOn` swaps them live, `fShades` draws the shades. After changing a style, retake its card
+  in `tools/studio/styles` and, for the example's own style, the example's photographs.
+- **Sun in a photograph**: indoors, direct sun is softened to near the room's own brightness (`PH.sunk`, `sk` in `phFil`), as a sheer curtain does, so a
+  sunlit floor keeps its rug. What shiny things mirror (`gl`) and the garden are left alone.
+- **Names on the plan** move to the clearest spot in their room (`clear_labels` in `build_plans.py`); the measuring lines start off, the room's size is under its name.
+- **High windows**: small outside openings from bathrooms and service rooms are read as windows, sill 140, 90 high (`HIGH_WINDOW` in `dxf_import.py`).
+- **From above on a phone** the view fits the garden too (`fitAbove`), and "Start at the front door" stands below the model.
+- **A visitor's home is "Your apartment"** until they rename it (the pencil, `renameHome`); never name it after the file.
 - **Photographs use the whole canvas**: `SHOOTING` makes `resize` ignore the studio's floating card, else rooms are framed off-centre.
 - **When the work starts**, every section of the front page but `#work` is hidden (a new section needs nothing more).
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
