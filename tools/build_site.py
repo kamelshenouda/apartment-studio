@@ -109,7 +109,7 @@ def room_cards(shots, plan, sizes):
         else:
             why = (plan.get('why') or {}).get(n, '')
             if q['view'] != view:      # the table: how many it seats, as the design story says
-                why = next((b['did'].split(',')[0] for b in plan.get('because') or [] if b['did'].startswith('A table for')), '')
+                why = next((re.sub(r'^A table for', 'Seats', b['did'].split(',')[0]) + ', in the living room' for b in plan.get('because') or [] if b['did'].startswith('A table for')), '')
             r = sizes.get(n)
             dim = f"{r['w'] / 100:.2f} × {r['d'] / 100:.2f} m · {exact(r['w'] * r['d'] / 1e4)} m²" if r else ''
         cards.append(f'<article class="room{" garden" if q["view"] == "garden" else ""}"><a href="3d.html#{esc(view)}" tabindex="-1" aria-hidden="true"><img src="{esc(q["file"])}" alt="{esc(n)}, in 3D" loading="lazy" width="1500" height="1000"></a>'
@@ -118,7 +118,7 @@ def room_cards(shots, plan, sizes):
                      f'<a class="go" href="3d.html#{esc(view)}">Stand in it, in&nbsp;3D&nbsp;→<span class="vh"> ({esc(n)})</span></a></article>')
     if not cards:
         return ''
-    return '<section aria-label="Room by room"><div class="eyebrow">Room by room</div><h2>Every room, furnished for how you live</h2><div class="rooms">' + ''.join(cards) + '</div></section>'
+    return '<section aria-label="Room by room"><div class="eyebrow">Room by room</div><h2>The main rooms, furnished for how you live</h2><div class="rooms">' + ''.join(cards) + '</div></section>'
 
 
 ROOT = apartment.ROOT

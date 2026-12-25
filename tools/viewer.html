@@ -2521,7 +2521,7 @@ function stShow(i){
   statusEl.hidden=true;
   var v=resolveView(s.v); document.getElementById('stk').textContent=(ST.i+1)+' / '+STEPS.length+' · '+s.k;
   document.getElementById('sth').textContent=s.t;
-  document.getElementById('stp').textContent=s.x||((LAYOUT==='p1'&&state.isl==='trial'&&VIEWS[s.v]&&VIEWS[s.v].msgT)||v.msg||'').replace(/ Press 1:1 for true size\.?/,'');
+  document.getElementById('stp').textContent=s.x||((LAYOUT==='p1'&&state.isl==='trial'&&VIEWS[s.v]&&VIEWS[s.v].msgT)||v.msg||'').replace(/ (Press 1:1 for true size|A wide view: press 1:1 to see it as your eye would)\.?/,'');
   [].forEach.call(document.querySelectorAll('#stdots i'),function(d,j){ d.className=j<=ST.i?'on':''; });
   document.getElementById('stprev').disabled=ST.i===0;
   document.getElementById('stnext').textContent=ST.i===STEPS.length-1?'Start again':'Next ›';
@@ -2882,7 +2882,7 @@ function resolveView(name){
   var v=VIEWS[name]; if(v.mode==='overview'||v.fixed)return v;
   var key=LAYOUT+'|'+(camera.aspect<.9?'u|':'')+state.d+DOORV+'|'+state.isl+'|'+((typeof fsolids!=='undefined'&&fsolids&&fsolids.length)||0)+'|'+(typeof fList==='function'?fList().map(function(p){ return p.t+(p.x|0)+(p.y|0)+p.r; }).join():'')+'|'+name; if(RESOLVED[key])return RESOLVED[key];
   var obs=viewObstacles(), rm=roomAt(v.pos[0],v.pos[1]), seated=v.pos[2]<EYE-10, out=null;
-<@v93>  if(v.compose&&rm){ var cs=DRESS&&!LOWEND?asIndoors(function(){ return phSpotFor(rm,phSolids(),1.5); }):null, cc=cs?{pos:[cs.x,cs.y,EYE],look:[cs.x+cs.f.x*300,cs.y+cs.f.z*300,EYE-26]}:composeRoom(rm,obs); cc=upright(rm,cc); if(cc)return (RESOLVED[key]={pos:[cc.pos[0]+.13,cc.pos[1]+.07,cc.pos[2]],look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}); }   // (a hair off the grid: standing exactly on it, a drawing engine can lose the floor)
+<@v93>  if(v.compose&&rm){ var cs=DRESS&&!LOWEND?asIndoors(function(){ return phSpotFor(rm,phSolids(),1.5); }):null, cc=cs?{pos:[cs.x,cs.y,EYE],look:[cs.x+cs.f.x*300,cs.y+cs.f.z*300,EYE-26]}:composeRoom(rm,obs); cc=upright(rm,cc); if(cc)return (RESOLVED[key]={pos:[cc.pos[0]+.13,cc.pos[1]+.07,cc.pos[2]],look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. A wide view: press 1:1 to see it as your eye would.'}); }   // (a hair off the grid: standing exactly on it, a drawing engine can lose the floor)
 </@v93>  var fits=(!v.need||hasPiece(v.need,v.pos[0],v.pos[1],seated?70:420))&&(!v.room||(rm&&rm.n.indexOf(v.room)===0));
   if(fits){
     var pos=P(v.pos[0],v.pos[1],v.pos[2]), dir=P(v.look[0],v.look[1],v.look[2]).sub(pos).normalize(), fl=new T.Vector3(dir.x,0,dir.z).normalize(), rt=new T.Vector3(-fl.z,0,fl.x);
@@ -2895,7 +2895,7 @@ function resolveView(name){
       if(!assessView(obs,p,dir,seated,v.z,tight).ok)return false;
       out=Object.assign({},v,{pos:[p.x/S,p.z/S,v.pos[2]],look:[v.look[0]+(p.x/S-v.pos[0]),v.look[1]+(p.z/S-v.pos[1]),v.look[2]]}); return true; }); });
   }
-  if(!out&&rm){ var lx=v.look[0]-v.pos[0], ly=v.look[1]-v.pos[1], lq=Math.hypot(lx,ly)||1, c=upright(rm,composeRoom(rm,obs,[lx/lq,ly/lq])); out={pos:c.pos,look:c.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}; }
+  if(!out&&rm){ var lx=v.look[0]-v.pos[0], ly=v.look[1]-v.pos[1], lq=Math.hypot(lx,ly)||1, c=upright(rm,composeRoom(rm,obs,[lx/lq,ly/lq])); out={pos:c.pos,look:c.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. A wide view: press 1:1 to see it as your eye would.'}; }
   return (RESOLVED[key]=out||v);
 }
 // a link to a view that belongs to another layout (#kitchen where the layout has no such view) goes to the same room here

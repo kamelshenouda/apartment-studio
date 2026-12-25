@@ -73,7 +73,7 @@ EXBAR = ('<style>.exbar{position:sticky;top:0;z-index:20;display:flex;align-item
 EXAMPLE_COPY = (                                               # on the example, the reader is not the family it was made for
     ('<title>Sample apartment</title>', '<title>Sample apartment · an example from Apartment Studio</title>'),
     ('What you told the studio', 'What the family told the studio'),
-    ('Every room, furnished for how you live', 'Every room, furnished for how this family lives'),
+    ('The main rooms, furnished for how you live', 'The main rooms, furnished for how this family lives'),
 )
 
 
