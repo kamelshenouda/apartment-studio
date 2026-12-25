@@ -189,6 +189,16 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **The sofa leads** a living room's picture: whole, across its width, and larger than any armchair (which is built as a small `sofa`: kind `arm` in `phSpotFor`). Upright pictures needed this most.
   - **The question camera** stands a hair off the grid and off square (`answer` in `viewer.html`): exactly on it, some phones lost the floor.
   - **The front page's picture** is three layers in one frame: the plan (`hero-plan.jpg`), the room as a drawing, its photograph. `EYE` in `make_hero.py` is where the photograph was taken from.
+- **The tenth review's lessons** (25 Dec 2026):
+  - **Six styles that differ at a glance.** `acc` in `styles.json` also names the dining chair (`chair`: wish, medal, spindle, ladder, sling; `dining` in `fBuild`, inside the
+    catalogue's footprint), the set of prints (`prints`: ink, classic, leaf, sol, block; `PRINTS`), what frames them (`frame`), the curtains (`drape`) and the vases (`clay`).
+    `fPrint` puts a square drawing in any frame without stretching it.
+  - **Bathrooms** are photographed towards the window with the basin in view (`want.test('bath')` in `phSpotFor`: a finer grid, daylight counts, a window cut by the edge does not).
+  - **The front door** walks on into the living room (`walkIn`); any touch, key or view stops it.
+  - **The layout question** looks close at the rooms that change (`box` of each option, `goto('part')`, `fitAbove(pos,look,part)`), without room names (`LAYQ`), with Before and After.
+    Going on always sends the chosen layout to the 3D again.
+  - **A skipped question** moves the camera on too. A family without a number of children is taken as two, and the studio says so.
+  - **Names in the 2D editor** stand off the furniture (`peNameAt`) and hold still while something is dragged.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

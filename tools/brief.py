@@ -64,7 +64,7 @@ def plan(rooms, brief):
     b = dict(brief or {})
     hh, work, guests, cook = b.get('household'), b.get('work', 'none'), b.get('guests', 'rarely'), b.get('cook', 'daily')
     pri = set(b.get('priorities') or [])
-    kids = int(b.get('kids') or (1 if hh == 'family' else 0)) if hh in ('family', 'extended') else 0
+    kids = int(b.get('kids') or (2 if hh == 'family' else 0)) if hh in ('family', 'extended') else 0
     ages = list(b.get('ages') or [])
     told = dict(b.get('roles') or {})
     roles, sets, why = {}, {}, {}
@@ -105,7 +105,7 @@ def plan(rooms, brief):
                           'bed': 'for guests' if guests == 'stay' else 'a second bedroom'}[k]
     shared = kids > max(1, sum(1 for k in roles.values() if k in ('kids', 'nursery')))
     cots = kids and 'baby' in ages and not any(k == 'nursery' for k in roles.values())
-    older = any(a in ('school', 'teen') for a in ages) or not ages
+    older = any(a in ('school', 'teen') for a in ages) if ages else None     # None: nobody said
     # the sets, room by room
     for r in rooms:
         n, k = r['name'], roles.get(r['name'])
@@ -154,7 +154,7 @@ def plan(rooms, brief):
     for n, k in roles.items():
         if n in why and k in BEDROOMISH + ('living', 'reception', 'recdin', 'open'):
             summary.append(f'{n}: {why[n]}')
-    return {'roles': roles, 'sets': sets, 'why': why, 'garden': garden, 'summary': summary, 'older': older}
+    return {'roles': roles, 'sets': sets, 'why': why, 'garden': garden, 'summary': summary, 'older': older, 'guess': hh == 'family' and not b.get('kids')}
 
 
 NUM = ('no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve')
@@ -195,7 +195,8 @@ def with_baby(c):
 
 
 def desk_for(c, plan):
-    return ('' if not c.get('kdesk') else ', and a desk for homework' if plan.get('older', True) else ', and a small desk to draw at')
+    old = plan.get('older')
+    return ('' if not c.get('kdesk') else ', and a desk' if old is None else ', and a desk for homework' if old else ', and a small desk to draw at') + (' (for two children: the studio assumed two)' if plan.get('guess') else '')
 
 
 def truly(plan, rooms, pieces):
