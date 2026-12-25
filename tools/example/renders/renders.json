@@ -11,7 +11,7 @@
   "name": "Living",
   "view": "room0",
   "kind": "living",
-  "hour": 12.5
+  "hour": 9.5
  },
  {
   "file": "renders/the-dining-table.jpg",
@@ -39,14 +39,14 @@
   "name": "Bedroom 2",
   "view": "room4",
   "kind": "kids",
-  "hour": 15.5
+  "hour": 11.5
  },
  {
   "file": "renders/kitchen.jpg",
   "name": "Kitchen",
   "view": "room5",
   "kind": "kitchen",
-  "hour": 11
+  "hour": 9
  },
  {
   "file": "renders/the-garden.jpg",
