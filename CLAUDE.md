@@ -219,6 +219,8 @@ When the owner asks for this (or anything like it), go through these steps in or
     emissive picture, so it costs nothing while walking. Photographs switch it off through `emissiveIntensity`.
   - **Contact shadows** (`blobGeo`) are soft rings: round under round pieces, lighter under tables and chairs. Pass the piece's name.
   - **The reveal** on wide screens keeps its words in a band under the picture (`--band`); the picture of the whole home is shown whole.
+- **The fourteenth review's lessons** (25 Dec 2026): after dark the garden's greens go quiet (in `setSun`) so the rooms are the bright thing; the 2D editor shortens a name that would
+  cross a wall and leaves sizes to the zoom on phones (`short` in the room loop); a view's button stays lit until its flight has really ended (`anim`); `AZAD3D.glass(shut)` draws or parks a kitchen's sliding panels.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
