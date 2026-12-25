@@ -340,6 +340,11 @@ h3{font-weight:600}
 .plans button small{display:block;font:500 10px/1.2 var(--mono);color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plans button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .plans button[aria-pressed="true"] small{color:inherit;opacity:.85}
+/* a project with several proposals: they come first, by their full names; the as-built and the studies follow, smaller */
+.plans[data-wide]{grid-template-columns:repeat(6,1fr)}
+.plans[data-wide] button{grid-column:span 3;font-size:12.5px!important}
+.plans[data-wide] button[data-v="existing"],.plans[data-wide] button.alt{grid-column:span 2;order:1;font-size:11px!important}
+.plans[data-wide] button[data-v^="copy-"]{order:2}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 4px;flex:none}
 .tabs button{appearance:none;border:0;background:none;color:var(--muted);font:600 11.5px var(--display);padding:8px 2px 7px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:grid;justify-items:center;gap:3px;min-width:0}
 .tabs button svg{width:18px;height:18px}
@@ -791,7 +796,7 @@ details.hq .hqn{font-weight:400;color:var(--muted)} .hqtop{margin:6px 0}
       <div class="peareas" id="peareasp" hidden></div>
       <p class="pehint" id="pehint"></p>
       <dialog class="picdlg senddlg" id="sendlg" aria-labelledby="sendh"><h3 id="sendh">Send your trial to Claude</h3>
-        <p class="hint">Claude gets a list of what you changed, with the exact sizes. Your plan stays as it is: Claude replies, and nothing becomes official until you say yes.</p>
+        <p class="hint" id="sendwhy">Claude gets a list of what you changed, with the exact sizes. Your plan stays as it is: Claude replies, and nothing becomes official until you say yes.</p>
         <pre id="sendtxt" tabindex="0"></pre><p class="hint" id="sendmsg"></p>
         <div class="ftools"><button type="button" class="pri" id="sendgo">Send</button><button type="button" id="sendcopy">Copy for Claude</button><button type="button" id="sendfile">Save as a file</button><button type="button" id="sendclose">Close</button></div></dialog>
       <div class="pesel pefr" id="pefr" hidden role="region" aria-label="Furnish room by room"></div>
@@ -2872,6 +2877,9 @@ function resolveView(name){
   if(!out&&rm){ var lx=v.look[0]-v.pos[0], ly=v.look[1]-v.pos[1], lq=Math.hypot(lx,ly)||1, c=upright(rm,composeRoom(rm,obs,[lx/lq,ly/lq])); out={pos:c.pos,look:c.look,z:.7,msg:rm.n+', '+rm.d+' m, from the spot that takes in the most of it. Press 1:1 for true size.'}; }
   return (RESOLVED[key]=out||v);
 }
+// a link to a view that belongs to another layout (#kitchen where the layout has no such view) goes to the same room here
+function viewHere(name){ var b=document.querySelector('#views button[data-view="'+name+'"]'), on=function(x){ return !x.dataset.only||x.dataset.only.split(' ').indexOf((ALL.layouts[LAYOUT]||{}).copyOf||LAYOUT)>=0; };
+  if(!b||on(b))return name; var t=b.dataset.name||b.textContent, o=[].filter.call(document.querySelectorAll('#views button[data-view]'),function(x){ return on(x)&&(x.dataset.name||x.textContent)===t; })[0]; return o?o.dataset.view:'entrance'; }
 function viewLabels(){   // view buttons named after this layout's rooms (Bedroom 1 and 2 in the as-built plan, Kids' room and Office in the revisions)
   [].forEach.call(document.querySelectorAll('#views button[data-view]'),function(b){ var v=VIEWS[b.getAttribute('data-view')];
     if(!b.dataset.name)b.dataset.name=b.textContent;
@@ -5631,15 +5639,21 @@ function peText(p){ var L=[], n=function(v){ return Math.round(v*10)/10; };
   if(p.warnings.length){ L.push(''); L.push('To check:'); p.warnings.forEach(function(t){ L.push('- '+t); }); }
   return L.join('\n'); }
 var SEND={store:null};
+// outside Claude (the project's public site) nobody is on the other end: the same list is there to copy or to save
+var IN_CLAUDE=!!(window.claude&&window.claude.use);
+function sendWords(){ if(IN_CLAUDE)return; var t=function(id,w){ var e=document.getElementById(id); if(e)e.textContent=w; };
+  t('pesend','List my changes'); document.getElementById('pesend').title='What you changed, in an architect\'s terms, with the exact sizes'; t('sendh','What you changed'); t('sendcopy','Copy the list');
+  t('sendwhy','Every change with its exact sizes, ready to send to an architect. The plan itself stays as it is.'); }
+sendWords();
 function peSendOpen(){ var k=LAYOUT, pk=pePack(k), dl=document.getElementById('sendlg');
   document.getElementById('sendtxt').textContent=pk.text; SEND.pk=pk;
-  document.getElementById('sendgo').hidden=!fStore; document.getElementById('sendmsg').textContent=fStore?(fCanWrite?'Send puts it in this page\'s store, where Claude reads it. Then say so in your conversation with Claude.':'Only the owner and editors can send from here: copy it instead, and paste it in your conversation with Claude.'):'Copy it and paste it in your conversation with Claude, or save it as a file to attach.';
+  document.getElementById('sendgo').hidden=!fStore; document.getElementById('sendmsg').textContent=fStore?(fCanWrite?'Send puts it in this page\'s store, where Claude reads it. Then say so in your conversation with Claude.':'Only the owner and editors can send from here: copy it instead, and paste it in your conversation with Claude.'):IN_CLAUDE?'Copy it and paste it in your conversation with Claude, or save it as a file to attach.':'Copy it into a message, or save it as a file to attach.';
   if(fStore&&!fCanWrite)document.getElementById('sendgo').hidden=true;
   var none=!peHas(k)&&!pk.furniture.placed.length&&!pk.furniture.cleared.length&&!pk.furniture.moved.length;   // nothing tried yet on this plan
   ['sendgo','sendcopy','sendfile'].forEach(function(id){ if(none)document.getElementById(id).hidden=true; else if(id!=='sendgo')document.getElementById(id).hidden=false; });
-  document.getElementById('sendtxt').hidden=!!none; if(none){ document.getElementById('sendtxt').textContent=''; document.getElementById('sendmsg').textContent='Nothing to send yet. Move a wall or a door, or place furniture, then send it.'; }
+  document.getElementById('sendtxt').hidden=!!none; if(none){ document.getElementById('sendtxt').textContent=''; document.getElementById('sendmsg').textContent=IN_CLAUDE?'Nothing to send yet. Move a wall or a door, or place furniture, then send it.':'Nothing changed yet. Move a wall or a door, or place furniture, and it is listed here.'; }
   try{ dl.showModal(); }catch(e){ dl.setAttribute('open',''); } }
-function peSendText(){ var pk=SEND.pk; return 'Here is my trial of '+pk.plan.name+' from the 2D plan. Please look at it and tell me whether it should become a revision of the plan.\n\n'+pk.text+'\n\nThe data:\n```json\n'+JSON.stringify(Object.assign({},pk,{text:undefined}))+'\n```\n'; }
+function peSendText(){ var pk=SEND.pk; return 'Here is my trial of '+pk.plan.name+' from the 2D plan. '+(IN_CLAUDE?'Please look at it and tell me whether it should become a revision of the plan.':'These are the changes, with the exact sizes.')+'\n\n'+pk.text+'\n\nThe data:\n```json\n'+JSON.stringify(Object.assign({},pk,{text:undefined}))+'\n```\n'; }
 // ----- every problem in its place, with its solutions: the warning's card on the plan says what is wrong, why it
 // matters, and offers the changes that clear it, each one tried first so that only those that work are offered.
 var PF_BACK={bottom:'top',top:'bottom',left:'right',right:'left'};
@@ -6710,7 +6724,7 @@ document.getElementById('sendgo').addEventListener('click',function(){ var pk=SE
     function(e){ m.textContent=e&&e.code==='invalid_argument'?'Only the owner and editors can send from here: copy it instead.':'It could not be sent ('+((e&&e.code)||'error')+'): copy it instead.'; }).then(function(){ b.disabled=false; }); });
 document.getElementById('sendcopy').addEventListener('click',function(){ var t=peSendText(), m=document.getElementById('sendmsg');
   function fail(){ var pre=document.getElementById('sendtxt'); pre.textContent=t; var r=document.createRange(); r.selectNodeContents(pre); var sl=getSelection(); sl.removeAllRanges(); sl.addRange(r); m.textContent='Copying is blocked here: the text is selected, press Ctrl+C (⌘C).'; }
-  try{ navigator.clipboard.writeText(t).then(function(){ m.textContent='Copied: paste it in your conversation with Claude.'; },fail); }catch(e){ fail(); } });
+  try{ navigator.clipboard.writeText(t).then(function(){ m.textContent=IN_CLAUDE?'Copied: paste it in your conversation with Claude.':'Copied: paste it in a message.'; },fail); }catch(e){ fail(); } });
 document.getElementById('sendfile').addEventListener('click',function(){ var pk=SEND.pk; if(!pk)return; var blob=new Blob([JSON.stringify(pk,null,1)],{type:'application/json'}), name=('trial-'+pk.plan.name.split(' · ')[0]+'-'+pk.made.slice(0,10)).replace(/[^\w]+/g,'-').toLowerCase()+'.json';
   if(picSaver){ picSaver.save({filename:name,data:blob}).then(function(){ toast('','Saved '+name); },function(){}); return; }
   var a=document.createElement('a'), u=URL.createObjectURL(blob); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000); });
@@ -6826,7 +6840,7 @@ setKey('fu',<@v132></@v132>'all',false);
 <@v133>if(!FIN_ON){ var tf=document.getElementById('tb-fin'); if(tf)tf.hidden=true; }
 if(!(ALL.context&&ALL.context.length)&&!(ALL.site||{}).floors_above)document.getElementById('uprow').hidden=true;
 </@v133>resize();
-goto(VIEWS[h0]?h0:ALL.preview||ALL.brief?'overview':VIEWS[ALL.opens]?ALL.opens:'entrance');   // opens standing at the main door, or where the project says (`opens`)
+goto(VIEWS[h0]?viewHere(h0):ALL.preview||ALL.brief?'overview':VIEWS[ALL.opens]?ALL.opens:'entrance');   // opens standing at the main door, or where the project says (`opens`)
 if(anim){camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null;}
 if(SHARE)applyCam(SHARE);
 applyState();
