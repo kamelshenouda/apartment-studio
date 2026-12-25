@@ -3465,7 +3465,7 @@ function accOn(id){ var A=accOf(id); if(JSON.stringify(A)===JSON.stringify(ACC))
 function fMetal(){ return ACC&&ACC.metal?fM('metal'):M.black; }
 function fShades(r0,r1,h,y0,x,z){ // a lamp's shade, r0 at the top, r1 at the bottom, in the style's own shape
   var L=ACC&&ACC.lamp, y1=y0+h, i, a, q=[];
-  if(L==='globe'){ var R=Math.min(r1*1.02,h*.62), c=y0+h/2; for(i=0;i<=16;i++){ a=-Math.PI/2+Math.PI*i/16; q.push([Math.max(.01,R*Math.cos(a))*(i%2?1:.985),c+R*.86*Math.sin(a)]); } return [fTurn(q,M.lamp,x,z,40)]; }
+  if(L==='globe'){ var R=Math.min(r1*1.02,h*.62), c=y0+h/2; for(i=0;i<=36;i++){ a=-Math.PI/2+Math.PI*i/36; q.push([Math.max(.01,R*Math.cos(a)),c+R*.86*Math.sin(a)]); } return [fTurn(q,M.lamp,x,z,64)]; }
   if(L==='dome'){ for(i=0;i<=10;i++){ a=Math.PI/2*i/10; q.push([Math.max(1.6,r1*1.1*Math.cos(a)),y0+h*.78*Math.sin(a)]); } for(i=10;i>=0;i--)q.push([Math.max(1,q[i][0]-.7),q[i][1]-.3]); return [fTurn(q,fMetal(),x,z,40),fTurn([[0,y0+1.2],[r1*.98,y0+1.2],[r1*.98,y0+2],[0,y0+2]],M.lamp,x,z,40)]; }
   if(L==='drum')return [fTurn([[r1,y0],[r1*.97,y1],[r1*.95,y1],[r1*.98,y0]],M.lamp,x,z,40)];
   if(L==='basket')return [fTurn([[r1*1.22,y0+h*.1],[r1*1.05,y0+h*.45],[r1*.5,y1-1],[r1*.46,y1-1],[r1*1.01,y0+h*.45],[r1*1.18,y0+h*.1]],M.rattan,x,z,40),fTurn([[0,y0+h*.2],[4.6,y0+h*.3],[4.6,y0+h*.5],[0,y0+h*.62]],M.lamp,x,z,24)];
