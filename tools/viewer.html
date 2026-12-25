@@ -247,7 +247,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   .stage{position:relative;grid-row:1}
   .panel{position:static;grid-row:2;width:auto;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none;padding-inline:16px;transform:none!important;opacity:1!important;pointer-events:auto!important}
   .grip,.ptoggle{display:none}
-  .status{left:12px;margin-right:62px;max-width:none}
+  .status{left:12px;margin-right:62px;max-width:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden} .status[hidden]{display:none}   /* a caption, not a paragraph over the picture */
   .minimap{width:112px;height:102px;top:52px}
   .joy{bottom:26px}
   .fbar{max-width:calc(100% - 80px);left:12px;transform:none;bottom:64px}
@@ -1912,7 +1912,7 @@ function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEac
         cord=new T.Mesh(new T.CylinderGeometry(.004,.004,.98,6),M.black); cord.position.y=.49;
       }
       lamp.add(shade); lamp.add(cord); lamp.position.copy(P(it.c[0],it.c[1],it.z));
-      var pl=new T.PointLight(0xFFDDB4,0,6,2); pl.position.y=it.st==='dome'?.08:-.1; pl.userData.k=it.st==='dome'?.22:1; pl.visible=false; lamp.add(pl); lamps.push(pl);   // a low woven shade sits close to the table: softer
+      var pl=new T.PointLight(0xFFE4C6,0,6,2); pl.position.y=it.st==='dome'?.08:-.1; pl.userData.k=it.st==='dome'?.22:1; pl.visible=false; lamp.add(pl); lamps.push(pl);   // a low woven shade sits close to the table: softer
       tagged(it.v,lamp); return;
     }
     if(!geo)return;
@@ -1957,16 +1957,17 @@ function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEac
 // contact shadows: a soft dark footprint under every piece standing on the floor, so furniture sits on it rather than
 // floating (merged per furniture group; hidden with the furniture). Rugs and very small pieces get none.
 var blobMat=new T.MeshBasicMaterial({color:0xFFFFFF,vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,toneMapped:false});
-function blobGeo(x0,y0,x1,y1,pad){   // the footprint, darkest at its edge (alpha .5), fading to nothing pad cm outside it
-  var I=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]], O=[[x0-pad,y0-pad],[x1+pad,y0-pad],[x1+pad,y1+pad],[x0-pad,y1+pad]], pos=[], col=[], idx=[];
-  I.concat(O).forEach(function(q,i){ pos.push(q[0]*S,.016,q[1]*S); col.push(0,0,0,i<4?.5:0); });   // just above a rug's top (1.5 cm)
-  idx.push(0,2,1, 0,3,2);
-  for(var i=0;i<4;i++){ var j=(i+1)%4; idx.push(i,4+j,4+i, i,j,4+j); }
+function blobGeo(x0,y0,x1,y1,pad,n){   // the footprint: soft all round, with rounded corners; a round piece leaves a round one, and a table, open underneath, a lighter one
+  n=n||''; var round=/round|pouf|stool/i.test(n), open=/table|stool|chair|desk/i.test(n), K=round?32:20, cx=(x0+x1)/2, cy=(y0+y1)/2, hx=(x1-x0)/2, hy=(y1-y0)/2, k=open?.62:1, pos=[], col=[], idx=[];
+  var rings=[[-.35*Math.min(hx,hy),.5*k],[-2,.46*k],[pad*.35,.3*k],[pad*.8,.12*k],[pad*1.5,0]];
+  pos.push(cx*S,.016,cy*S); col.push(0,0,0,.5*k);                       // just above a rug's top (1.5 cm)
+  rings.forEach(function(r){ for(var i=0;i<K;i++){ var a=(i+.5)/K*Math.PI*2, c=Math.cos(a), s=Math.sin(a), e=round?1:.22; pos.push((cx+Math.sign(c)*Math.pow(Math.abs(c),e)*(hx+r[0]))*S,.016,(cy+Math.sign(s)*Math.pow(Math.abs(s),e)*(hy+r[0]))*S); col.push(0,0,0,r[1]); } });
+  for(var i=0;i<K;i++){ var j=(i+1)%K; idx.push(0,1+j,1+i); for(var q=0;q<rings.length-1;q++){ var a0=1+q*K+i, b0=1+q*K+j; idx.push(a0,b0+K,a0+K, a0,b0,b0+K); } }
   var g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('color',new T.Float32BufferAttribute(col,4)); g.setIndex(idx); return g; }
 function contactShadows(){
   var by={};
   (SCENE.pieces||[]).forEach(function(p,i){ var b=p.b; if(!p.f||b[2]>2||b[5]-b[2]<25||/^Rug/.test(p.n))return;
-    if(Math.min(b[3]-b[0],b[4]-b[1])<20)return; var k=p.f+'|'+(p.v||''), q=(by[k]=by[k]||{f:p.f,v:p.v,g:[],pcs:[]}); q.g.push(blobGeo(b[0],b[1],b[3],b[4],9)); q.pcs.push(i); });
+    if(Math.min(b[3]-b[0],b[4]-b[1])<20)return; var k=p.f+'|'+(p.v||''), q=(by[k]=by[k]||{f:p.f,v:p.v,g:[],pcs:[]}); q.g.push(blobGeo(b[0],b[1],b[3],b[4],9,p.n)); q.pcs.push(i); });
   Object.keys(by).forEach(function(k){ var q=by[k], at=0, m=new T.Mesh(mergeGeometries(q.g,false),blobMat);
     q.g.forEach(function(g,i){ var n=g.attributes.position.count; (PCR[q.pcs[i]]=PCR[q.pcs[i]]||[]).push({mesh:m,start:at,count:n,blob:1}); at+=n; g.dispose(); });
     m.renderOrder=1; m.userData={f:q.f,blob:1}; furnMeshes.push(m); tagged(q.v,m); });
@@ -2016,12 +2017,15 @@ buildModel();
 var st=SCENE.site, pw=st[2]-st[0], pd=st[3]-st[1];
 var OPEN_SITE=!(ALL.context||[]).length;   // no neighbours modelled: the home stands in open green ground
 var landMat=std({color:OPEN_SITE?0x8D9A78:0xA6A39B,roughness:1});
-var land=new T.Mesh(new T.PlaneGeometry(900,900),landMat); land.rotation.x=-Math.PI/2; land.position.set(9,-0.02,9); land.receiveShadow=true; scene.add(land);
+var land=new T.Mesh(new T.PlaneGeometry(900,900,30,30),landMat); land.rotation.x=-Math.PI/2; land.position.set(9,-0.02,9); land.receiveShadow=true; scene.add(land);
 var paveG=new T.PlaneGeometry(pw*S,pd*S); paveG.rotateX(-Math.PI/2); paveG.translate((st[0]+pw/2)*S,-0.004,(st[1]+pd/2)*S); worldUV(paveG,TEXM.pave);
 var pave=new T.Mesh(paveG,M.pave); pave.receiveShadow=true; pave.userData={mk:'pave',site:1}; scene.add(pave); floors.push(pave); staticFloors.push(pave);
 var gs=new T.Shape(); SCENE.garden.forEach(function(q,i){ if(i===0)gs.moveTo(q[0]*S,q[1]*S); else gs.lineTo(q[0]*S,q[1]*S);});
 var gg=new T.ShapeGeometry(gs); gg.rotateX(Math.PI/2); gg.translate(0,.002,0); worldUV(gg,TEXM.grass);
 var grass=new T.Mesh(gg,M.grass); grass.receiveShadow=true; grass.userData={mk:'grass',site:1}; scene.add(grass); floors.push(grass); staticFloors.push(grass);
+var WAYIN=null; if(OPEN_SITE&&ALL.entry)(function(){ var B=homeBox(), e=ALL.entry.pos, d=[[e[0]-B[0],-1,0],[B[2]-e[0],1,0],[e[1]-B[1],0,-1],[B[3]-e[1],0,1]].sort(function(a,b){ return a[0]-b[0]; })[0];      // outside the front door: a landing and a way to it, not bare lawn
+  if(d[0]>150)return; var a=d[1]?(d[1]>0?B[2]:B[0]):(d[2]>0?B[3]:B[1]), W=95, L=900, g=d[1]?new T.PlaneGeometry(L*S,2*W*S):new T.PlaneGeometry(2*W*S,L*S); g.rotateX(-Math.PI/2);
+  g.translate((d[1]?a+d[1]*L/2:e[0])*S,-.001,(d[1]?e[1]:a+d[2]*L/2)*S); worldUV(g,TEXM.pave); var m=new T.Mesh(g,M.pave); m.receiveShadow=true; m.userData={mk:'pave',site:1}; WAYIN=m; scene.add(m); floors.push(m); staticFloors.push(m); })();
 // studio stage for the overview: the site stands on a crisp 35 cm plinth over a seamless, unlit backdrop, so the model
 // reads like an architect's presentation model and nothing outside the site throws stray shadows. Standing, the real
 // ground and sky come back.
@@ -2036,7 +2040,7 @@ var cshadow=(function(){ var m=1.6, W=pw*S+2*m, D=pd*S+2*m;
   var sh=new T.Mesh(new T.PlaneGeometry(W,D),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
   sh.rotation.x=-Math.PI/2; sh.position.set(plinth.position.x,-.006-PLINTH+.002,plinth.position.z); sh.renderOrder=-2; scene.add(sh); return sh; })();
 function stageFor(ov){
-  cshadow.visible=ov; land.material=ov?studioMat:landMat; land.position.y=ov?-.006-PLINTH-.001:-.02;
+  cshadow.visible=ov; land.material=ov?studioMat:landMat; land.position.y=ov?-.006-PLINTH-.001:-.2; if(WAYIN)WAYIN.visible=!ov;      /* 20 cm down: a plane this large, closer than that, showed through the floors on some devices */
 }
 
 // ---------- light
@@ -2093,18 +2097,20 @@ function setSun(){
   var up=Math.max(el,2)*R, d=new T.Vector3(Math.sin(rel)*Math.cos(up),Math.sin(up),-Math.cos(rel)*Math.cos(up));
   sun.position.copy(centre).addScaledVector(d,150);
   var day=Math.max(0,Math.min(1,(el+2)/8));          // 0 at dusk, 1 once the sun is 6° up
+  GOLD=mode==='eye'?day*Math.max(0,Math.min(1,(24-el)/12)):0;   // the last hours of sun: the whole sky turns warm, and the light in the rooms with it
   DAY=day; if(typeof setWindowLights==='function')setWindowLights();
   sun.intensity=el>0?1.5+3.3*Math.min(1,el/35):0;
   sun.color.copy(el<20?mix(0xFF9A55,0xFFE2BC,el/20):mix(0xFFE2BC,0xFFF6EA,(el-20)/30));
   var hor=el<12?mix(0x3A4256,0xE8E4DC,(el+4)/16):mix(0xE8E4DC,0xEAE7E1,(el-12)/40), top=el<12?mix(0x1E2638,0xA9C4DA,(el+4)/16):mix(0xA9C4DA,0x7FA9CF,(el-12)/40);
   if(mode==='overview'){ var sc=mix(0x2F3134,0xE7E4DE,day); STUDIO.copy(sc); studioMat.color.copy(sc);
     paintSky(mix(0x3A3D42,0xF3F1ED,day),sc,sc); scene.fog.color.copy(sc); }
-  else { if(OPEN_SITE&&el>0)hor=hor.clone().lerp(new T.Color(0xE3ECF1),.75*Math.min(1,el/18)); paintSky(top,hor,OPEN_SITE?mix(0x23281F,0x8C9A78,day):mix(0x2E2B27,0xBDB6AA,day),{day:day}); scene.fog.color.copy(OPEN_SITE?mix(0x23281F,0x9AA688,day):hor); }
+  else { if(OPEN_SITE&&el>0)hor=hor.clone().lerp(new T.Color(0xE3ECF1),.75*Math.min(1,el/18)); if(el>0&&el<20){ var gk=(20-el)/20; hor=hor.clone().lerp(new T.Color(0xFFC894),.75*gk); top=top.clone().lerp(new T.Color(0x8FA3C0),.4*gk); } paintSky(top,hor,OPEN_SITE?mix(0x23281F,0x8C9A78,day):mix(0x2E2B27,0xBDB6AA,day),{day:day}); scene.fog.color.copy(OPEN_SITE?mix(0x23281F,0x9AA688,day):hor); }
   hemi.intensity=(0.2+0.8*day)*(mode==='overview'?(MODEL?.62:1.35):1);   // from above, a little more sky light so the shade of the floors above reads softer
   scene.environmentIntensity=(0.12+0.43*day)*(mode==='eye'&&SLAB?1.95:MODEL?.72:1);   // (more where the slab over the rooms shades them: the light their own walls would send back)
   var EVE=mode==='eye'&&LXSCENE!=='off'?1-day:0;   // a home in the evening: what the lamps' light sends back from the walls, warm
-  if(EVE){ hemi.intensity+=.6*EVE; scene.environmentIntensity*=1-.4*EVE; } hemi.color.set(0xDDE8F0).lerp(new T.Color(0xFFE6CC),EVE); hemi.groundColor.set(0xB8A58A).lerp(new T.Color(0xE4C6A4),EVE);
-  M.ceiling.emissive.set(EVE?0xFFE8CF:0xF6F3EE); M.ceiling.emissiveIntensity=SLAB?.1*EVE:.3*day+.1*EVE;   // under the floors above, the ceilings take the light the floors and walls send back up; without it they read as grey
+  if(EVE){ hemi.intensity+=.42*EVE; scene.environmentIntensity*=1-.4*EVE; } if(GOLD){ hemi.intensity*=1+.7*GOLD; scene.environmentIntensity*=1-.55*GOLD; }
+  hemi.color.set(0xDDE8F0).lerp(new T.Color(0xFFB878),GOLD).lerp(new T.Color(0xFFEEDC),EVE); hemi.groundColor.set(0xB8A58A).lerp(new T.Color(0xC98F5C),GOLD*.8).lerp(new T.Color(0xD9C4AA),EVE);
+  M.ceiling.emissive.set(EVE?0xFFF0E0:0xF6F3EE); M.ceiling.emissiveIntensity=SLAB?.1*EVE:(M.ceiling.emissiveMap?.8:.3)*day+.1*EVE;   // under the floors above, the ceilings take the light the floors and walls send back up; without it they read as grey
   // the room's fill fades with the sky, so evenings read as evenings
   EXPO0=EXPO*(1+0.12*(1-day)); renderer.toneMappingExposure=EXPO0*OUTK*AEK;          // a touch more exposure at night, as a photographer would
   NIGHT=el<6?1-Math.max(0,el)/6:0; if(typeof setLights==='function')setLights(); var lampI=NIGHT*12;
@@ -2125,7 +2131,7 @@ var winLights=[], DAY=1;
 // number of lights never changes (a change rebuilds every shader, seconds on some computers), and a lamp that is off
 // costs nothing. Each lamp keeps its own (hidden) light as the record of where and how bright it is.
 var LAMPP=[], LAMPN=4, lampAt=null;
-for(var li=0;li<LAMPN;li++){ var lpp=new T.PointLight(0xFFDDB4,0,6,2); scene.add(lpp); LAMPP.push(lpp); }
+for(var li=0;li<LAMPN;li++){ var lpp=new T.PointLight(0xFFE4C6,0,6,2); scene.add(lpp); LAMPP.push(lpp); }
 function placeLamps(force){ if(!LAMPP||!LAMPP.length)return;
   var at=typeof mode!=='undefined'&&mode==='eye'?camera.position:controls.target;
   if(!force&&lampAt&&lampAt.distanceToSquared(at)<.09)return; lampAt=at.clone();
@@ -2150,8 +2156,22 @@ function makeWindowLights(){
       pos:P(alongX?cx:cx+sg*8,alongX?cy+sg*8:cy,(b[2]+b[5])/2),look:P(alongX?cx:cx+sg*200,alongX?cy+sg*200:cy,(b[2]+b[5])/2-40)});
   });
   for(var i=0;i<Math.min(WINN,WINS.length);i++){ var l=new T.RectAreaLight(0xF4F1EA,0,1,1); scene.add(l); winLights.push(l); }
-  placeWindowLights(true); setWindowLights();
+  placeWindowLights(true); setWindowLights(); ceilingGlow();
 }
+// under the floors above, the ceilings are lit by what comes in at the windows: bright beside them, softer further in and round
+// a corner. Worked out once for the plan on a 20 cm grid and kept as a small picture, so it costs nothing while you walk.
+var CGLOW=null;
+function ceilingGlow(){
+  if(typeof SLAB==='undefined'||SLAB||!WINS.length||!ceilings.length)return;
+  var b=[1e9,1e9,-1e9,-1e9]; ceilings.forEach(function(m){ m.geometry.computeBoundingBox(); var q=m.geometry.boundingBox; b=[Math.min(b[0],q.min.x),Math.min(b[1],q.min.z),Math.max(b[2],q.max.x),Math.max(b[3],q.max.z)]; });
+  var st=20*S, W=Math.ceil((b[2]-b[0])/st), H=Math.ceil((b[3]-b[1])/st), wall=new Uint8Array(W*H), out=new Float32Array(W*H);
+  SCENE.items.forEach(function(it){ if(it.g!=='wall'||it.v||!it.b||it.b[5]<225||it.b[2]>30)return; var q=it.b; for(var y=Math.max(0,Math.floor((q[1]*S-b[1])/st));y<Math.min(H,(q[4]*S-b[1])/st);y++)for(var x=Math.max(0,Math.floor((q[0]*S-b[0])/st));x<Math.min(W,(q[3]*S-b[0])/st);x++)wall[y*W+x]=1; });
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){ var px=b[0]+(x+.5)*st, py=b[1]+(y+.5)*st, sum=0; WINS.forEach(function(o){ var dx=o.pos.x-px, dy=o.pos.z-py, d=Math.hypot(dx,dy), hid=0; for(var t=1,n=Math.floor(d/st);t<n-1;t++){ var i=Math.floor((py+dy*t/n-b[1])/st)*W+Math.floor((px+dx*t/n-b[0])/st); if(wall[i]&&++hid>1)break; } sum+=o.w*o.h/6*(hid>1?.12:1)/(1+d*d/5); }); out[y*W+x]=.34+.66*(1-Math.exp(-1.5*sum)); }
+  var c=document.createElement('canvas'), g; c.width=W; c.height=H; g=c.getContext('2d'); var im=g.createImageData(W,H);
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){ var s=0,n=0; for(var j=-2;j<=2;j++)for(var i=-2;i<=2;i++){ var u=x+i,v=y+j; if(u>=0&&v>=0&&u<W&&v<H){ s+=out[v*W+u]; n++; } } s=Math.round(255*s/n); im.data.set([s,s,s,255],(y*W+x)*4); }
+  g.putImageData(im,0,0); if(CGLOW)CGLOW.dispose(); CGLOW=new T.CanvasTexture(c); CGLOW.minFilter=T.LinearFilter; CGLOW.generateMipmaps=false;
+  ceilings.forEach(function(m){ var p=m.geometry.attributes.position, uv=new Float32Array(p.count*2); for(var i=0;i<p.count;i++){ uv[i*2]=(p.getX(i)-b[0])/(W*st); uv[i*2+1]=1-(p.getZ(i)-b[1])/(H*st); } m.geometry.setAttribute('uv',new T.BufferAttribute(uv,2)); });
+  var first=!M.ceiling.emissiveMap; M.ceiling.emissiveMap=CGLOW; if(first)M.ceiling.needsUpdate=true; setSun(); }
 function placeWindowLights(force){
   if(!winLights.length)return;
   var at=mode==='eye'?camera.position:controls.target;
@@ -2160,8 +2180,9 @@ function placeWindowLights(force){
   WINS.map(function(o){ return {o:o,d:o.c.distanceTo(at)+(here&&o.room!==here?6:0)}; }).sort(function(a,b){ return a.d-b.d; })
     .slice(0,winLights.length).forEach(function(e,i){ var l=winLights[i], o=e.o; l.width=o.w; l.height=o.h; l.position.copy(o.pos); l.lookAt(o.look); });
 }
+var GOLD=0;
 function setWindowLights(){ var k=Q.get('wink')?+Q.get('wink'):2.2;
-  winLights.forEach(function(l){ l.intensity=(mode==='eye'?k:k*.5)*DAY; l.visible=HQ.win; }); }   // kept in even at nought: a change in the number of lights rebuilds every shader
+  winLights.forEach(function(l){ l.intensity=(mode==='eye'?k:k*.5)*DAY*(1+.25*GOLD); if(!l.userData.c0)l.userData.c0=l.color.clone(); l.color.copy(l.userData.c0).lerp(new T.Color(0xFFA455),.75*GOLD); l.visible=HQ.win; }); }   // kept in even at nought: a change in the number of lights rebuilds every shader
 
 // ---------- the lighting plan (05-package) in 3D: coves, downlights, wall washers, ceiling lights, lamps, under-shelf
 // strips and garden lights, each a glowing fitting with a soft pool or wash of light, grouped by room and driven by the
@@ -2260,7 +2281,7 @@ function pieceLamps(){ if(!PLDIRTY)return; PLDIRTY=false; for(var i=lamps.length
   var at=[]; function from(root,k){ root.traverse(function(m){ if(!m.isMesh||m.material!==M.lamp||m.userData.lx)return; m.geometry.computeBoundingBox(); var c=m.geometry.boundingBox.getCenter(new T.Vector3()); m.updateWorldMatrix(true,false); m.localToWorld(c); at.push([c,root,k]); }); }
   fList().forEach(function(p){ var o=fObjs[p.id]; if(o&&!p.gone)from(o,fDim(p).m==='flamp'?1:.42); }); if(DRAPES)from(DRAPES,.8);
   if(SLAB)(SCENE.rooms||[]).forEach(function(r){ if(!r.r||at.some(function(a){ var x=a[0].x/S, y=a[0].z/S; return x>r.r[0]&&x<r.r[2]&&y>r.r[1]&&y<r.r[3]; }))return; at.push([P((r.r[0]+r.r[2])/2,(r.r[1]+r.r[3])/2,CEIL_M*100-45),null,1.15]); });
-  at.forEach(function(a){ var pl=new T.PointLight(0xFFE2C2,0,7,1.7), h=new T.Object3D(); pl.visible=false; pl.userData={fp:1,k:a[2],root:a[1]}; h.position.copy(a[0]); h.add(pl); h.updateMatrixWorld(true); lamps.push(pl); }); }
+  at.forEach(function(a){ var pl=new T.PointLight(0xFFE7CE,0,7,1.7), h=new T.Object3D(); pl.visible=false; pl.userData={fp:1,k:a[2],root:a[1]}; h.position.copy(a[0]); h.add(pl); h.updateMatrixWorld(true); lamps.push(pl); }); }
 function lxRamp(g){ if(!LXRAMP)return 1; var i=LXRAMP.order.indexOf(g); if(i<0)i=LXRAMP.order.length;
   return Math.max(0,Math.min(1,(performance.now()-LXRAMP.t0-i*320)/500)); }
 function startLxRamp(delay){
@@ -2608,7 +2629,7 @@ var UPPER=(function(){<@v74> var top=+((ALL.site||{}).floors_above||0); if(!top)
   var m=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false})); m.position.y=<@v78>top*S</@v78>; m.castShadow=true; m.receiveShadow=false; m.renderOrder=-1;
   m.userData={proxy:1}; scene.add(m); return m;})();
 var SLAB=!(UPPER&&UPPER.isObject3D); if(SLAB&&!Q.get('cut'))state.cut='cut';   // no floors above are modelled: the slab over the rooms casts its own shade
-ceilings.forEach(function(m){ m.castShadow=SLAB; });
+ceilings.forEach(function(m){ m.castShadow=SLAB; }); if(!SLAB){ M.porcelain.color.set(0xEEE7DB); ceilingGlow(); }   // (warm tiles: pure white ones burn out by day)
 // the <@v79>neighbouring buildings from apartment.json (context)</@v79>. Plain massing when you walk,
 // shadow-only from above so they never hide the apartment
 var HIDDEN=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
@@ -2900,7 +2921,7 @@ function pieceScore(ps,x,y,th,wins){ var s=0; (wins||[]).forEach(function(b){ va
  ps.forEach(function(p){ var dx=p.x-x, dy=p.y-y, d=Math.hypot(dx,dy)||1, off=Math.abs(Math.atan2(Math.sin(Math.atan2(dy,dx)-th),Math.cos(Math.atan2(dy,dx)-th))); if(off>.75)return;
     if(d-p.rd<75&&p.h>38)s-=2.2; var front=p.face?-(p.f[0]*dx+p.f[1]*dy)/d:.4; s+=p.w*(1-off*.7)*(front>0?.35+front*.65:front*.9); }); return Math.max(-7,s); }
 function composeRoom(rm,obs,like){   // as a photographer would: from a far corner, across the diagonal, with the windows to one side of the frame
-  var r=rm.r, best=null, cx=(r[0]+r[2])/2, cy=(r[1]+r[3])/2, lp=lightPoint(rm), diag=Math.hypot(r[2]-r[0],r[3]-r[1]), tight=Math.min(r[2]-r[0],r[3]-r[1])<160, PV=pieceView(rm), PW=PV.length?windowsOf(rm):[];
+  var r=rm.r, best=null, cx=(r[0]+r[2])/2, cy=(r[1]+r[3])/2, lp=lightPoint(rm), diag=Math.hypot(r[2]-r[0],r[3]-r[1]), tight=Math.min(r[2]-r[0],r[3]-r[1])<160, slim=(function(w,h){ return Math.min(w,h)<220&&Math.max(w,h)>1.8*Math.min(w,h)?(w>h?1:-1):0; })(r[2]-r[0],r[3]-r[1]), PV=pieceView(rm), PW=PV.length?windowsOf(rm):[];
   [45,80,120].forEach(function(ins){ if(2*ins>Math.min(r[2]-r[0],r[3]-r[1])-20&&ins>45)return;
     var xs=[r[0]+Math.min(ins,(r[2]-r[0])/2),cx,r[2]-Math.min(ins,(r[2]-r[0])/2)], ys=[r[1]+Math.min(ins,(r[3]-r[1])/2),cy,r[3]-Math.min(ins,(r[3]-r[1])/2)];
     xs.forEach(function(x){ ys.forEach(function(y){
@@ -2911,6 +2932,7 @@ function composeRoom(rm,obs,like){   // as a photographer would: from a far corn
       var a=assessView(obs,pos,dir,false,.7,tight), score=a.open+Math.min(a.ahead,8)*.25-a.blocked*4-(tight?0:Math.max(0,a.slab-1)*1.3)-(a.room?0:20)+4*a.furn+1.5*a.deep;   // furniture and depth make a view
       if(lp){ var wx=lp[0]-x, wy=lp[1]-y, wl=Math.hypot(wx,wy)||1, ang=Math.acos(Math.max(-1,Math.min(1,(wx*(tx-x)+wy*(ty-y))/(wl*Math.hypot(tx-x,ty-y)))))*180/Math.PI;
         score+=2*wl/diag+(ang>12&&ang<40?1.5:ang<=12?.3:-1); }       // far from the windows, with them in view but off-centre
+      if(slim)score+=5*Math.abs(slim>0?Math.cos(th):Math.sin(th));        // a corridor is seen along its length
       if(like)score+=9*(Math.cos(th)*like[0]+Math.sin(th)*like[1]);     // a named view still looks the way it was meant to
       if(PV.length)score+=pieceScore(PV,x,y,th,PW)*.8;
       if(!best||score>best.score)best={score:score,pos:[x,y,EYE],look:[tx,ty,100]};
@@ -2932,7 +2954,7 @@ function resolveView(name){
   var v=VIEWS[name]; if(v.mode==='overview'||v.fixed)return v;
   var key=LAYOUT+'|'+(camera.aspect<.9?'u|':'')+state.d+DOORV+'|'+state.isl+'|'+((typeof fsolids!=='undefined'&&fsolids&&fsolids.length)||0)+'|'+(typeof fList==='function'?fList().map(function(p){ return p.t+(p.x|0)+(p.y|0)+p.r; }).join():'')+'|'+name; if(RESOLVED[key])return RESOLVED[key];
   var obs=viewObstacles(), rm=roomAt(v.pos[0],v.pos[1]), seated=v.pos[2]<EYE-10, out=null;
-<@v93>  if(v.compose&&rm){ var cs=DRESS&&!LOWEND?asIndoors(function(){ return phSpotFor(rm,phSolids(),1.5); }):null, cc=cs?{pos:[cs.x,cs.y,EYE],look:[cs.x+cs.f.x*300,cs.y+cs.f.z*300,EYE-26]}:composeRoom(rm,obs); cc=upright(rm,cc); if(cc)return (RESOLVED[key]={pos:[cc.pos[0]+.13,cc.pos[1]+.07,cc.pos[2]],look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, seen wide. Press 1:1 to see it as your eye would.'}); }   // (a hair off the grid: standing exactly on it, a drawing engine can lose the floor)
+<@v93>  if(v.compose&&rm){ var sw=rm.r[2]-rm.r[0], sd=rm.r[3]-rm.r[1], cs=DRESS&&!LOWEND&&!(Math.min(sw,sd)<220&&Math.max(sw,sd)>1.8*Math.min(sw,sd))?asIndoors(function(){ return phSpotFor(rm,phSolids(),1.5); }):null, cc=cs?{pos:[cs.x,cs.y,EYE],look:[cs.x+cs.f.x*300,cs.y+cs.f.z*300,EYE-26]}:composeRoom(rm,obs); cc=upright(rm,cc); if(cc)return (RESOLVED[key]={pos:[cc.pos[0]+.13,cc.pos[1]+.07,cc.pos[2]],look:cc.look,z:.7,msg:rm.n+', '+rm.d+' m, seen wide. Press 1:1 to see it as your eye would.'}); }   // (a hair off the grid: standing exactly on it, a drawing engine can lose the floor)
 </@v93>  var fits=(!v.need||hasPiece(v.need,v.pos[0],v.pos[1],seated?70:420))&&(!v.room||(rm&&rm.n.indexOf(v.room)===0));
   if(fits){
     var pos=P(v.pos[0],v.pos[1],v.pos[2]), dir=P(v.look[0],v.look[1],v.look[2]).sub(pos).normalize(), fl=new T.Vector3(dir.x,0,dir.z).normalize(), rt=new T.Vector3(-fl.z,0,fl.x);
@@ -3520,7 +3542,7 @@ function dBuild(pc){ // a designed piece, exactly as the model draws it, centred
   SCENE.items.forEach(function(it){ if(it.pc!==pc)return; var sh=itemShape(it); if(!sh)return; var m=it.m, g=sh.geo;
     if(it.m!=='keys')worldUV(g,TEXM[m]||1); g.translate(-cx*S,0,-cy*S);
     var o=new T.Mesh(g,getMat(m,false)); o.castShadow=it.m!=='glass'; o.receiveShadow=true; o.userData={dmk:m}; G.add(o); });
-  if(!/^Rug/.test(p.n)){ var cs=new T.Mesh(blobGeo(-(b[3]-b[0])/2,-(b[4]-b[1])/2,(b[3]-b[0])/2,(b[4]-b[1])/2,9),blobMat); cs.renderOrder=1; G.add(cs); }
+  if(!/^Rug/.test(p.n)){ var cs=new T.Mesh(blobGeo(-(b[3]-b[0])/2,-(b[4]-b[1])/2,(b[3]-b[0])/2,(b[4]-b[1])/2,9,p.n),blobMat); cs.renderOrder=1; G.add(cs); }
   return G; }
 function pcRegister(){ // the designed pieces of this plan that can be moved, as Furnish kinds ('@' and their number)
   Object.keys(FDEF).forEach(function(k){ if(k.charAt(0)==='@')delete FDEF[k]; });
@@ -3860,7 +3882,7 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
   else if(m==='acout'){ A(fBox(w,d,h,0,M.white)); disc(Math.min(h,w)*.36,1,h/2,fM('grey'),-w*.1,hd+.5); }
   else A(fBox(w,d,h,y,MT(M.white)));
   fMerge(G); if(PR.children.length){ fMerge(PR); PR.userData.props=1; PR.visible=state.st==='on'; G.add(PR); }
-  if(blob)(m==='corner'?[[-hw,-hd,hw,-hd+95],[-hw,-hd+95,-hw+95,hd]]:[[-hw,-hd,hw,hd]]).forEach(function(q){ var cs=new T.Mesh(blobGeo(q[0],q[1],q[2],q[3],9),blobMat); cs.renderOrder=1; G.add(cs); });
+  if(blob)(m==='corner'?[[-hw,-hd,hw,-hd+95],[-hw,-hd+95,-hw+95,hd]]:[[-hw,-hd,hw,hd]]).forEach(function(q){ var cs=new T.Mesh(blobGeo(q[0],q[1],q[2],q[3],9,D.name||D.n),blobMat); cs.renderOrder=1; G.add(cs); });
   if(D.mir)fMirror(G);
   return G;
 }
@@ -4735,7 +4757,7 @@ function draw(full){
   var t0=performance.now();
   var pr=full?DPR_MAX:(DPR_MOVE||DPR_MAX); if(pr!==DPR){ DPR=pr; renderer.setPixelRatio(DPR); resize(); STATS.dpr=DPR; }   // still: always full sharpness
   txSize(full);
-  sunArc.visible=arcOn();                       // decided before drawing, so a jump into a room never shows the guide for a frame
+  if(NORTH&&!PH)NORTH.visible=mode==='overview'; sunArc.visible=arcOn();                       // decided before drawing, so a jump into a room never shows the guide for a frame
   if(aoPass)aoPass.enabled=HQ.ao&&(full||!FX.prog);
   var dofOn=full&&HQ.dof&&!LOWEND&&mode==='overview'&&!renderer.xr.isPresenting;
   if(dofOn){ var dist=camera.position.distanceTo(controls.target); dofPass.uniforms.focus.value=dist; dofPass.uniforms.aperture.value=.00035*20/Math.max(8,dist); }
@@ -4756,7 +4778,7 @@ function aeMeter(){   // how much light to let in, against now: 1 leaves it
   return 1; }
 function aeSet(k){ AEK=Math.max(.38,Math.min(1,k)); renderer.toneMappingExposure=EXPO0*OUTK*AEK; }
 function aeLook(){
-  if(!SLAB||SHOOTING||mode!=='eye'){ if(AEK!==1&&mode!=='eye'){ AET=1; aeSet(1); dirty=true; } return; }
+  var idle=mode!=='eye'||!SLAB&&DAY>.5; if(SHOOTING||idle){ if(AEK!==1&&idle&&!SHOOTING){ AET=1; aeSet(1); dirty=true; } return; }
   var r=roomAt(camera.position.x/S,camera.position.z/S), v=controls.target.clone().sub(camera.position), at=(r?r.n:'out')+Math.round(Math.atan2(v.x,-v.z)*4/Math.PI)+'|'+Math.round(state.hour);
   if(at!==AE.at){ AE.at=at; AE.n=0; } if(AE.n>=4)return; AE.n++;
   var k=r?aeMeter():1/AEK; if(Math.abs(k-1)<.03){ AE.n=4; return; } AET=Math.max(.38,Math.min(1,AEK*k)); if(Math.abs(AET-AEK)>.01)dirty=true; }
@@ -5011,7 +5033,7 @@ function peOpen(on){
   if(on&&!cpIs(LAYOUT)&&PE_ORIG[LAYOUT]){ if(document.getElementById('cpch'))return; var cw=ALL.layouts[LAYOUT].name; cpChoose(LAYOUT,function(id,nw){ setLayout(id); toast('',cw+' stays as designed: you are '+(nw?'working on a new copy, ':'carrying on with ')+ALL.layouts[id].name); peOpen(true); }); return; }   // the designs are locked: changes go into a copy
   PE.on=on; peEl.hidden=!on; appEl.classList.toggle('pefull',!!on); try{ if(window.parent!==window)window.parent.postMessage({studioFull:!!on,id:LAYOUT,edited:!on&&cpIs(LAYOUT)&&peHas(LAYOUT)},'*'); }catch(e){}   // the studio gives the editor the whole screen   // the plan editor takes the whole screen; the panel comes back with the 3D document.getElementById('z2d').setAttribute('aria-pressed',String(on));
   if(on){ if(!PE_ORIG[LAYOUT]){ toast('','This plan has no editable walls'); PE.on=false; peEl.hidden=true; return; }
-    if(!PE.told){ PE.told=1; toast('','Change the plan as you like: drag a wall to move it, tap + Door or + Window to add one, then 3D to see it. Your drawing stays as it was.'); }
+    if(!PE.told){ PE.told=1; toast('','Change the plan as you like: drag a wall to move it, tap + Door or + Window to add one, then See it in 3D. Your drawing stays as it was.'); }
     peEl.style.left=(panelCover()||0)+'px'; PE.sel=null; PE.fr=null; PE.place=null; PE.placeAt=null; PE.undo=[]; PE.redo=[]; peFit(); peDraw(); peTool('sel'); if(PE_EMB)window.parent.postMessage({apt:'edit-ready',plan:LAYOUT},'*'); if(window.parent!==window)setTimeout(function(){ if(PE.on){ peFit(); peDraw(); } },400); }
   else peApply(); }
 function peSync(k){ var T=peHas(k)?PE_T[k]:null, s=T?JSON.stringify(T):'';     // the plan's 3D scene follows its trial
@@ -6651,13 +6673,14 @@ function phTrace(q,cb){
 // the whole home as an architect's model, on screen and photographed: the walls cut at 1.25 m with a solid dark top, as
 // on a plan, and what hangs higher left out. phModel(true) sets it up, phModel(false) puts everything back.
 function phModel(on){
-  if(!on){ if(!MODEL)return; scene.remove(MODEL.top); MODEL.top.geometry.dispose(); MODEL.top.material.dispose(); MODEL.hid.forEach(function(m){ m.visible=true; }); MODEL.cut.forEach(function(q){ if(q[0].material===q[2])q[0].material=q[1]; q[2].dispose(); }); MODEL=null; return; }
-  if(MODEL||!wallBoxes.length)return; MODEL={hid:[],cut:[]};
+  if(!on){ if(!MODEL)return; [MODEL.top,MODEL.wood].forEach(function(q){ if(q){ scene.remove(q); q.geometry.dispose(); q.material.dispose(); } }); MODEL.hid.forEach(function(m){ m.visible=true; }); MODEL.cut.forEach(function(q){ if(q[0].material===q[2])q[0].material=q[1]; q[2].dispose(); }); MODEL=null; return; }
+  if(MODEL||!wallBoxes.length)return; MODEL={hid:[],cut:[]}; var tops=[];
   var g=mergeGeometries(wallBoxes.map(function(b){ var q=new T.PlaneGeometry((b[3]-b[0])*S,(b[4]-b[1])*S); q.rotateX(-Math.PI/2); q.translate((b[0]+b[3])/2*S,1.253,(b[1]+b[4])/2*S); return q; }),false);
   MODEL.top=new T.Mesh(g,new T.MeshStandardMaterial({color:0x4a4641,roughness:.95})); MODEL.top.receiveShadow=true; scene.add(MODEL.top);
-  var bb=new T.Box3(); Object.keys(fObjs).forEach(function(k){ var o=fObjs[k]; if(!o.visible)return; o.updateMatrixWorld(true); var wet=/^(hob|sink|van|shower|base|dw)/.test(o.userData.key||''), on1=bb.setFromObject(o).min.y<.3; o.traverse(function(m){ if(!m.isMesh||!m.visible||Array.isArray(m.material))return;
-    bb.setFromObject(m); if(bb.max.y<=1.3||(bb.min.y<=.7&&!wet))return; if(bb.min.y>.7){ if(wet||!on1){ m.visible=false; MODEL.hid.push(m); } return; }   // pictures, mirrors, hoods and cupboards on the wall
-    { var c=m.material.clone(); c.clippingPlanes=[cutPlane]; c.clipShadows=true; MODEL.cut.push([m,m.material,c]); m.material=c; } }); });
+  var bb=new T.Box3(); Object.keys(fObjs).forEach(function(k){ var o=fObjs[k]; if(!o.visible)return; o.updateMatrixWorld(true); bb.setFromObject(o); var bx=bb.clone(), wet=/^(hob|sink|van|shower|base|dw)/.test(o.userData.key||''), tl=/^(ward|cup|fridge|tall|oven|book|shelf|shelv|store|stor|bcase|larder)/.test(o.userData.key||''), on1=bx.min.y<.3; if(tl&&bx.max.y>1.3&&bx.min.y<=.7){ var tp=new T.PlaneGeometry(bx.max.x-bx.min.x,bx.max.z-bx.min.z); tp.rotateX(-Math.PI/2); tp.translate((bx.min.x+bx.max.x)/2,1.25,(bx.min.z+bx.max.z)/2); tops.push(tp); } o.traverse(function(m){ if(!m.isMesh||!m.visible||Array.isArray(m.material))return;
+    bb.setFromObject(m); if(bb.max.y<=1.3||(bb.min.y<=.7&&!wet&&!tl))return;      /* wardrobes, bookcases and the fridge are cut with the walls, solid; lamps and plants stay whole */ if(bb.min.y>.7){ if(wet||!on1){ m.visible=false; MODEL.hid.push(m); } return; }   // pictures, mirrors, hoods and cupboards on the wall
+    { var c=m.material.clone(); c.clippingPlanes=[cutPlane]; c.clipShadows=true;  MODEL.cut.push([m,m.material,c]); m.material=c; } }); });
+  if(tops.length){ MODEL.wood=new T.Mesh(mergeGeometries(tops,false),new T.MeshStandardMaterial({color:0xA98F6E,roughness:.9})); MODEL.wood.receiveShadow=true; scene.add(MODEL.wood); }      // their cut tops, in the colour of wood
 }
 function phShoot(o,done){
   if(!o.quick&&mode==='eye'&&window.Worker&&Q.get('trace')!=='0'&&(o.n||64)>8){ o=Object.assign({},o,{n:Math.min(o.n||64,40)}); }   // the rays bring the light, so fewer drawings do

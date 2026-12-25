@@ -210,6 +210,15 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Calmer 3D**: the sun's path shows only with the Light tools open, or when the studio asks (`SPASK`); the Furnish tab opens with two buttons and the rest come with "Change the furniture" (`.fon`).
   - **The 2D editor on a phone**: undo and redo stay at the top right, the tools fade where there are more, and the overall width stands outside the garden.
   - **Plain pictures** tilt by the spot's own `lo`, as photographs do. Bathrooms and kitchens may use a wider lens (80 to 90 degrees).
+- **The thirteenth review's lessons** (25 Dec 2026):
+  - **Green floors.** The ground plane (`land`) lies 20 cm under the floor when standing: at 2 cm, some phones drew it through the paving.
+  - **From above**, tall joinery is cut at 1.25 m like the walls (`phModel`, keys in `tl`) with a wood-coloured top (`MODEL.wood`). The north arrow shows only from above.
+  - **`WAYIN`** paves the way to the front door of homes with an open site. Narrow rooms are seen along their length (`slim` in `composeRoom`).
+  - **Evening.** `GOLD` warms the last hours of sun, `EVE` the lamps' own light; the exposure meter (`aeLook`) also works at night.
+  - **Homes with floors above** (AZAD): `ceilingGlow` works out once how much daylight reaches each part of the ceiling (a 20 cm grid, walls block it) and keeps it as the ceiling's
+    emissive picture, so it costs nothing while walking. Photographs switch it off through `emissiveIntensity`.
+  - **Contact shadows** (`blobGeo`) are soft rings: round under round pieces, lighter under tables and chairs. Pass the piece's name.
+  - **The reveal** on wide screens keeps its words in a band under the picture (`--band`); the picture of the whole home is shown whole.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

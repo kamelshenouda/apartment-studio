@@ -664,7 +664,7 @@ def openings_table():
         w = max(b[2] - b[0], b[3] - b[1])
         rows.append(f'<tr><td>{o[0]}</td><td>{htmlmod.escape(o[1] or "")}</td><td data-l="Width">{w / 100:.2f} m</td>'
                     f'<td data-l="Faces">{openings.facing(o[5])}° {sunpath.compass(openings.facing(o[5]))}</td>'
-                    + ''.join(f'<td data-l="Sun {d}" title="{h[k][0]:.1f} h">{hm(h[k][0])}</td>' for k, d in (('jun', '21 Jun'), ('mar', '21 Mar'), ('dec', '21 Dec'))) + '</tr>')
+                    + ''.join(f'<td data-l="{d}" title="{h[k][0]:.1f} h">{hm(h[k][0])}</td>' for k, d in (('jun', 'Sun 21 Jun'), ('mar', '21 Mar'), ('dec', '21 Dec'))) + '</tr>')
     return ''.join(rows)
 
 

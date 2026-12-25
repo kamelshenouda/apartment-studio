@@ -72,10 +72,10 @@
         if(/-(copies|furnish|trials|bin)$/.test(d.k)){ var m=lsmMerge(loc,d.v); if(m){ try{ localStorage.setItem(d.k,m); got++; }catch(e){} } } });
       done(got); }).catch(function(){ done(0); }); }
   function saveCur(){ try{ sessionStorage.setItem(KEY+'-cur',JSON.stringify(CUR)); }catch(e){} }
-  function designName(k){ var t=document.getElementById('tab-'+k); if(!t)return k==='existing'?'the plan as built':'the plan'; var sm=t.querySelector('small'), sub=sm?sm.textContent:'', main=t.textContent.replace(sub,'').trim(), rv=(sub.match(/Rev [\d.]+/)||[])[0];
+  function designName(k){ var t=document.getElementById('tab-'+k); if(!t)return k==='existing'?'the plan as built':'the plan'; var sm=t.querySelector('small'), sub=sm?sm.textContent:'', tg=t.querySelector('.tag'), main=t.textContent.replace(sub,'').replace(tg?tg.textContent:'','').trim(), rv=(sub.match(/Rev [\d.]+/)||[])[0];
     return rv?rv+' · '+main:main; }
   function newCopy(from){ var l=copies(), used={}; l.forEach(function(c){ used[c.id]=1; }); var n=1; while(used['copy-'+from+'-'+n])n++;
-    var c={id:'copy-'+from+'-'+n,from:from,name:(n>1?'Copy '+n+' of ':'Copy of ')+designName(from),at:new Date().toISOString()}; l.push(c); saveCopies(l); return c; }
+    var c={id:'copy-'+from+'-'+n,from:from,name:document.getElementById('tab-'+from)?(n>1?'Copy '+n+' of ':'Copy of ')+designName(from):'Your copy'+(n>1?' '+n:''),at:new Date().toISOString()}; l.push(c); saveCopies(l); return c; }
   function copyOf(id){ return copies().filter(function(c){ return c.id===id; })[0]; }
   function dropCopy(id){ var l=copies().filter(function(c){ return c.id!==id; }); saveCopies(l); setTimeout(lsmPush,0);
     try{ for(var i=localStorage.length-1;i>=0;i--){ var kk=localStorage.key(i); if(kk&&kk.indexOf('apt3d-trial2-'+id+'-')===0)localStorage.removeItem(kk); }
