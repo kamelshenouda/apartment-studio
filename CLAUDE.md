@@ -193,6 +193,7 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Six styles that differ at a glance.** `acc` in `styles.json` also names the dining chair (`chair`: wish, medal, spindle, ladder, sling; `dining` in `fBuild`, inside the
     catalogue's footprint), the set of prints (`prints`: ink, classic, leaf, sol, block; `PRINTS`), what frames them (`frame`), the curtains (`drape`) and the vases (`clay`).
     `fPrint` puts a square drawing in any frame without stretching it.
+    `bent` makes a bent rail: rounded ends, grain along it at true size, and it returns its curve so a post can end on it.
   - **Bathrooms** are photographed towards the window with the basin in view (`want.test('bath')` in `phSpotFor`: a finer grid, daylight counts, a window cut by the edge does not).
   - **The front door** walks on into the living room (`walkIn`); any touch, key or view stops it.
   - **The layout question** looks close at the rooms that change (`box` of each option, `goto('part')`, `fitAbove(pos,look,part)`), without room names (`LAYQ`), with Before and After.
