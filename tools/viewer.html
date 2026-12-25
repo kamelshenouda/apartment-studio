@@ -2016,7 +2016,7 @@ var SKYW=LOWEND?1024:2048, skyCanvas=document.createElement('canvas'); skyCanvas
 var skyTex=new T.CanvasTexture(skyCanvas); skyTex.colorSpace=T.SRGBColorSpace; skyTex.mapping=T.EquirectangularReflectionMapping; skyTex.generateMipmaps=false; skyTex.minFilter=T.LinearFilter;
 var SKYCL=null, SKYTR=null, HORIZON=null;
 // the far trees, rendered once from real leaves (tools/horizon.webp); the drawn ones below stand in until it loads
-if(ALL.horizon){ var hzIm=new Image(); hzIm.onload=function(){ HORIZON=hzIm; SKYCL=null; setSun(); dirty=true; }; hzIm.src=ALL.horizon; }
+if(ALL.horizon){ var hzIm=new Image(); hzIm.onload=function again(){ if(!SEASON_SHORT){ setTimeout(again,120); return; } HORIZON=hzIm; SKYCL=null; setSun(); dirty=true; };   /* it may arrive before the page has finished starting */ hzIm.src=ALL.horizon; }
 function skyLayers(){ var W=SKYW, H=W/2, k=W/2048, c=document.createElement('canvas'), g=c.getContext('2d'), i, j; c.width=W; c.height=H;
   for(i=0;i<34;i++){ var el=.1+Math.pow(rnd(i+201),1.3)*.62, cy=H*(.5-el/2*.9), cx=rnd(i+233)*W, len=(90+rnd(i+251)*260)*k*(.6+el), th=(5+rnd(i+271)*16)*k*(.5+el);   // banks of soft puffs, flatter near the horizon
     for(j=0;j<26;j++){ var t=j/25-.5, x=cx+t*len*1.6+(rnd(i*31+j)-.5)*30*k, y=cy+(rnd(i*37+j)-.5)*th*1.4-Math.cos(t*Math.PI)*th*.7, r=th*(.8+rnd(i*41+j)*1.5)*(1-Math.abs(t)*.9), a=.1+rnd(i*43+j)*.13;
