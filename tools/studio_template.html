@@ -35,7 +35,7 @@
   --btn:#ffffff; --btn-ink:#0b0b0d; --ok:#C4F951; --warn:#FFB27A; --bad:#FF8A8A; --glow1:rgba(46,168,245,.38); --glow2:rgba(124,79,238,.34); --wall:#f5f5f7; }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0} @media (max-width:640px){ .hero{overflow-x:clip} }   /* the hero glow reaches past a phone edge: no sideways scroll */
+html,body{margin:0} html{overflow-x:clip}   /* the hero's glow reaches past the edge: no sideways scroll */
 body{background:var(--bg) fixed,var(--solid);color:var(--ink);font:300 16px/1.6 var(--font);min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 .bar{display:flex;align-items:center;gap:18px;padding-inline:20px;padding-block:14px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}

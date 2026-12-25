@@ -106,6 +106,8 @@ def room_cards(shots, plan, sizes):
             why, dim = GARDEN.get(plan.get('garden') or '', ''), ''
         else:
             why = (plan.get('why') or {}).get(n, '')
+            if q['view'] != view:      # the table: how many it seats, as the design story says
+                why = next((b['did'].split(',')[0] for b in plan.get('because') or [] if b['did'].startswith('A table for')), '')
             r = sizes.get(n)
             dim = f"{r['w'] / 100:.2f} × {r['d'] / 100:.2f} m · {exact(r['w'] * r['d'] / 1e4)} m²" if r else ''
         cards.append(f'<article class="room{" garden" if q["view"] == "garden" else ""}"><a href="3d.html#{esc(view)}" tabindex="-1" aria-hidden="true"><img src="{esc(q["file"])}" alt="{esc(n)}, in 3D" loading="lazy" width="1500" height="1000"></a>'
