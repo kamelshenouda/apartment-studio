@@ -98,11 +98,97 @@ When the owner asks for this (or anything like it), go through these steps in or
   On phones `cardInView` puts each question's heading just under the picture.
 - **Photographs, the details.** Indoors the view outside is held back (`PH.hold`, `PHOUT`) so the garden keeps its greens. The bounce lights are softened in `T.ShaderChunk.lights_pars_begin` (a console warning says so if three.js changes that line). By day the lamps are lit but add no light (they cast no shade and would glow through a table). Mirrors take the room's exposure (`mirrored`), very bright things lose their colour in
   `phDev`, and halls are not photographed. `3d.html` is a full document with a viewport line; without it phones lay it out 980 px wide.
+- **Traced photographs** (24 Dec 2026). `phTrace` sends the room's triangles (`ptGeo`) to workers (`ptWorker`, processor only) that follow
+  real light: metals and mirrors reflect the room, greens are greyed so the lawn doesn't tint a ceiling. `phLay` lays that light over the
+  drawings. About 9 s a photo; `?trace=0` turns it off. Everything a photograph changes is put back in `end()`: keep it so.
+  - **Little time.** Against the clock (every visitor's photographs) a ray goes out for every fourth pixel, always through the
+    middle of one of the picture's own pixels, and `phFil` mode 5 gives each pixel the light of its own surface. Clean on an ordinary
+    laptop; a ray for every pixel in the same time looked brushed. `spp` with `half: false` (tests) traces every pixel.
+  - **Outside** is softly out of focus and held back (mode 4, `gone`): past the home's edge or past a window of the room.
+  - **Cloth.** `texLinen` (half a metre of uneven yarns) is on every upholstery, bed and curtain; `texRug` is rows of loops.
+  - **Framing** (`phSpotFor`): a tall cupboard filling the frame loses, each wanted kind of piece in view gains. Every photograph says
+    `look: {out, wall, hero}`; the studio's reveal opens on the best of them, whole, never cropped to a strip on a phone.
+  - **Greenery.** `LEAFY`, `leafyBall`, `leafyBox` are leaf cards over a dark core; `groveMake` plants the garden's edges and `lawnMake`
+    grows grass, for photographs only. Both stay out of the traced geometry (far too many triangles).
+  - **Arches** in the 3D are one smooth shape (`archRuns` joins the slices `build_3d.py` writes).
+  - **The whole home** (`phModel`): photographed from 54 degrees up as an architect's model: solid walls cut at 1.25 m with a dark top
+    (`wallBoxes`), wall-hung things and hoods left out, home and garden fitted whole. `clipShadows` keeps the part cut away from casting shade.
+  - **Wet rooms and kitchens**: glazed tiles to 212 cm only where a real wall stands (`wallAt`), dark shadow gaps between units (`fM('gap')`).
+  - **Gardens**: only what is over 8.5 m away goes soft (`PH.hold(k, far)`).
+  - **A comment inside a joined line** must be `/* */`: a `//` once hid the rest of a line and the page would not start.
+  - **Photograph this** (`photoHere`, the camera button and the C key): the view on screen as a photograph, developing over it. The first one times
+    the device; a drag, a step, another control or Escape puts it away (`photoAway`, which also ends the rays: `PTSTOP`). Under 8 rays a
+    pixel the rays are left out and the drawn light is used. Clear glass sits out of every photograph (`PH.pane`).
+- **From above** a studio home is a solid model cut at 1.25 m (`state.cut` starts as `cut` when `SLAB`); AZAD keeps its glass walls. `phModel` runs in
+  `applyState`. `homeBox()` is the home's outline where a scene has no `bounds` (AZAD).
+- **Phones held upright**: `upright` turns a room's view to where the most furniture stands and looks a little down.
 - **Where the 3D opens:** `opens` in the scene (a view's name), else the main door; studio homes open from above.
 - **The example home** (`tools/example/`): after changing how pieces look or are placed, furnish it again and retake its
   photographs, or the front page shows an older design than the studio makes. Then `python3 tools/example/make_hero.py` redraws the
   front page's picture (the living room as a drawing that turns into its photograph, and the plan it came from).
 
+- **What a home gets** (24 Dec 2026): a living room has one thing to look at (`focal`: a TV unit opposite the sofa, else at the nearer end); a
+  kitchen of 12 m² or more gets a breakfast table (`pfBreakfast`); garden sets stand on paving (`terr`, which keeps its own `w`, `d`, lies under
+  everything in the plan and grows no grass). Two children under 6 never get a bunk: two beds, or a bed with a pull-out bed (`bedT`, set `trundle`)
+  when the room is under 12.5 m². Eight prints (`fArt`) take turns; televisions show a landscape (`fHills`).
+- **The questions' camera**: `seeOf` names the room an answer or a question is about, `WANT` the pieces, `lookNext` moves on to the open question's
+  room once the answer has been seen. Between rooms it is a soft cut, doors shut. `qTotal` counts the two questions about children from the start, so the
+  end never moves away. The style cards are photographs of the example's living room (`tools/studio/styles/<id>.jpg`): retake them if a style changes.
+- **The living room's dining table** has a photograph of its own (`room0t`: view `room0`, `want` the table).
+- **Doorways, halls and the front door** (24 Dec 2026): the floor runs on through a doorway (`door_floor` in `build_3d.py`, `doorFloor` in
+  `pe3dScene`; keep the two alike). The front-door view looks at the doorway to the biggest room (`doorway_ahead`). A hall gets a pair of prints on its longest
+  clear wall (`hang` in `dressWindows`). `phSpotFor` never stands with a door handle in the foreground and treats an open door as a cupboard.
+- **Outside the windows** (25 Dec 2026): where no neighbours are modelled, the far trees are a strip rendered once in Blender from real leaves
+  (`tools/horizon.webp`, 21 degrees up to 3 below, sent in the scene as `horizon`; made by AZAD's `04-3d/tools/make_horizon.py`). `skyLayers` draws it, and
+  the drawn trees stand in until it loads. Grass, paving and leaves carry a tint so full sun does not bleach them; outdoors `OUTK` closes the eye further.
+- **More of what a home gets** (25 Dec 2026): `pfFloat` stands the sofa with its back to the dining table, facing a TV wall, an armchair at each end (the usual set
+  of a long living room; `pfSeating` tries it first). Bedrooms fall back to an 80 cm wardrobe (`ward80`), halls with storage as a priority get a coat cupboard
+  (set `cupb`). A child's bed, by `kidsRoom`, wears a coloured cover and a bear, with a print and `bunting` over it, blocks on the toy storage and a round play
+  mat (`playmat`, `playmatS`) where the floor is clear. `woodTex` is the oak: grain made pixel by pixel, no drawn lines.
+- **The front page**: a three-step strip, the example's photographs (the living room is the picture at the top, so the showcase opens on the whole home), and
+  `looks`: the same room in the six styles, from the style cards' pictures (`tools/studio/styles`, 1200 x 800).
+- **Links and lists**: a link to a view another layout hasn't got goes to the same room (`viewHere`). Outside Claude, "Send to Claude" reads "List my changes"
+  (`sendWords`). `.plans[data-wide]` lets a project give its layout buttons two columns.
+- **Open spaces and scale in the importers** (25 Dec 2026): names that share one open space each get their own part of it
+  (`share_open_spaces` in `dxf_import.py`: straight cuts where the space is narrowest); a corridor named inside an open room is the way through it,
+  Revit's "Redundant Room" is dropped, and a kitchen's part over 28 m² gives the rest a room of its own (`kitchen_rest`, usually the living room).
+  In a PDF, five or more dimensions that agree with each other beat the title block's scale. Private real drawings make the best tests: never commit them here.
+- **What a style changes** (25 Dec 2026): besides its surfaces, `acc` in `styles.json` gives cushions, throw, rug, prints, the lamps' metal and their shape
+  (`globe`, `drum`, `dome`, `basket`; none is the plain cone). `accOn` swaps them live, `fShades` draws the shades. After changing a style, retake its card
+  in `tools/studio/styles` and, for the example's own style, the example's photographs.
+- **Sun in a photograph**: indoors, direct sun is softened to near the room's own brightness (`PH.sunk`, `sk` in `phFil`), as a sheer curtain does, so a
+  sunlit floor keeps its rug. What shiny things mirror (`gl`) and the garden are left alone.
+- **Names on the plan** move to the clearest spot in their room (`clear_labels` in `build_plans.py`); the measuring lines start off, the room's size is under its name.
+- **High windows**: small outside openings from bathrooms and service rooms are read as windows, sill 140, 90 high (`HIGH_WINDOW` in `dxf_import.py`).
+- **From above on a phone** the view fits the garden too (`fitAbove`), and "Start at the front door" stands below the model.
+- **A visitor's home is "Your apartment"** until they rename it (the pencil, `renameHome`); never name it after the file.
+- **Photographs use the whole canvas**: `SHOOTING` makes `resize` ignore the studio's floating card, else rooms are framed off-centre.
+- **When the work starts**, every section of the front page but `#work` is hidden (a new section needs nothing more).
+- **The seventh review's lessons** (25 Dec 2026): the walls of an importer's plan are drawn as one length (`wallRun` in `viewer.html`, called on
+  the `geo=null` line of `itemShape`; ends finish inside crossing walls). The example's photographs are taken with `msaa=0`: the test browser's software
+  smoothing leaks lines through walls. A placed piece may wear another material (`p.mat`), a drawn piece may be replaced (`gone`), and `refurn` in the scene
+  gives older copies their furniture once. On the plan page a design's edit bar stands under the drawing, a copy's over it.
+- **The eighth review's lessons** (25 Dec 2026):
+  - **Not-a-number pixels.** Sheen fabric seen edge-on gave a broken surface direction, and the bloom spread that one pixel into white haze or a black
+    room. The guard is in `T.ShaderChunk.bumpmap_pars_fragment` and `opaque_fragment` in `viewer.html`: keep it when three.js is updated.
+  - **Phones take real photographs** (`up1` in `studioRenders`): one upright 1080 x 1440 a room, the wide one cut from it; the timing test still falls back to plain.
+  - **A bed that rolls out** (`bedOut`): `phSpotFor` scores how much of it shows (`outSeen`), holds the camera at 152 and looks 14 degrees down (`eye`, `lo` on the spot).
+  - **The dining wall**: a table 150 long or more gets a pair of prints on the wall beside it and a single one round the corner. Only pieces in the same room block a print.
+  - **A style has its own pieces**: `acc.table` (`coffeeTable`) and `acc.seat` (the sofa branches of `fBuild`) in `styles.json`; Japandi has the plain ones. They keep the
+    catalogue's footprint, so nothing on the plan moves.
+  - `rdim` texts on a plan carry `data-b`, the room's own box, so a page can move its name.
+- **The ninth review's lessons** (25 Dec 2026):
+  - **Furniture an architect would sign.** `pfCorner` and `pfFaces`: seating faces the screen, and a corner sofa comes in both hands (`mir` in the catalogue). `pfElle`: hob on one wall with
+    worktop both sides, sink under the window on the other, the fridge closing the run. Tall pieces never stand across a window. Two garden sets that touch share one paving. After any
+    change to placement run `python3 tools/test_homes.py` (8 homes, 5 households, about 3 minutes; look at its sheets, not only its words).
+  - **An untouched design raises no warnings.** An L-shaped piece is two boxes (`fParts`), and a pair of pieces is reported once.
+  - **Layout cards** draw the plan (`optPic`), with the wall that comes out in red, and every option that removes a wall says a structural engineer has to confirm it.
+  - **Framing.** `phGardenSpot` places the garden's camera (sets whole, a glazed door in view, no long blank wall). `phSpotFor` loses points for a shut door in the picture; a kitchen must show its hob.
+  - **A photograph that fails falls back to the plain picture**, and so do all after it. The console says `photograph: ...`: look for it after any change to `studioRenders` or `phShoot`
+    (a garden that looked washed out was exactly this).
+  - **The sofa leads** a living room's picture: whole, across its width, and larger than any armchair (which is built as a small `sofa`: kind `arm` in `phSpotFor`). Upright pictures needed this most.
+  - **The question camera** stands a hair off the grid and off square (`answer` in `viewer.html`): exactly on it, some phones lost the floor.
+  - **The front page's picture** is three layers in one frame: the plan (`hero-plan.jpg`), the room as a drawing, its photograph. `EYE` in `make_hero.py` is where the photograph was taken from.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

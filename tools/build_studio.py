@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 SITE = os.path.join(ROOT, 'site')
 TOOLS = ['apartment.py', 'sunpath.py', 'openings.py', 'plan_lock.py', 'build_plans.py', 'plan_template.html', 'build_3d.py',
-         'viewer.html', 'build_site.py', 'build_studio.py', 'index_template.html', 'dxf_import.py', 'pdf_import.py', 'catalogue.json', 'plan_trial.js', 'brief.py', 'styles.json']
+         'viewer.html', 'build_site.py', 'build_studio.py', 'index_template.html', 'dxf_import.py', 'pdf_import.py', 'catalogue.json', 'plan_trial.js', 'brief.py', 'styles.json', 'horizon.webp']
 
 
 def wanted():
@@ -33,20 +33,33 @@ def showcase():
         return ''
     import build_site, brief as B
     rank = {'living': 0, 'reception': 0, 'master': 1, 'kitchen': 2, 'kids': 3, 'dining': 3}
-    pick = sorted([q for q in shots if q['view'] != 'overview'], key=lambda q: (rank.get(q.get('kind'), 5) if q['view'] != 'garden' else 2.5))[:4]
+    pick = sorted([q for q in shots if q['view'] != 'overview'], key=lambda q: (rank.get(q.get('kind'), 5) if q['view'] != 'garden' else 2.5))[:5]
     over = [q for q in shots if q['view'] == 'overview']
-    pick = pick[:1] + pick[1:4] + over[:1] if len(pick) >= 4 else pick + over
-    pick = pick[:5]
+    hero = pick[0]['file'] if pick else ''
+    pick = over[:1] + pick[1:5] if len(pick) >= 4 else pick + over     # not the living room: it is the picture at the top of the page
     b = ex.get('brief') or {}
     w = build_site.who(b) or 'a household'
     st = next((S for S in json.load(open(os.path.join(HERE, 'styles.json')))['styles'] if S['id'] == b.get('style')), None)
-    cells = ''.join(f'<a href="example/3d.html#{html.escape(q["view"])}"><img src="example/{html.escape(q["file"])}" alt="{html.escape(q["name"])}, photographed in the 3D" loading="lazy" width="1500" height="1000"><span>{html.escape(q["name"])}</span></a>' for q in pick)
-    return ('  <section class="show" id="show" aria-labelledby="showh">\n    <div class="copy"><div class="eyebrow">Made here, from the sample plan</div>'
+    cells = ''.join(f'<a href="example/3d.html#{html.escape(build_site.spot(q["view"]))}"><img src="example/{html.escape(q["file"])}" alt="{html.escape(q["name"])}, photographed in the 3D" loading="lazy" width="1500" height="1000"><span>{html.escape(q["name"])}</span></a>' for q in pick)
+    return (f'  <section class="show" id="show" aria-labelledby="showh" data-hero="example/{html.escape(hero)}">\n    <div class="copy"><div class="eyebrow">Made here, from the sample plan</div>'
             '<h2 id="showh">This is what you get</h2>'
             f'<p>The sample plan, furnished for {html.escape(w)}' + (f' in a {html.escape(build_site.sname(st))} style' if st else '') +
-            ', then photographed room by room by the 3D. Nothing here was drawn by hand: every picture came out of this page, in about two minutes.</p>'
+            ', then photographed room by room by the 3D. Nothing here was drawn by hand: every picture came out of this page.</p>'
             '<div class="row"><a class="btn" href="example/index.html">See the finished home →</a><a class="btn ghost" href="example/3d.html">Walk through it</a></div></div>\n'
-            f'    <div class="showgrid">{cells}</div>\n  </section>\n')
+            f'    <div class="showgrid">{cells}</div>\n  </section>\n' + looks(b.get('style')))
+
+
+def looks(now):
+    """The same living room in each of the studio's styles (the pictures of the style question, tools/studio/styles)."""
+    import html
+    S = json.load(open(os.path.join(HERE, 'styles.json')))['styles']
+    S.sort(key=lambda q: (q['id'] == now, q['id'] != 'modern-classic'))     # opens on the one furthest from the picture at the top of the page, which is the example's own style
+    tabs = ''.join(f'<button type="button" data-s="{q["id"]}" data-b="{html.escape(q["blurb"])}" aria-pressed="{"true" if i == 0 else "false"}"><span class="sw" aria-hidden="true">'
+                   + ''.join(f'<i style="background:{c}"></i>' for c in q['swatch'][:3]) + f'</span>{html.escape(q["n"])}</button>' for i, q in enumerate(S))
+    return ('  <section class="looks rise" aria-labelledby="looksh"><div class="lookstop"><h2 id="looksh">The same room, six ways</h2>'
+            f'<p id="lookb">{html.escape(S[0]["blurb"])}</p></div>\n    <div class="lookpic"><img id="lookimg" src="studio/styles/{S[0]["id"]}.jpg" alt="The sample living room, {html.escape(S[0]["n"])}" width="1200" height="800" loading="lazy"></div>\n'
+            f'    <div class="lookt" role="group" aria-label="Style">{tabs}</div>\n'
+            '    <div class="lookend"><b>Your home next.</b><button type="button" class="btn primary" data-go="file">Choose your floor plan</button><button type="button" class="btn ghost" data-go="samplebtn">Try the sample plan</button></div>\n  </section>\n')
 
 
 LEGAL = {
@@ -145,6 +158,7 @@ def main():
     sample = os.path.join(ROOT, 'drawings', 'sample-apartment.dxf')
     if os.path.exists(sample):
         shutil.copy(sample, os.path.join(out, 'sample.dxf'))              # Try it with a sample plan
+    shutil.copytree(os.path.join(HERE, 'studio', 'styles'), os.path.join(out, 'styles'), dirs_exist_ok=True)   # one living room in each style
     st = json.load(open(os.path.join(HERE, 'styles.json'), encoding='utf-8'))
     json.dump([{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'swatch': S['swatch']} for S in st['styles']],
               open(os.path.join(out, 'styles.json'), 'w'))

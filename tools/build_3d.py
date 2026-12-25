@@ -368,7 +368,16 @@ def lighting(layout, rooms=()):
         if o[3] <= 0:
             fx0, fy0, fx1, fy1 = op.exterior_face(o)
             nx, ny = o[5]
-            out.append({'k': 'ext', 'p': [round((fx0 + fx1) / 2 + nx * 12), round((fy0 + fy1) / 2 + ny * 12)]})
+            along = 1 if abs(nx) > abs(ny) else 0                          # on the wall beside the door, never in front of its glass
+            lo, hi = (fy0, fy1) if along else (fx0, fx1)
+            others = [op.exterior_face(q) for q in op.OPENINGS if q is not o]
+            for c in (hi + 30, lo - 30):
+                px, py = ((fx0 + fx1) / 2, c) if along else (c, (fy0 + fy1) / 2)
+                wall = any(r['r'] and r['r'][along] - 5 < c < r['r'][along + 2] + 5 and
+                           r['r'][1 - along] - 60 < (px, py)[1 - along] < r['r'][3 - along] + 60 for r in rooms)
+                if wall and not any(b[0] - 25 < px < b[2] + 25 and b[1] - 25 < py < b[3] + 25 for b in others):
+                    out.append({'k': 'ext', 'p': [round(px + nx * 12), round(py + ny * 12)]})
+                    break
     return out
 
 
@@ -707,6 +716,23 @@ def build(skip=(), doors_shut=False, layout='existing'):
     # crown is 25 cm under the slab (an ellipse when the opening is too wide for a circle to spring above 150 cm)
     arches = [r['box'] for r in R if r['kind'] == 'rect' and r.get('cls') == 'arch']
 
+    zones_ = [(r['cls'][2:], r['box']) for r in R if r['kind'] == 'rect' and r.get('cls', '').startswith('z ')]
+
+    def door_floor(b, ctx):
+        """The floor runs on through a doorway, taken from a dry room first, so the ground never shows between rooms."""
+        x0, y0, x1, y1 = b
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+
+        def at(x, y):
+            return next((z for z, q in zones_ if q[0] <= x <= q[2] and q[1] <= y <= q[3]), None)
+        if at(mx, my):
+            return
+        sides = [(mx, y0 - 6), (mx, y1 + 6)] if (x1 - x0) > (y1 - y0) else [(x0 - 6, my), (x1 + 6, my)]
+        near = sorted((z for z in (at(*p) for p in sides) if z), key=lambda z: z == 'wetz')
+        if near:
+            box(x0, y0, x1, y1, 0, 1, {'pri': 'oakfloor', 'wetz': 'stone'}.get(near[0], 'porcelain'), ctx, 'floor')
+            items[-1]['zn'] = near[0]
+
     def arch(b, ctx):
         x0, y0, x1, y1 = b
         along_x = (x1 - x0) > (y1 - y0)
@@ -860,6 +886,7 @@ def build(skip=(), doors_shut=False, layout='existing'):
                 arch(r['box'], ctx)
             else:
                 box(x0, y0, x1, y1, HEAD, CEIL, 'wall', ctx, 'wall')
+                door_floor(r['box'], ctx)
                 # a door's frame: an oak lining in the reveal, 2 cm each side and over the head, 1 cm proud of both wall faces
                 dr = next((d for d in doors if x0 - 3 <= d['hinge'][0] <= x1 + 3 and y0 - 3 <= d['hinge'][1] <= y1 + 3), None)
                 if dr and dr['cls'] != 'door hidden':
@@ -1203,6 +1230,31 @@ def viewer_html(overrides=None):
     return re.sub(r'<@(v\d+)>(.*?)</@\1>', lambda m: ov.get(m.group(1), m.group(2)), src, flags=re.S)
 
 
+def doorway_ahead(pos, inward):
+    """The doorway in front of someone who has just come in that leads to the biggest room, so the first view is
+    through an open door and not at a blank wall. None when no doorway stands within 40 degrees of straight ahead."""
+    rooms = [e['rect'] for e in apartment.PLAN if e['k'] == 'room' and e.get('rect')]
+    here = next((r for r in rooms if r[0] <= pos[0] <= r[2] and r[1] <= pos[1] <= r[3]), None)
+    if not here:
+        return None
+    best = None
+    for e in apartment.PLAN:
+        if e['k'] != 'door' or 'entry' in e.get('cls', ''):
+            continue
+        cx, cy = (e['hinge'][0] + e['end'][0]) / 2, (e['hinge'][1] + e['end'][1]) / 2
+        if not (here[0] - 30 <= cx <= here[2] + 30 and here[1] - 30 <= cy <= here[3] + 30):
+            continue
+        vx, vy = cx - pos[0], cy - pos[1]
+        far = math.hypot(vx, vy)
+        if far < 100 or (vx * inward[0] + vy * inward[1]) / far < math.cos(math.radians(40)):
+            continue
+        near = [r for r in rooms if r is not here and r[0] - 30 <= cx <= r[2] + 30 and r[1] - 30 <= cy <= r[3] + 30]
+        size = max(((r[2] - r[0]) * (r[3] - r[1]) for r in near), default=0)
+        if size and (best is None or size > best[0]):
+            best = (size, [cx + vx / far * 300, cy + vy / far * 300])
+    return best and best[1]
+
+
 def entry():
     """Where the viewer opens: just inside the front door, looking into the apartment (or the middle of the
     biggest room if no door is marked as the entry)."""
@@ -1213,7 +1265,9 @@ def entry():
             dx, dy = lx - hx, ly - hy
             L = math.hypot(dx, dy) or 1
             inx, iny = (0, dy / L) if abs(ex - hx) >= abs(ey - hy) else (dx / L, 0)
-            return {'pos': [round(mx + inx * 70), round(my + iny * 70)], 'look': [round(mx + inx * 600), round(my + iny * 600)]}
+            pos = [round(mx + inx * 70), round(my + iny * 70)]
+            to = doorway_ahead(pos, (inx, iny)) or [mx + inx * 600, my + iny * 600]
+            return {'pos': pos, 'look': [round(v) for v in to]}
     rooms = [e for e in apartment.PLAN if e['k'] == 'room' and e.get('rect')]
     if rooms:
         r = max(rooms, key=lambda e: (e['rect'][2] - e['rect'][0]) * (e['rect'][3] - e['rect'][1]))['rect']
@@ -1248,6 +1302,9 @@ def scene():
     sc['furnish'] = {k: [dict({'id': 'p%d' % i}, **q) for i, q in enumerate(v['pieces'])]       # the viewer tracks each piece by id
                      for k, v in (json.load(open(fj)) if os.path.exists(fj) else {}).items()}
     sc['context'] = [{'name': n, 'p': [list(q) for q in poly], 'z': [lo, hi]} for n, poly, lo, hi in sunpath.CONTEXT]
+    hz = os.path.join(HERE, 'horizon.webp')                # the far trees outside a home whose neighbours aren't modelled
+    if not sc['context'] and os.path.exists(hz):
+        sc['horizon'] = 'data:image/webp;base64,' + base64.b64encode(open(hz, 'rb').read()).decode()
     sc['entry'] = entry()
     sc['tz'] = {k: tz for k, _, _, tz, _ in sunpath.DAYS}
     sc['site'] = {'lat': apartment.LAT, 'lon': apartment.LON, 'facing': apartment.FACING}
@@ -1255,7 +1312,7 @@ def scene():
     st = json.load(open(os.path.join(HERE, 'styles.json'), encoding='utf-8'))
     sid = lambda S, t: 's-%s-%s' % (S['id'], t)
     sc['fin'] = [dict({k: v for k, v in f.items()}, id=sid(S, f['t'])) for S in st['styles'] for f in S['fin']]
-    sc['styles'] = [{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'fl': S['fl'], 'fin': {f['t']: sid(S, f['t']) for f in S['fin']}} for S in st['styles']]
+    sc['styles'] = [{'id': S['id'], 'n': S['n'], 'blurb': S['blurb'], 'fl': S['fl'], 'fin': {f['t']: sid(S, f['t']) for f in S['fin']}, 'acc': S.get('acc')} for S in st['styles']]
     if apartment.BRIEF:
         import brief
         sc['style'] = apartment.BRIEF.get('style') or st['default']

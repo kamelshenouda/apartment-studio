@@ -32,6 +32,11 @@ def rec(kind, **kw):
 def f(v):
     return ('%.1f' % v).rstrip('0').rstrip('.')
 
+
+def exact(v):
+    """A measurement as it is: no rounding, only trailing zeros trimmed (16.92, 98.25, 135)."""
+    return f'{v:.4f}'.rstrip('0').rstrip('.')
+
 def rect(x0, y0, x1, y1, cls='', rx=0, extra=''):
     if cls in REC_RECT or cls.startswith('gpanel') or cls.startswith('z '):
         rec('rect', box=(x0, y0, x1, y1), cls=cls)
@@ -180,7 +185,7 @@ def room(x, y, name, rect=None, dims=None, note=None):
         dims = dims or f'{(x1 - x0) / 100:.2f} × {(y1 - y0) / 100:.2f}'
     rec('room', name=name, at=(x, y), rect=rect, dims=dims)
     if rect:
-        s += text(x, y + 26, dims, 'rdim')
+        s += text(x, y + 26, dims, 'rdim', f' data-b="{f(x0)} {f(y0)} {f(x1)} {f(y1)}"')   # the room's own size, so a page can find its name a clearer spot
         s += text(x, y + 50, f'{(x1 - x0) * (y1 - y0) / 1e4:.1f} m²', 'ra')
     elif dims:
         s += text(x, y + 26, dims, 'rdim')
@@ -382,6 +387,8 @@ def placed_symbol(t, w, d, c=None):
     elif m == 'corner':
         o.append(f'<path d="M{f(-hw)} {f(-hd)} H{f(hw)} V{f(-hd + 95)} H{f(-hw + 95)} V{f(hd)} H{f(-hw)} Z" class="sofa"/>')
         R(-hw, -hd, hw, -hd + 18, 'pfl', 3); R(-hw, -hd + 18, -hw + 18, hd, 'pfl', 3)
+        if t.endswith('R'):  # the short side on the right
+            o[:] = ['<g transform="scale(-1 1)">'] + o + ['</g>']
     elif m in ('pouf', 'lounger'):
         R(-hw, -hd, hw, hd, B, min(8, hw / 3))
         if m == 'lounger':
@@ -423,7 +430,7 @@ def placed_symbol(t, w, d, c=None):
             Ln(hw - 6, hd - 50, hw - 6, hd - 10, 'pfd')
     elif m == 'cot':
         R(-hw, -hd, hw, hd, B, 4); R(-hw + 6, -hd + 6, hw - 6, hd - 6, 'pfl', 3)
-    elif m == 'rug':
+    elif m in ('rug', 'terr'):
         R(-hw, -hd, hw, hd, 'pfr', 4)
     elif m == 'rugR':
         E(0, 0, hw, hd, 'pfr')
@@ -522,7 +529,7 @@ def placed_furniture(layout):
     fj = os.path.join(ROOT, 'furnish.json')
     pieces = (json.load(open(fj)).get(layout) or {}).get('pieces', []) if os.path.exists(fj) else []
     s = ''
-    for p in pieces:
+    for p in sorted(pieces, key=lambda p: 0 if p.get('t') == 'terr' else 1 if str(p.get('t')).startswith('rug') else 2):   # paving and rugs lie under everything
         c = CATALOGUE.get(p.get('t'))
         if not c:
             continue
@@ -531,9 +538,66 @@ def placed_furniture(layout):
               f'<title>{c["name"]} · {f(w)} × {f(d)} cm</title>{placed_symbol(p["t"], w, d)}</g>')
     return f'<g class="furn">{s}</g>' if s else ''
 
+def placed_boxes(layout):
+    """Where the placed pieces stand, as (x0, y0, x1, y1); rugs and paving are left out, a name reads well on them."""
+    fj = os.path.join(ROOT, 'furnish.json')
+    pieces = (json.load(open(fj)).get(layout) or {}).get('pieces', []) if os.path.exists(fj) else []
+    out = []
+    for p in pieces:
+        c = CATALOGUE.get(p.get('t'))
+        if not c or str(p['t']).startswith(('rug', 'terr', 'playmat')):
+            continue
+        hw, hd, a = (p.get('w') or c['w']) / 2, (p.get('d') or c['d']) / 2, math.radians(p.get('r', 0))
+        ex, ey = abs(hw * math.cos(a)) + abs(hd * math.sin(a)), abs(hw * math.sin(a)) + abs(hd * math.cos(a))
+        out.append((p['x'] - ex, p['y'] - ey, p['x'] + ex, p['y'] + ey))
+    return out
+
+
+def clear_labels(body, layout):
+    """Each room's name (with its size under it) moves to the clearest spot in the room, off the furniture."""
+    boxes = placed_boxes(layout)
+    if not boxes:
+        return body
+    for d in apartment.A['plan']:   # a door's swing is no place for a name either
+        if d.get('k') == 'door' and d.get('leaf'):
+            xs, ys = zip(d['hinge'], d['leaf'], d['end'])
+            boxes.append((min(xs), min(ys), max(xs), max(ys)))
+    for r in apartment.A['plan']:
+        if r.get('k') != 'room' or not r.get('rect') or not r.get('label'):
+            continue
+        x0, y0, x1, y1 = r['rect']
+        lx, ly = r['label']
+        m = re.search(r'<text x="%s" y="%s" class="rl">.*?</text>(<text [^>]*class="rdim"[^>]*>.*?</text>)?(<text [^>]*class="ra">.*?</text>)?' % (re.escape(f(lx)), re.escape(f(ly))), body)
+        if not m:
+            continue
+        half = max(len(r['name']) * 15, 11 * 10) / 2 + 4
+        near = [b for b in boxes if b[0] < x1 and b[2] > x0 and b[1] < y1 and b[3] > y0]
+
+        def cost(x, y):   # the furniture covered (cm2), then how far the name has moved
+            a = (x - half, y - 22, x + half, y + 34)
+            over = sum(max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])) for b in near)
+            return over + math.hypot(x - lx, y - ly) * 1.5
+
+        spots = [(lx, ly)]
+        nx, ny = int((x1 - x0 - 2 * half - 8) // 10), int((y1 - y0 - 70) // 10)
+        for i in range(max(0, nx) + 1):
+            for j in range(max(0, ny) + 1):
+                spots.append((x0 + 4 + half + i * 10 if nx > 0 else (x0 + x1) / 2, y0 + 30 + j * 10))
+        x, y = min(spots, key=lambda q: cost(*q))
+        if (x, y) == (lx, ly):
+            continue
+        moved = re.sub(r'<text x="[^"]*" y="([^"]*)"', lambda t: f'<text x="{f(x)}" y="{f(float(t.group(1)) - ly + y)}"', m.group(0))
+        body = body[:m.start()] + moved + body[m.end():]
+    return body
+
+
 def with_placed(body, layout):
     """The placed pieces go under the room names, so the names stay readable."""
     pf = placed_furniture(layout)
+    body = clear_labels(body, layout)
+    for r in apartment.A['plan']:          # each name knows its room's width, so a phone can shorten it to fit (fit() in the page)
+        if r.get('k') == 'room' and r.get('rect'):
+            body = re.sub(r'class="rl">(?=%s<)' % re.escape(htmlmod.escape(r['name'], quote=False)), 'class="rl" data-r="%s %s">' % (f(r['rect'][0]), f(r['rect'][2])), body, count=1)
     i = body.find('<g class="labels">')
     return body[:i] + pf + body[i:] if i >= 0 else body + pf
 
@@ -562,7 +626,7 @@ def rooms_table():
         if e['k'] == 'room' and e.get('rect'):
             x0, y0, x1, y1 = e['rect']
             rows.append(f'<tr><td>{htmlmod.escape(e["name"])}</td><td>{(x1 - x0) / 100:.2f} × {(y1 - y0) / 100:.2f} m</td>'
-                        f'<td>{(x1 - x0) * (y1 - y0) / 1e4:.1f} m²</td></tr>')   # areas as the room labels give them
+                        f'<td>{exact((x1 - x0) * (y1 - y0) / 1e4)} m²</td></tr>')
     return ''.join(rows)
 
 
@@ -605,7 +669,7 @@ def page():
                .replace('{{PLAN}}', svg(with_placed(as_built(), 'existing')))
                .replace('{{ROOMS}}', rooms_table())
                .replace('{{OPENINGS}}', openings_table())
-               .replace('{{AREA}}', f'{sum(round((e["rect"][2] - e["rect"][0]) * (e["rect"][3] - e["rect"][1]) / 1e4, 1) for e in apartment.PLAN if e["k"] == "room" and e.get("rect")):.1f}')
+               .replace('{{AREA}}', exact(sum((e['rect'][2] - e['rect'][0]) * (e['rect'][3] - e['rect'][1]) for e in apartment.PLAN if e['k'] == 'room' and e.get('rect')) / 1e4))
                .replace('{{TOPSIDE}}', sunpath.compass(sunpath.FACING))
                .replace('{{FACING}}', f'{sunpath.FACING:g}° {sunpath.compass(sunpath.FACING)}')
                .replace('{{SUNPATH}}', sunpath.svg()))

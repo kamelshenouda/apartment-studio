@@ -35,7 +35,7 @@
   --btn:#ffffff; --btn-ink:#0b0b0d; --ok:#C4F951; --warn:#FFB27A; --bad:#FF8A8A; --glow1:rgba(46,168,245,.38); --glow2:rgba(124,79,238,.34); --wall:#f5f5f7; }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0} @media (max-width:640px){ .hero{overflow-x:clip} }   /* the hero glow reaches past a phone edge: no sideways scroll */
+html,body{margin:0} html,body{overflow-x:clip}   /* the hero's glow reaches past the edge: no sideways scroll */
 body{background:var(--bg) fixed,var(--solid);color:var(--ink);font:300 16px/1.6 var(--font);min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 .bar{display:flex;align-items:center;gap:18px;padding-inline:20px;padding-block:14px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
@@ -82,9 +82,6 @@ p{margin:0;max-width:66ch}
 .showgrid span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font:600 11px var(--mono);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:860px){ .show{grid-template-columns:1fr} .showgrid{grid-template-columns:repeat(2,minmax(0,1fr))} .showgrid a:first-child{grid-column:span 2} }
 @media (prefers-reduced-motion:reduce){ .showgrid img{transition:none} }
-.gets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.gets div{border-top:2px solid var(--ink);padding-top:10px;display:grid;gap:4px;align-content:start}
-.gets b{font-size:15px} .gets span{font-size:14px;color:var(--ink2)}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px}
 .how div{display:grid;gap:6px;align-content:start} .how .n{font:600 13px var(--mono);color:var(--accent)}
 button.btn,a.btn,span.btn,summary.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:9px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:600 15px var(--display);text-decoration:none;cursor:pointer}
@@ -157,19 +154,22 @@ button.btn:focus-visible,a.btn:focus-visible{outline:2px solid var(--accent);out
 .lay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lay button{appearance:none;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);display:grid;align-content:start;min-width:0}
 .lay button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
-.lay img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--line)}
+.lay img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#FBFAF7}
 .lay .lt{display:grid;gap:3px;padding:9px 11px 11px;min-width:0}
 .lay b{font-size:15px} .lay small{font-size:12.5px;color:var(--ink2);line-height:1.4}
 .lay .rec{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .laydet{display:grid;gap:6px;margin-top:12px;font-size:14px;color:var(--ink2)} .laydet .y::before{content:"✓ ";color:var(--accent);font-weight:700} .laydet .m::before{content:"· ";font-weight:700}
+.laynote{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--ink2)} .laynote i{display:inline-block;width:18px;height:7px;margin-right:7px;background:#D6453B;border-radius:1px;vertical-align:2px}
 .laydet .w{color:var(--warn)} .laydet .row{margin-top:4px}
 .optwait{font-size:14px;color:var(--muted)}
 @media (max-width:520px){ .lay{grid-template-columns:1fr} }
 .styles button{appearance:none;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink);display:grid;align-content:start}
 .styles button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
-.styles .sw{display:grid;grid-template-columns:2fr 1.3fr 1fr .8fr;height:56px}
+.styles .sw{display:grid;grid-template-columns:2fr 1.3fr 1fr .8fr;height:8px}
+.styles img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--line)}
 .styles .sw i{display:block}
 .styles b{font-size:15px;padding:8px 10px 0} .styles small{font-size:12.5px;color:var(--muted);padding:2px 10px 10px;line-height:1.35}
+.free{margin:14px 0 0;font-size:14.5px;color:var(--muted)} .free b{color:var(--ink);font-weight:600} .askarch{appearance:none;border:0;background:none;padding:6px 2px;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cardnav{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .city{display:grid;gap:6px} .share{display:grid;gap:8px;margin:14px 0 6px} .share #sharebtn{justify-self:start} .share .hint{margin:0} .sharelink{display:flex;gap:8px} .sharelink input{flex:1;min-width:0;font:400 13px var(--font);padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink)} .rtype{margin-top:14px} .rtype .useit{justify-self:start;margin-bottom:4px} .rtype .hint{margin:0 0 4px}
 .city input{font:17px var(--display);padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
@@ -209,11 +209,11 @@ dialog iframe{display:block;width:100%;height:min(76vh,800px);border:0}
 details{font-size:13px;color:var(--muted)} details pre{white-space:pre-wrap;font:12px var(--mono);max-height:240px;overflow:auto;background:var(--sheet);border:1px solid var(--line);padding:8px;border-radius:6px}
 footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;display:grid;gap:4px}
 @media (max-width:980px){ .hero{grid-template-columns:minmax(0,1fr)} .work{grid-template-columns:minmax(0,1fr)} .stage{position:static} .frame iframe{height:62vh} }
-@media (max-width:640px){ .gets,.how{grid-template-columns:minmax(0,1fr)} .styles{grid-template-columns:minmax(0,1fr)} .bar nav,.flow{display:none} .wrap{padding-inline:16px} }
+@media (max-width:640px){ .how{grid-template-columns:minmax(0,1fr)} .styles{grid-template-columns:minmax(0,1fr)} .bar nav,.flow{display:none} .wrap{padding-inline:16px} }
 @media (prefers-reduced-motion:no-preference){ .log li.now::before{animation:blink 1s steps(2) infinite} @keyframes blink{50%{opacity:.2}} .card{animation:rise .25s ease-out} @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}} }
 /* ================= the 2026-12 skin: Premium, glass, calm motion ================= */
 b,strong{font-weight:600}
-.bar{background:color-mix(in srgb,var(--solid) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding-block:12px}
+.bar{background:color-mix(in srgb,var(--solid) 92%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding-block:12px}
 .brand{font:600 16px var(--font);letter-spacing:-.01em;font-stretch:normal}
 .brand i{border-radius:5px;border-color:var(--ink)} .brand i::after{border-color:var(--ink)}
 .bar nav{font:500 13.5px var(--font)} .bar nav a{color:var(--ink2);transition:color .2s} .bar nav a:hover{color:var(--ink);text-decoration:none}
@@ -249,15 +249,16 @@ button.btn.ghost::after{transition:transform .3s var(--ease);display:inline-bloc
 .drop b{font:600 22px var(--font);letter-spacing:-.02em}
 .drop .ico{width:52px;height:52px;border-radius:6px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--accent);margin-bottom:6px}
 .chip{font:400 13px var(--font);color:var(--muted)}
-.gets{gap:12px}
-.gets div{border:1px solid var(--line);border-radius:6px;background:var(--glass);padding:14px 16px;gap:6px;transition:transform .4s var(--ease),border-color .3s}
-.gets div:hover{transform:translateY(-3px);border-color:var(--line2)}
-.gets b{font-weight:600;font-size:15px} .gets span{font-size:13.5px;line-height:1.5;color:var(--ink2)}
-.gets i{width:30px;height:30px;color:var(--accent);display:block;margin-bottom:4px}
 /* the showcase: a gallery that rises in */
 .show{gap:40px;padding-block:28px}
 .show h2{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;line-height:1.1}
 .show p{font-weight:300}
+.looks{display:grid;gap:16px;padding-block:28px} .lookstop{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px} .looks h2{margin:0;font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;line-height:1.1} .looks p{margin:0;color:var(--ink2);font-weight:300}
+.lookpic{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--line);aspect-ratio:3/2;max-height:72vh;width:100%} .lookpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .lookpic img.over{animation:lookin .6s ease both} @keyframes lookin{from{opacity:0}}
+.lookt{display:flex;flex-wrap:wrap;gap:8px} .lookt button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--sheet);color:var(--ink);font:500 14px var(--font);cursor:pointer} .lookt button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)} .lookt .sw{display:inline-flex} .lookt .sw i{width:14px;height:14px;border-radius:50%;margin-left:-5px;border:1px solid rgba(255,255,255,.7)} .lookt .sw i:first-child{margin-left:0}
+@media (min-width:981px){ .looks{grid-template-columns:min(100% - 236px,96vh) 220px;justify-content:center;align-items:start} .looks .lookstop{grid-column:1/-1} .lookpic{max-height:none} .lookt{flex-direction:column} .lookt button{width:100%} .lookend{grid-column:1/-1} }   /* the whole picture and its six buttons, on one screen */
+.lookend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:40px 0 12px} .lookend b{font:600 clamp(20px,2.2vw,26px)/1.2 var(--font);letter-spacing:-.02em;margin-right:8px} @media (max-width:640px){ .lookend b{flex:1 0 100%;text-align:center;margin:0} .lookend .btn{flex:1 0 100%} }
+@media (max-width:640px){ .lookt{display:grid;grid-template-columns:1fr 1fr} .lookt button{padding:0 10px;font-size:13.5px} } @media (prefers-reduced-motion:reduce){ .lookpic img.over{animation:none} }
 .showgrid{gap:10px} .showgrid a{border-radius:6px;border:1px solid var(--line)}
 .showgrid img{transition:transform 1.2s var(--ease)} .showgrid a:hover img{transform:scale(1.05)}
 .showgrid span{font:600 11px var(--font);letter-spacing:.08em;text-transform:uppercase;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
@@ -266,7 +267,8 @@ button.btn.ghost::after{transition:transform .3s var(--ease);display:inline-bloc
 .how .n{font:600 11px var(--font);letter-spacing:.14em;color:var(--accent)} .how b{font-weight:600;font-size:17px;letter-spacing:-.01em}
 /* the work: the frame is a big glass container */
 .work{gap:24px}
-.stagehead h2{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.03em}
+.ren{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 0 -8px 2px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer;vertical-align:middle} .ren:hover{color:var(--ink);background:var(--line)} .renin{font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--blue,currentColor);padding:0;width:min(100%,16em);outline:none}
+.stagehead h2{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.03em;line-height:1.2;margin-bottom:4px}
 .nums{font:400 14px var(--font);gap:6px 20px;color:var(--muted)} .nums b{font:600 17px var(--num);color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
 .seg{border-radius:999px;padding:3px;border-color:var(--line);background:var(--glass)}
 .seg button{border-radius:999px;font:500 14px var(--font);padding:7px 16px;transition:background .3s var(--ease),color .3s}
@@ -318,9 +320,9 @@ button,input,select,textarea{font-family:inherit}   /* every control in the stud
 /* the finished home, full screen: one photograph at a time, each with the answer it came from */
 dialog.reveal{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:#14120f;color:#fff;overflow:hidden}
 .rvpics,.rvpics img{position:absolute;inset:0;width:100%;height:100%} .rvpics img{object-fit:cover;opacity:0;transition:opacity 1.1s ease} .rvpics img.on{opacity:1}
-.rvpics::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(12,10,8,.82),rgba(12,10,8,.42) 34%,transparent 62%)}
+.rvpics::after{content:'';position:absolute;inset:0;background:radial-gradient(95% 105% at 0% 100%,rgba(12,10,8,.86),rgba(12,10,8,.6) 34%,transparent 70%)}   /* dark only behind the words */
 .rvtext{position:absolute;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:max(clamp(20px,5vh,56px),env(safe-area-inset-bottom));display:grid;gap:18px;max-width:820px}
-.rvyou{margin:0 0 6px;font:500 16px var(--font);color:rgba(255,255,255,.82)} .reveal h2{margin:0;font:600 clamp(26px,4.4vw,52px)/1.12 var(--font);letter-spacing:-.02em;color:#fff;text-wrap:balance} .rvroom{margin:10px 0 0;font:500 14px var(--font);color:rgba(255,255,255,.75)}
+.rvyou{margin:0 0 6px;font:500 16px var(--font);color:rgba(255,255,255,.82)} .reveal h2{margin:0;font:600 clamp(26px,4.4vw,52px)/1.12 var(--font);letter-spacing:-.02em;color:#fff;text-wrap:balance} .reveal h2.long{font-size:clamp(22px,2.5vw,32px);line-height:1.22;max-width:24em} .rvroom{margin:10px 0 0;font:500 14px var(--font);color:rgba(255,255,255,.75)}
 .rvnav{display:flex;align-items:center;gap:8px} .rvnav button,.rvx{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(20,18,15,.38);color:#fff;cursor:pointer;font:500 13px var(--font)} .rvnav svg,.rvx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rvplay{padding:0 16px} .rvdots{display:flex;gap:6px;padding:0 4px} .rvdots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.4);transition:width .3s,background .3s} .rvdots i.on{width:22px;background:#fff}
 .rvx{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;z-index:2} .rvacts{display:flex;flex-wrap:wrap;gap:10px} .rvacts .btn:not(.primary){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
@@ -474,13 +476,14 @@ footer .credits{font-size:12px}
 @media (max-width:640px){
   .hero{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding-top:4px} .acct.in #accttx{display:none} .acct.in{padding-right:6px}
   footer .flinks span{flex-basis:100%} .hero .copy{display:contents}
-  .hero .eyebrow{display:none} .hero h1{order:1} .hero .lead{order:2} .hero .resume{order:3} .hero .turn{order:4} .hero .starts{order:5} .hero .fileerr{order:6} .hero .private{order:7}
+  .hero .eyebrow{display:none} .hero h1{order:1} .hero .lead{order:2} .hero .resume{order:3} .hero .turn{order:4} .hero .starts{order:5} .hero .fileerr{order:6} .hero .free{order:6;margin:0} .hero .private{order:7}
   .lead .lg{display:none} .lead .sm{display:inline}
   .starts{grid-template-columns:minmax(0,1fr)} .drop,.try{padding:16px}
   .bar nav{display:flex;margin-left:auto} .bar nav .howl,.bar nav .lg{display:none} .bar nav .sm{display:inline} .bar nav a{display:inline-flex;align-items:center;min-height:44px} .bar nav+.acct{margin-left:10px}
   .stepn{display:inline}
 }
-@media (max-width:980px){ .veil.over{background:var(--solid)} .veil{display:flex;flex-direction:column} .board{position:relative;inset:auto;flex:1 1 auto;min-height:0} .side{position:static;width:auto;margin:8px;flex:none;max-height:55%;overflow:auto} }
+@media (max-width:980px){ .veil.over{background:var(--solid)} .veil{display:flex;flex-direction:column} .board{position:relative;inset:auto;flex:1 1 auto;min-height:0} .side{position:static;width:auto;margin:8px;flex:none;max-height:55%;overflow:auto}
+  .frame:has(.again) iframe,.frame:has(.again) .board{display:none} .frame:has(.again) .veil{position:static;display:block} .frame:has(.again) .side{max-height:none;overflow:visible} }   /* a drawing that can't be read: every way on in view, nothing to scroll inside */
 
 /* page 2 · the questions and the finished design (design-psychology review, 16 Dec) */
 .card .why{font-weight:400}
@@ -492,42 +495,48 @@ footer .credits{font-size:12px}
 .lay .rec{display:inline-block;justify-self:start;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);letter-spacing:.06em}
 @media (hover:none),(pointer:coarse){ .opts button:not([aria-pressed="true"]):hover{border-color:var(--line2);transform:none} .lay button:hover,.styles button:hover{transform:none;box-shadow:none} .lay button[aria-pressed="true"]:hover,.styles button[aria-pressed="true"]:hover{box-shadow:0 0 0 2px var(--ink)} .qlist button:hover{border-color:var(--line2)} }
 .cardnav .back[hidden]{display:none}
+@media (max-width:640px){ .cardnav,.cardnav .row{flex-wrap:nowrap} .cardnav .btn{padding-inline:14px;white-space:nowrap} }
 .qlist button>span{display:grid;gap:2px;min-width:0} .qlist button small{font:400 13px var(--font);color:var(--muted)}
-.shots figure{aspect-ratio:auto;background:none;display:grid;gap:4px} .shots img{aspect-ratio:3/2;height:auto;border-radius:6px;background:var(--line)}
+.shots figure{aspect-ratio:auto;background:none;display:grid;gap:4px} .shots .lead{grid-column:1/-1;order:-1} .shots img{aspect-ratio:3/2;height:auto;border-radius:6px;background:var(--line)}
 .shots figcaption{position:static;background:none;color:var(--ink2);padding:0 2px;font:500 12px var(--font);letter-spacing:0;text-transform:none}
 .doneacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media (min-width:981px){
   .frame>.coach>.card>.cardnav{position:sticky;bottom:-18px;z-index:2;margin:0 -22px -18px;padding:12px 22px 16px;background:var(--solid);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
   .frame>.coach .styles .sw{height:38px} .frame>.coach .styles small{font-size:12px}
 }
-@media (max-width:640px){ .styles{grid-template-columns:repeat(2,minmax(0,1fr))} .styles .sw{height:40px} .styles b{padding-bottom:9px} .styles small{display:none} .shots{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){ .styles{grid-template-columns:repeat(2,minmax(0,1fr))} .styles .sw{height:8px} .styles b{padding-bottom:9px} .styles small{display:none} .shots{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* the front page's picture: the living room as a drawing, turning into its photograph, with the plan it came from */
 .turn{position:relative;display:block;aspect-ratio:3/2;border-radius:16px;overflow:hidden;border:1px solid var(--line2);background:var(--sheet);box-shadow:0 40px 80px -50px rgba(16,32,64,.55);--w:58%}
 .turn>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block} .turn .ln{clip-path:inset(0 0 0 var(--w))}
 .turn .edge{position:absolute;top:0;bottom:0;left:var(--w);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 14px rgba(20,40,80,.45)}
-.turn .from{position:absolute;right:12px;top:12px;width:27%;padding:6px;border-radius:10px;background:#fff;box-shadow:0 12px 30px -14px rgba(16,32,64,.6);display:grid;gap:3px} .turn .from img{width:100%;height:auto;display:block;border-radius:5px} .turn .from small{font:600 11.5px var(--font);color:#33415c;text-align:center}
+.turn .pl{opacity:0} .turn .plt{position:absolute;left:clamp(14px,5%,30px);top:clamp(16px,9%,40px);width:31%;display:grid;gap:6px;color:#14233d} .plt b{font:600 clamp(16px,1.7vw,24px)/1.15 var(--font);letter-spacing:-.02em} .plt small{font:400 clamp(12px,1vw,14.5px)/1.4 var(--font);color:#43536f}
 .turn .tcap{position:absolute;left:12px;bottom:12px;padding:6px 11px;border-radius:999px;background:rgba(18,22,30,.72);color:#fff;font:500 12.5px var(--font)}
 @property --w{syntax:"<percentage>";inherits:true;initial-value:58%}
-@media (prefers-reduced-motion:no-preference){ .turn{animation:turn 11s cubic-bezier(.65,0,.35,1) infinite} @keyframes turn{0%,8%{--w:0%} 46%,86%{--w:100%} 100%{--w:0%}} }
+@media (prefers-reduced-motion:no-preference){ .turn{animation:turn 15s cubic-bezier(.65,0,.35,1) infinite} .turn .pl{animation:turnpl 15s linear infinite} @keyframes turn{0%,26%{--w:0%} 48%,93%{--w:100%} 97%,100%{--w:0%}} @keyframes turnpl{0%,17%{opacity:1} 22%,92%{opacity:0} 96%,100%{opacity:1}} }   /* the plan, then the room as a drawing, then its photograph: nothing covers the picture */
 .starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .drop,.try{min-height:0;padding:18px 16px;gap:8px;display:grid;justify-items:center;align-content:start;text-align:center;border:1px solid var(--line2);border-radius:14px;background:var(--glass)} .drop{border-style:dashed;border-color:var(--ink2)}
 .drop b,.try b{font:600 17px var(--font);letter-spacing:-.01em} .drop .ico,.try .ico{width:40px;height:40px;margin:0;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--accent)}
 .drop .btn,.try .btn{min-height:44px;width:100%;justify-content:center;white-space:nowrap;padding-inline:10px} .drop .chip,.try .chip{font-size:13px;color:var(--ink2);line-height:1.4} .drop .chip.mute{margin-top:-2px;font-size:12.5px}
-.gets{margin-block:26px 8px}
-@media (max-width:640px){ .starts{grid-template-columns:minmax(0,1fr)} .drop,.try{padding:14px;gap:7px} .drop .ico,.try .ico{display:none} .gets{margin-block:4px 8px} }
+@media (max-width:640px){ .starts{grid-template-columns:minmax(0,1fr)} .drop,.try{padding:14px;gap:7px} .drop .ico,.try .ico{display:none} }
 /* phone, while a question is open: the home stays in sight above it, so each answer is seen as it is given */
 @media (max-width:640px){ .work:has(#qcard:not([hidden])) .stagehead{display:none} .work:has(#qcard:not([hidden])) .frame:not(.full) iframe{height:36vh;height:36svh}
   .work:has(#qcard:not([hidden])) .stage:not(:has(.frame.full)){position:sticky;top:69px;z-index:3;background:var(--paper);box-shadow:0 0 0 16px var(--paper);clip-path:inset(-16px 0 0 0)} }
 .rvacts .btn.primary{background:#fff;border-color:#fff;color:#14120f}
-.done.busy .doneacts,.done.busy .share,.done.busy .keepline,.done.busy .decided{display:none!important}   /* while the rooms are photographed: the pictures alone */
+.shots .more{display:none} .told{display:grid;gap:8px} .told div{font:400 14px/1.45 var(--font);color:var(--ink)} .told b{display:block;font:500 12.5px/1.4 var(--font);color:var(--muted)}
+#checkline .btn{display:inline;padding:0;border:0;background:none;box-shadow:none;min-height:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.done.busy .doneacts,.done.busy .told,.done.busy #checkline,.done.busy .share,.done.busy .keepline,.done.busy .decided{display:none!important}   /* while the rooms are photographed: the pictures alone */
 .veil.lived{background-size:cover;background-position:center} .veil.lived .board{visibility:hidden}
 .dev{position:absolute;inset:0;z-index:3;background:#d9d3c8 center/cover;overflow:hidden} .dev[hidden]{display:none} .dev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .dev img:not([src]){display:none}
 .dev p{position:absolute;left:16px;bottom:16px;margin:0;padding:9px 14px;border-radius:999px;background:rgba(18,22,30,.72);color:#fff;font:500 14px var(--font);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:no-preference){ .dev img.in{animation:devin 1.4s ease both} @keyframes devin{from{opacity:0;filter:brightness(2.2) saturate(.2)}to{opacity:1;filter:none}} }
 @media (max-width:640px){ body:has(#qcard:not([hidden])) footer .credits{display:none} }   /* the licences stay on the front page and under the finished design */
-/* the reveal on an upright screen: the photograph across the top, slowly panned so all of the room is seen, the words under it */
-@media (max-aspect-ratio:3/4){ .rvpics img{height:62%;object-position:50% 50%} .rvpics::after{background:linear-gradient(to top,#14110e 38%,rgba(20,17,14,.0) 56%)} .reveal{background:#14110e} }
-@media (max-aspect-ratio:3/4) and (prefers-reduced-motion:no-preference){ .rvpics img.on{animation:rvpan 9s ease-in-out both} @keyframes rvpan{from{object-position:12% 50%}to{object-position:88% 50%}} }
+/* the reveal on an upright screen: the whole photograph, edge to edge, on a soft glow of its own colours, the words right under it */
+.rvpics .glow{display:none}
+@media (max-aspect-ratio:3/4){ .reveal{background:#14110e;--ph:66.667vw;--top:max(76px,calc(38vh - var(--ph)*.62))} .rvpics img{inset:var(--top) 0 auto;height:var(--ph);object-fit:cover} .rvpics::after{display:none}
+  .rvpics img.glow{display:block;inset:-12vw;width:124vw;height:calc(100% + 24vw);filter:blur(46px) brightness(.42) saturate(1.1)} .rvpics img.glow.on{opacity:.9;animation:none}
+  .reveal.uptall{--ph:min(133.333vw,64svh);--top:0px} .uptall .rvpics img:not(.glow):not(.tall){height:66.667vw;top:calc((var(--ph) - 66.667vw)/2)}
+  .rvtext{top:calc(var(--top) + var(--ph) + 22px);grid-template-rows:1fr auto auto;align-items:start;gap:14px} }
+.how i{width:30px;height:30px;color:var(--accent);display:block}
 </style>
 </head>
 <body>
@@ -543,7 +552,7 @@ footer .credits{font-size:12px}
     <div class="copy">
       <div class="eyebrow rise" style="--i:0">For homeowners · from your architect's drawing</div>
       <h1 id="h1" class="rise" style="--i:1">Your apartment, designed around how you live.</h1>
-      <p class="lead rise" style="--i:2"><span class="lg">Add the floor plan your architect gave you. In about a minute you walk through it in 3D, already furnished. Answer a few taps about your household and your taste, and every room is designed for you.</span><span class="sm">Add the floor plan from your architect. In about a minute you walk through your home in 3D, already furnished.</span></p>
+      <p class="lead rise" style="--i:2"><span class="lg">Add the floor plan your architect gave you. In about a minute you walk through it in 3D, already furnished. Answer a dozen quick taps about your household and your taste, and every room is designed for you.</span><span class="sm">Add the floor plan from your architect. In about a minute you walk through your home in 3D, already furnished.</span></p>
       <div class="private rise" style="--i:3"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
         <span><b>Your drawing file never leaves this device.</b> The studio reads it right here in the page.</span></div>
     </div>
@@ -551,30 +560,26 @@ footer .credits{font-size:12px}
       <div class="resume" id="resume" hidden><b>Carry on where you left off</b><div class="resumel" id="resumel"></div></div>
       <a class="turn rise" id="turn" href="example/index.html" style="--i:2" aria-label="See the finished example home, made from the sample plan">
         <img id="heroshot" alt="The sample plan's living room, furnished and photographed in the 3D" width="1500" height="1000"><img class="ln" id="heroline" alt="" width="1500" height="1000"><i class="edge" aria-hidden="true"></i>
-        <span class="from"><img id="heroplan" alt=""><small>From this plan</small></span><span class="tcap">Drawn, furnished and photographed by the studio</span></a>
+        <img class="pl" id="heroplan" alt="" width="1500" height="1000"><span class="pl plt"><b>The sample plan</b><small>The dot is where the next picture is taken from.</small></span><span class="tcap">Plan to photograph</span></a>
       <div class="starts rise" style="--i:3">
       <label class="drop" id="drop"><input type="file" id="file" accept=".dxf,.dwg,.pdf"><span class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><b>I have a floor plan</b><span class="btn primary" aria-hidden="true"><span class="fine">Drop it here, or choose it</span><span class="coarse">Choose the file</span></span><span class="chip" id="fname">DWG, DXF or PDF from your architect</span><span class="chip mute" id="fnot">Not a photo or a scan: those can’t be measured.</span></label>
       <div class="try"><span class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 12h8v8M11 4v5M15 12h6"/></svg></span><b>I’m just looking</b><button type="button" class="btn" id="samplebtn">Try the sample plan</button><span class="chip">Walk through a furnished home in about a minute</span></div>
       </div>
+      <p class="free rise" style="--i:4"><b>Free, no account needed.</b> No drawing yet? <button type="button" class="askarch" id="askarch">Copy a message for your architect</button></p>
       <div class="fileerr" id="fileerr" role="alert" hidden></div>
     </div>
   </section>
-  <div class="gets" id="gets">
-    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 12h8v8M11 4v5M15 12h6"/></svg></i><b>The exact plan</b><span>Every wall, door and window to the centimetre, with each room's size.</span></div>
-    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></i><b>A 3D walk-through</b><span>Stand in each room at true size, with your city's real sun.</span></div>
-    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5"/><path d="M2 18h20M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg></i><b>Designed for you</b><span>Furnished for your family, in your style, with a photo of every room to keep.</span></div>
-  </div>
-{{SHOWCASE}}
   <section id="how" class="how" aria-label="How it works">
-    <div><span class="n">01 · YOUR PLAN</span><b>Drop the drawing</b><span class="hint">The DWG straight from AutoCAD, a DXF from Revit or ArchiCAD, or a PDF printed from CAD. A scan or a photo can't be read.</span></div>
-    <div><span class="n">02 · ABOUT YOU</span><b>See it at once</b><span class="hint">Your apartment appears in 3D and in plan, already furnished. Then a few questions, all by choices: nothing to type but your city.</span></div>
-    <div><span class="n">03 · YOUR DESIGN</span><b>Make it yours</b><span class="hint">Each answer shapes the rooms: who sleeps where, where you work, how you cook and host, and the look. Then the 3D photographs every room, and the whole site is yours to take.</span></div>
+    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 12h8v8M11 4v5M15 12h6"/></svg></i><span class="n">1 · YOUR PLAN</span><b>Drop the drawing</b><span class="hint">Every wall, door and window is read to the centimetre, with each room's size.</span></div>
+    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></i><span class="n">2 · ABOUT A MINUTE LATER</span><b>Walk through it</b><span class="hint">Stand in every room at true size, already furnished, in your city's real sun.</span></div>
+    <div><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5"/><path d="M2 18h20M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg></i><span class="n">3 · TWO MINUTES OF TAPS</span><b>Make it yours</b><span class="hint">Who sleeps where, how you cook and host, the look you like: each answer changes the rooms in front of you. Then every main room is photographed, and the whole site is yours to keep.</span></div>
   </section>
+{{SHOWCASE}}
 
   <section id="work" class="work" hidden aria-label="Your home">
     <div class="stage">
       <div class="stagehead">
-        <div><div class="eyebrow"><span class="stepn" id="stepn">Step 1 of 3 · </span><span id="eyeb">Your home</span></div><h2 id="hname">Reading your plan…</h2><div class="nums" id="nums"></div></div>
+        <div><div class="eyebrow"><span class="stepn" id="stepn">Step 1 of 3 · </span><span id="eyeb">Your home</span></div><h2><span id="hname">Reading your plan…</span><button type="button" class="ren" id="renbtn" aria-label="Rename your home" title="Rename your home" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></h2><div class="nums" id="nums"></div></div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="panelbtn" id="panelbtn" aria-pressed="false">Hide the panel</button><div class="seg" id="seg" role="group" aria-label="Show" hidden><button type="button" data-p="3d" aria-pressed="true">3D</button><button type="button" data-p="plan" aria-pressed="false">Plan</button><button type="button" data-p="index" aria-pressed="false">Home page</button></div></div>
       </div>
       <div class="frame"><iframe id="siteframe" title="Your home" allow="fullscreen" sandbox="allow-scripts allow-popups allow-downloads"></iframe><p class="saycap" id="saycap" role="status"></p><div class="dev" id="dev" hidden aria-hidden="true"><img id="devimg" alt=""><p id="devsay"></p></div><div class="veil" id="veil"><div class="board" id="board" aria-hidden="true"></div><div class="side"><div class="bar2" aria-hidden="true"><i id="pbar"></i></div><ol class="log" id="log" role="status" aria-live="polite"></ol><div class="facts" id="facts"></div><div class="tip" id="tip"></div></div></div></div>
@@ -594,14 +599,16 @@ footer .credits{font-size:12px}
         <div class="q">Your design is ready</div>
         <p class="why" id="donesub">Walk through it in 3D. Every room is furnished for you and photographed here.</p>
         <div class="shotsay" id="shotsay" role="status" aria-live="polite" hidden></div>
-        <button type="button" class="btn" id="revealbtn" hidden>See your home full screen</button>
+        <div class="told" id="told" hidden></div>
         <div class="shots" id="shots" hidden></div>
-        <div class="doneacts"><button type="button" class="btn primary" id="sharebtn">Share link</button>
+        <button type="button" class="btn" id="revealbtn" hidden>See the photographs full screen</button>
+        <div class="doneacts"><button type="button" class="btn primary" id="sharebtn">Share your home</button><button type="button" class="btn" id="walkbtn">Walk through it</button>
           <button type="button" class="btn" id="againbtn">Change an answer</button><details class="dl"><summary class="btn">Download</summary><div class="dlmenu"><button type="button" id="zipbtn"><b>Your home's website</b><span>Every page and photo in one file. Open it on any computer, or put it online.</span></button><button type="button" id="jsonbtn"><b>The plan as data</b><span>A file your architect or another design tool can read</span></button></div></details></div>
         <div class="share" id="sharebox"><p class="hint" id="sharehint">Anyone with the link can walk through your 3D, see the plan and the home page. Your drawing file stays on this device.</p><div class="sharelink" id="sharelink" hidden><input type="text" readonly id="shareurl" aria-label="Your link"><button type="button" class="btn" id="sharecopy">Copy</button></div></div>
         <p class="keepline" id="keepline" hidden><span id="keepsay"></span> <button type="button" class="btn ghost" id="keepbtn">Keep it in your account</button></p>
         <details class="decided" open><summary>What we designed for you, and why</summary><div class="story" id="story"></div>
           <div class="storyai" id="storyai" hidden><button type="button" class="btn" id="storybtn">Tell it as a short story</button><p class="hint" id="storyhint">Claude writes about 100 words from the lines above, for your home page. Only these lines are sent (with your room names and city); your drawing stays here.</p><p class="storytext" id="storytext" hidden></p></div></details>
+        <p class="hint" id="checkline" hidden>Your drawing doesn’t say which way each door swings or how high each window sits, so the studio used the usual ones. <button type="button" class="btn ghost" id="checkbtn">Check the doors and windows</button></p>
       </div>
     </div>
   </section>
@@ -718,7 +725,7 @@ footer .credits{font-size:12px}
   function boardFacts(D){ var f=$('facts'), I=(D&&D['import'])||{}, c=I.counts||{}; f.textContent=''; tips(false);
     function add(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; countUp(b); s.appendChild(b); s.appendChild(document.createTextNode(' '+t)); f.appendChild(s); }
     var R=rooms(), area=R.reduce(function(a,r){ return a+r.area; },0);
-    var big=R.slice().sort(function(a,b){ return b.area-a.area; })[0]; if(big&&R.length>1){ var s0=document.createElement('span'); s0.textContent='Largest room: '; var b0=document.createElement('b'); b0.textContent=big.name+', '+big.area+' m\u00b2'; s0.appendChild(b0); f.appendChild(s0); }
+    var big=R.slice().sort(function(a,b){ return b.area-a.area; })[0]; if(big&&R.length>1){ var s0=document.createElement('span'); s0.textContent='Largest room: '; var b0=document.createElement('b'); b0.textContent=big.name+', '+(+big.area.toFixed(2))+' m\u00b2'; s0.appendChild(b0); f.appendChild(s0); }
     var sc=(I.assumed||[]).join(' ').match(/1:(\d+(?:\.\d)?)/); if(sc)add('1:'+sc[1],'scale'); if(c.dimensions)add(c.dimensions,'sizes checked against the drawing\u2019s dimensions');
     $('veil').classList.add('over'); }
   // the site's files: a server that answers 5xx or not at all is tried again, a few times, before giving up
@@ -734,7 +741,7 @@ footer .credits{font-size:12px}
     try{ $('siteframe').contentWindow.postMessage({studio:'inset',right:px,top:top},'*'); $('siteframe').contentWindow.postMessage({studio:'quiet',on:quiet},'*'); }catch(e){} }
   function lastLook(){ return new Promise(function(ok){ var t=setTimeout(fin,2500), fr=$('siteframe'); function fin(u){ clearTimeout(t); window.removeEventListener('message',h); ok(typeof u==='string'?u:''); }   // the picture on screen now, to keep behind the photographs
     function h(e){ if(e.source===fr.contentWindow&&e.data&&e.data.studio==='snapped')fin(e.data.url); } window.addEventListener('message',h); if(view!=='3d'||!frameReady)fin(); else fr.contentWindow.postMessage({studio:'snap'},'*'); }); }
-  function coachPill(){ var t='Questions'; if(!$('donecard').hidden)t='Your design'; else if(!$('sharedcard').hidden)t=$('sharedq').textContent==='Your design'?'Your design':'Shared design'; else if(!$('qcard').hidden){ t=QS.length?'Question '+Math.min(QI+1,QS.length)+' of '+QS.length:'Questions'; } $('coachpilltx').textContent=t; }
+  function coachPill(){ var t='Questions'; if(!$('donecard').hidden)t='Your design'; else if(!$('sharedcard').hidden)t=$('sharedq').textContent==='Your design'?'Your design':'Shared design'; else if(!$('qcard').hidden){ t=QS.length?'Question '+Math.min(QI+1,QS.length)+' of '+qTotal():'Questions'; } $('coachpilltx').textContent=t; }
   $('coachfold').addEventListener('click',function(){ coachPill(); $('coach').classList.add('folded'); coachInset(); $('coachpill').focus({preventScroll:true}); });
   $('coachpill').addEventListener('click',function(){ $('coach').classList.remove('folded'); $('coach').autoFold=false; coachInset(); });
   WIDE.addEventListener('change',coachPlace); window.addEventListener('resize',function(){ clearTimeout(coachPlace.t); coachPlace.t=setTimeout(coachPlace,150); });
@@ -754,8 +761,12 @@ footer .credits{font-size:12px}
   function countUp(b){ var m=/^(\D*)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec(b.textContent); if(calm||!m)return; var end=parseFloat(m[2].replace(/,/g,'')), dec=(m[2].split('.')[1]||'').length, t0=null;
     if(!(end>0))return; function f(t){ if(t0===null)t0=t; var k=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-k,3), v=(end*e).toFixed(dec);
       b.textContent=m[1]+(m[2].indexOf(',')>=0?Number(v).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v)+m[3]; if(k<1)requestAnimationFrame(f); } requestAnimationFrame(f); }
+  [].forEach.call(document.querySelectorAll('[data-go]'),function(b){ b.addEventListener('click',function(){ $(b.dataset.go).click(); }); });   // the foot of the front page starts the same two ways as its top
+  (function(){ var T=document.querySelectorAll('.lookt button'), im=$('lookimg'); if(!im)return; var P=im.parentNode;   // the same room in each style: the new picture comes in over the old one
+    [].forEach.call(T,function(b){ b.addEventListener('click',function(){ [].forEach.call(T,function(x){ x.setAttribute('aria-pressed',String(x===b)); }); $('lookb').textContent=b.dataset.b;
+      var n=new Image(); n.className='over'; n.alt='The sample living room, '+b.textContent.trim(); n.onload=function(){ if(b.getAttribute('aria-pressed')!=='true')return; P.appendChild(n); setTimeout(function(){ [].slice.call(P.children).forEach(function(c){ if(c!==n&&c.compareDocumentPosition(n)&4)P.removeChild(c); }); },650); }; n.src='studio/styles/'+b.dataset.s+'.jpg'; }); }); })();
   (function(){ [].forEach.call(document.querySelectorAll('.show .copy,.showgrid a,.how>div'),function(x,i){ x.classList.add('rise'); x.style.setProperty('--i',x.matches('.showgrid a')?[].indexOf.call(x.parentNode.children,x):i%3); });
-    var sh=document.querySelector('.showgrid img'), h=$('heroshot'); if(h){ if(sh){ h.src=sh.getAttribute('src'); $('heroline').src='example/renders/hero-line.jpg'; $('heroplan').src='example/renders/hero-plan.jpg'; } else h.parentNode.hidden=true; }
+    var sh=$('show'), h=$('heroshot'); if(h){ if(sh){ h.src=sh.dataset.hero; $('heroline').src='example/renders/hero-line.jpg'; $('heroplan').src='example/renders/hero-plan.jpg'; } else h.parentNode.hidden=true; }
     var R2=document.querySelectorAll('.rise'); if(!('IntersectionObserver' in window)){ [].forEach.call(R2,function(x){ x.classList.add('in'); }); return; }
     var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -6% 0px'});
     [].forEach.call(R2,function(x){ io.observe(x); });
@@ -796,8 +807,8 @@ footer .credits{font-size:12px}
     $('fname').classList.remove('err'); $('fileerr').hidden=true;
     if(ext==='dwg')dwgLoad().catch(function(){});
     clearTimeout(cloudT); cloudKey=null; guest=false; upload=f; $('fname').textContent=f.name+' · '+mbs(f.size);
-    var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=nm.charAt(0).toUpperCase()+nm.slice(1);
-    $('start').hidden=true; $('how').hidden=true; $('gets').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
+    var nm=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(); A.name=/^sample apartment$/i.test(nm)?'Sample apartment':'Your apartment';   // never the file's name: the home page is made to be shared
+    [].forEach.call($('work').parentNode.children,function(q){ if(q.tagName==='SECTION')q.hidden=q!==$('work'); }); flow('plan'); window.scrollTo(0,0); boardFile(f); readIt(); }
   $('file').addEventListener('change',function(){ pick(this.files[0]); this.value=''; });
   // a photo or another file instead of the drawing: say what it is, what to ask for, and offer a way on
   var ARCHMSG='Hello, could you send me the floor plan of my apartment as a DWG file (or a PDF exported straight from AutoCAD or Revit, not scanned)? I would like to see it in 3D. Thank you.';
@@ -838,7 +849,7 @@ footer .credits{font-size:12px}
       var c=(draft['import']||{}).counts||{};
       $('hname').textContent=A.name||'Your home'; $('eyeb').textContent='Your home';
       $('nums').innerHTML=''; var area=rooms().reduce(function(a,r){ return a+r.area; },0);
-      if(area)num(Math.round(area)+' m²',' of rooms'); [['rooms','rooms','room'],['doors','doors','door'],['windows','windows','window'],['glazed doors','glazed doors','glazed door']].forEach(function(k){ if(c[k[0]])num(c[k[0]],' '+(c[k[0]]===1?k[2]:k[1])); });
+      if(area)num(+area.toFixed(2)+' m²',' of rooms'); [['rooms','rooms','room'],['doors','doors','door'],['windows','windows','window'],['glazed doors','glazed doors','glazed door']].forEach(function(k){ if(c[k[0]])num(c[k[0]],' '+(c[k[0]]===1?k[2]:k[1])); });
       var pl=(draft['import']||{}).plans||[]; if(pl.length>1)say('This drawing has '+pl.length+' plans: '+((draft['import']||{}).plan||'the first')+' was read','ok');
       var rl=[].filter.call($('log').children,function(x){ return /^Reading the walls/.test(x.textContent); })[0]; if(rl){ stepDone(rl); rl.firstChild.textContent='Read your drawing'; }
       await build(false);          // the first look: furnished, in the house style, before a single question
@@ -847,7 +858,7 @@ footer .credits{font-size:12px}
   function num(v,t){ var s=document.createElement('span'), b=document.createElement('b'); b.textContent=v; countUp(b); s.appendChild(b); s.appendChild(document.createTextNode(t)); $('nums').appendChild(s); }
   function askScale(){ QS=[]; showCard({q:'What scale is the drawing?',why:'The PDF does not say. It is usually written under the plan, or in the title block.',opts:[['1:50','1:50'],['1:100','1:100'],['1:200','1:200']],pick:function(v){ pdfScale=v; readIt(); }}); }
   function rooms(){ var src=A.layout&&A.layout.plan?A.layout.plan.rooms.map(function(q){ return {k:'room',name:q.name,rect:q.rect}; }):((draft&&draft.plan)||[]);   // the layout chosen, if one is
-    return src.filter(function(e){ return e.k==='room'&&e.rect; }).map(function(e){ var r=e.rect, nm=nameOf(e.name); return {name:nm,area:Math.round((r[2]-r[0])*(r[3]-r[1])/1e3)/10,w:r[2]-r[0],d:r[3]-r[1],orig:e.name}; }); }
+    return src.filter(function(e){ return e.k==='room'&&e.rect; }).map(function(e){ var r=e.rect, nm=nameOf(e.name); return {name:nm,area:(r[2]-r[0])*(r[3]-r[1])/1e4,w:r[2]-r[0],d:r[3]-r[1],orig:e.name}; }); }
   // a room the drawing leaves unnamed, and she has not named, is furnished as what its size suggests, so no room is left bare;
   // the guesses fill what the home lacks first (living room, main bedroom, a bathroom), and her own answer always wins
   function nameOf(n){ return (A.rename&&A.rename[n])||(A.guess&&A.guess[n])||n; }
@@ -878,7 +889,7 @@ footer .credits{font-size:12px}
       site={}; ['index','plan','3d'].forEach(function(n){ site[n]=py.FS.readFile('/app/site/'+n+'.html',{encoding:'utf8'}); });
       done(); $('seg').hidden=false; preview(view); $('veil').hidden=true; cloudSoon();
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('Something went wrong: '+(e&&e.message||e)); }
-    building=false; }
+    building=false; renShow(); }
   async function runBuild(list){ var names={'build_plans.py':'Drawing the plan','build_3d.py':'Building your home in 3D','build_site.py':'Making your home page'}, out='';
     for(var i=0;i<list.length;i++){ say(names[list[i]]); await tick(); var r=step(list[i],[],{APT_VENDOR:'skip'}); out+=r.out; if(!r.ok){ fail(names[list[i]]+' stopped.',out); throw new Error('build stopped'); } } }
   // the 3D, in the frame, furnishes every room from the brief and hands the pieces back
@@ -919,7 +930,7 @@ footer .credits{font-size:12px}
   // ---------- 3 · the questions: one at a time, by choices, asked only when they matter
   var QI=0, QS=[];
   function brief(){ return A.brief; }
-  function questions(){ var B=brief(), R=rooms(), list=[];
+  function questions(all){ var B=brief(), R=rooms(), list=[];
     list.push({id:'where',q:'Where is your apartment?',why:'For the real sun through your windows, at every hour of the year.',kind:'city'});
     R.filter(function(r){ return !kindOf(r.orig); }).slice(0,4).forEach(function(r){ list.push({id:'name:'+r.orig,q:'What is the room called “'+r.orig+'”?',why:r.area.toFixed(1)+' m², '+(r.w/100).toFixed(2)+' × '+(r.d/100).toFixed(2)+' m. The drawing does not say what it is: the likeliest come first, or type it.',
       opts:roomGuess(r.area), roomType:true,
@@ -929,14 +940,15 @@ footer .credits{font-size:12px}
     list.push({id:'household',q:'Who lives here?',why:'It decides who sleeps where, and how each room is furnished.',opts:ch('household'),key:'household'});
     if(B.household==='family'||B.household==='extended'){ list.push({id:'kids',q:'How many children?',opts:ch('kids'),key:'kids'}); list.push({id:'ages',q:'How old are they?',why:'Pick every age that applies.',multi:9,opts:ch('ages'),key:'ages'}); }
     list.push({id:'work',q:'Does anyone work from home?',why:'So a desk gets a quiet spot with daylight.',opts:ch('work'),key:'work'});
+    if(R.filter(function(r){ return /^(master|bed|kids|nursery|office)$/.test(kindOf(r.name)||''); }).length>1)list.push({id:'roles',q:'Who sleeps where?',why:'Suggested from your answers. Tap to change any room.',kind:'roles'});
     list.push({id:'cook',q:'How do you cook?',why:'It sets the size of your kitchen and its worktops.',opts:ch('cook'),key:'cook'});
     list.push({id:'guests',q:'How often do you have people over?',why:'It decides how many people your living and dining rooms seat.',opts:ch('guests'),key:'guests'});
     list.push({id:'priorities',q:'What matters most at home?',why:'Pick up to three.',multi:3,count:1,opts:ch('priorities'),key:'priorities'});
-    list.push({id:'style',q:'Which style feels like home?',why:'It sets the floors, walls, joinery, kitchen and upholstery. Your home in 3D shows it at once.',kind:'style'});
-    list.push({id:'layout',q:'Which layout suits you?',why:'A few changes to the walls that suit your answers. Each one is checked: every room keeps a door, daylight and a usable size. Tap one to see it in 3D, or keep the plan as drawn.',kind:'layout'});
-    if(R.filter(function(r){ return /^(master|bed|kids|nursery|office)$/.test(kindOf(r.name)||''); }).length>1)list.push({id:'roles',q:'Who sleeps where?',why:'Suggested from your answers. Tap to change any room.',kind:'roles'});
-    var im=(draft&&draft['import'])||{}; if((im.assumed||[]).length||(im.warnings||[]).length)list.push({id:'check',q:'Do the doors and windows look right?',kind:'check'});
+    list.push({id:'style',q:'Which style feels like home?',why:'The same living room in each. Tap one to see it on your own home.',kind:'style'});
+    if((all||A.changing)&&guesses())list.push({id:'check',q:'Do the doors and windows look right?',kind:'check'});
+    list.push({id:'layout',q:'Which layout suits you?',why:'Changes to the walls that suit your answers. In each, every room keeps a door, daylight and a usable size. Tap one to see it in 3D, or keep the plan as drawn.',kind:'layout'});
     return list; }
+  function guesses(){ var im=(draft&&draft['import'])||{}; return (im.assumed||[]).length+(im.warnings||[]).length; }   // what the drawing didn't say. Asked for on the done card, not on the way there
   // what an unnamed room may be: every type the studio furnishes, with the words people use for it
   var ROOMT=[['Master bedroom','main bedroom, parents, master suite'],['Bedroom','sleeping room'],['Kids’ room','children, child, boys, girls, kids bedroom'],['Nursery','baby room'],
     ['Guest room','guest bedroom, visitors'],['Nanny’s room','maid, helper, staff'],['Living room','lounge, sitting, salon'],['Reception','salon, majlis, formal living'],['Family room','tv room, den, hangout'],
@@ -997,16 +1009,18 @@ footer .credits{font-size:12px}
         L.rooms.forEach(function(q){ if(L.zones&&orig[q.name])return; out.push({k:'zone',use:(USE.filter(function(p){ return p[0].test(q.name); })[0]||[0,'pub'])[1],box:q.rect}); }); } }
     plan.forEach(function(e){ if(e.k==='wall'||e.k==='door'||e.k==='room'||e.k==='zone'){ put(e.k); return; } if(e.k==='dim'&&neww.some(function(b){ return crosses(e,b); }))return; out.push(e); });
     ['wall','door','room'].forEach(put); return out; }
+  var ENG='A structural engineer has to confirm that before any wall comes out.';
   function layoutUI(body){ var box=document.createElement('div'); body.appendChild(box); var key=JSON.stringify([brief(),A.rename||{}]);
     function draw(){ box.innerHTML=''; var g=document.createElement('div'); g.className='lay'; box.appendChild(g); var cur=(A.layout&&A.layout.id)||OPTS[0].id, det=document.createElement('div'); det.className='laydet';
       OPTS.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed',String(o.id===cur));
-        b.innerHTML='<img alt=""><span class="lt">'+(o.pick?'<span class="rec">Best fit for your answers</span>':'')+'<b></b><small></small></span>'; var im=b.querySelector('img'); im.src=o.img; im.alt=o.name+', seen from above';
+        b.innerHTML='<img alt=""><span class="lt">'+(o.pick?'<span class="rec">Best fit for your answers</span>':'')+'<b></b><small></small></span>'; var im=b.querySelector('img'); im.src=o.img; im.alt=o.name+', on the plan';
         b.querySelector('b').textContent=o.name; b.querySelector('small').textContent=o.what[0]||'';
-        b.addEventListener('click',function(){ A.layout=o.plan?{id:o.id,name:o.name,what:o.what,plan:o.plan}:null; tell3d({studio:'layout',id:o.id}); draw(); }); g.appendChild(b); });
+        b.addEventListener('click',function(){ A.layout=o.plan?{id:o.id,name:o.name,what:o.wall?o.what.concat([ENG]):o.what,plan:o.plan}:null; tell3d({studio:'layout',id:o.id}); draw(); }); g.appendChild(b); });
+      if(OPTS.some(function(q){ return q.wall; })){ var nt=document.createElement('p'); nt.className='laynote'; nt.innerHTML='<i></i>The wall that comes out. A structural engineer has to confirm it before any work: the studio can\u2019t see what a wall carries.'; box.appendChild(nt); }
       var o=OPTS.filter(function(q){ return q.id===cur; })[0]; function li(c,t){ var d=document.createElement('div'); d.className=c; d.textContent=t; det.appendChild(d); }
       o.what.slice(1).forEach(function(t){ li('',t); }); o.why.forEach(function(t){ li('y',t.charAt(0).toUpperCase()+t.slice(1)); }); o.mind.forEach(function(t){ li('m',t); }); (o.warn||[]).forEach(function(t){ li('m w',t); });
       if(o.plan){ var r=document.createElement('div'); r.className='row'; var e2=document.createElement('button'); e2.type='button'; e2.className='btn ghost'; e2.textContent='Adjust it in 2D';
-        e2.addEventListener('click',function(){ if(!A.layout||A.layout.id!==o.id)A.layout={id:o.id,name:o.name,what:o.what,plan:o.plan}; A.layout.edited=true; tell3d({studio:'edit2d',id:o.id}); }); r.appendChild(e2); det.appendChild(r); }
+        e2.addEventListener('click',function(){ if(!A.layout||A.layout.id!==o.id)A.layout={id:o.id,name:o.name,what:o.wall?o.what.concat([ENG]):o.what,plan:o.plan}; A.layout.edited=true; tell3d({studio:'edit2d',id:o.id}); }); r.appendChild(e2); det.appendChild(r); }
       box.appendChild(det); }
     if(OPTS&&OPTKEY===key){ if(OPTS.length<2)box.innerHTML='<p class="optwait">Your plan suits your answers as drawn: no change to the walls needed.</p>'; else draw(); return; }
     box.innerHTML='<p class="optwait">Trying changes to the plan for your household, and checking each one…</p>'; A.layout=null;
@@ -1017,7 +1031,7 @@ footer .credits{font-size:12px}
   function seeAbove(t){ if(WIDE.matches)return; var f=$('siteframe'), r=f.getBoundingClientRect(); if(r.bottom<80)f.scrollIntoView({behavior:'smooth',block:'start'}); var n=$('seeup'); if(!n){ n=document.createElement('p'); n.id='seeup'; n.className='seeup'; n.setAttribute('role','status'); } $('qcard').prepend(n); n.textContent=t+' \u2191'; clearTimeout(seeAbove.t); seeAbove.t=setTimeout(function(){ n.remove(); },2600); }   // on a phone the 3D is above the card: say the change is there
   function cardInView(c){ if(!WIDE.matches)setTimeout(function(){ var st=document.querySelector('.stage'), pin=getComputedStyle(st).position==='sticky', low=pin?69+st.offsetHeight:64, r=c.getBoundingClientRect(); if(r.top>innerHeight*.75||r.top<low)window.scrollTo({top:Math.max(0,r.top+scrollY-low-14),behavior:'auto'}); },60); }   // phone: the question is never left below the fold
   function showCard(Q){ if(document.activeElement&&document.activeElement.blur&&$('qcard').contains(document.activeElement))document.activeElement.blur(); sunpath(Q&&(Q.id==='where'||Q.id==='facing')); if(INROOM&&/^(sun|compass|city|layout|roles|check)$/.test(Q.kind||''))home3d(); var c=$('qcard'); c.hidden=false; cardInView(c); $('donecard').hidden=true; c.innerHTML=''; var inList=QS.indexOf(Q)>-1;
-    if(inList){ var pg=document.createElement('div'); pg.className='prog'; pg.innerHTML='<span>Question '+(QI+1)+' of '+QS.length+(QI===0?' · about a minute in all':'')+'</span><span class="dots">'+QS.map(function(q,i){ return '<i class="'+(i<=QI?'on':'')+'"></i>'; }).join('')+'</span>'; c.appendChild(pg); }
+    if(inList){ var pg=document.createElement('div'); pg.className='prog'; pg.innerHTML='<span>Question '+(QI+1)+' of '+qTotal()+(QI===0?' · about two minutes'+(WIDE.matches?', and you can stop early':''):'')+'</span><span class="dots">'+Array.apply(null,Array(qTotal())).map(function(q,i){ return '<i class="'+(i<=QI?'on':'')+'"></i>'; }).join('')+'</span>'; c.appendChild(pg); }
     var h=document.createElement('div'); h.className='q'; h.textContent=Q.q; h.tabIndex=-1; c.appendChild(h); try{ h.focus({preventScroll:true}); }catch(e){} if(Q.why){ var w=document.createElement('div'); w.className='why'; w.textContent=(Q.count?Q.why.replace(/\.$/,''):Q.why)+(Q.count?' · '+((brief()[Q.key]||[]).length)+' of '+Q.multi+' chosen':''); c.appendChild(w); }
     var B=brief(), body=document.createElement('div'); c.appendChild(body);
     if(Q.kind==='city')cityUI(body); else if(Q.kind==='compass')compassUI(body); else if(Q.kind==='sun')sunUI(body,Q); else if(Q.kind==='style')styleUI(body); else if(Q.kind==='roles')rolesUI(body); else if(Q.kind==='check')checkUI(body); else if(Q.kind==='layout')layoutUI(body);
@@ -1034,19 +1048,24 @@ footer .credits{font-size:12px}
     var back=document.createElement('button'); back.type='button'; back.className='btn ghost back'; back.textContent='Back'; back.disabled=!inList||QI===0; back.hidden=!A.changing&&inList&&QI===0; back.addEventListener('click',function(){ QI=Math.max(0,QI-1); showQ(); }); nav.appendChild(back);
     var right=document.createElement('div'); right.className='row'; nav.appendChild(right);
     if(inList){ var sk=document.createElement('button'); sk.type='button'; sk.className='btn ghost'; sk.id='qnext'; var has=Q.kind==='style'?!!B.style:Q.kind==='layout'||Q.kind==='roles'||Q.kind==='check'?true:Q.kind==='city'?!!A.setup.place:Q.kind==='sun'||Q.kind==='compass'?A.setup.facing!=null:Q.key?(Q.multi?(B[Q.key]||[]).length>0:B[Q.key]!=null):false; sk.textContent=has?'Next':'Skip'; sk.addEventListener('click',next); if(QI<QS.length-1)right.appendChild(sk);   // the last question needs only its one way on
-      if(QI>=3||A.changing){ var late=A.changing||QI>=QS.length-2, go=document.createElement('button'); go.type='button'; go.className='btn '+(late?'primary':'ghost'); go.id='qgo'; go.textContent=A.changing?'Update my design':late?'Design my home':'Design with my answers so far'; go.title='Skip the rest: the studio fills them in sensibly'; go.addEventListener('click',finish); right.appendChild(go); } } }
+      if(QI>=3||A.changing){ var late=A.changing||QI>=QS.length-2, go=document.createElement('button'); go.type='button'; go.className='btn '+(late?'primary':'ghost'); go.id='qgo'; go.textContent=A.changing?'Update my design':late?'Design my home':'Design it now'; go.title='Skip the rest: the studio fills them in sensibly'; go.addEventListener('click',finish); right.appendChild(go); } } }
   function next(){ var q=QS[QI]; if(q&&q.id==='layout'&&A.layout&&A.layout.edited){ syncLayout().then(function(){ QI++; showQ(); }); return; } QI++; showQ(); if(q)respond(q); }
   // every answer is seen: the rooms it changes are furnished again in the 3D, and the camera goes to the one it is about
   var LASTP=null, INROOM=false;
-  function respond(q){ var k=q.id==='roles'?'roles':q.key; if(!k||A.changing||A.layout||QI>=QS.length||(q.key&&brief()[q.key]==null))return; if(view!=='3d')preview('3d');
+  function seeOf(k,P){ var names=Object.keys(P.roles||{}), pr=brief().priorities||[];   // the room an answer, or a question, is about
+    function has(){ var R=[].slice.call(arguments); for(var i=0;i<R.length;i++){ var n=names.filter(function(x){ return P.roles[x]===R[i]; })[0]; if(n)return n; } return null; }
+    return k==='household'||k==='style'?has('living','open','recdin','reception'):k==='kids'||k==='ages'?has('kids','nursery'):k==='work'?(brief().work==='none'?null:has('office')||names.filter(function(n){ return (P.sets||{})[n]==='desk'; })[0]):k==='cook'?has('kitchen','open'):k==='guests'?has('dining','open','living','recdin','reception'):
+      k==='priorities'?(pr.indexOf('play')>-1&&has('kids')||pr.indexOf('calm')>-1&&has('master')||pr.indexOf('storage')>-1&&has('dressing','master')||has('living','open')):has('kids','master'); }
+  var WANT={household:'sofa.?|corner',style:'sofa.?|corner',priorities:'sofa.?|corner',kids:'bunk|bed.?|cot',ages:'bunk|bed.?|cot',work:'desk.*',guests:'table.*'};
+  // once an answer has been seen, the camera goes on to the room the open question is about
+  function lookNext(q,ms){ clearTimeout(lookNext.t); lookNext.t=setTimeout(function(){ if(!q||A.changing||A.layout||$('qcard').hidden||view!=='3d'||(QS[QI]||{}).id!==q.id)return; var k=q.id==='roles'?'roles':q.id==='style'?'style':q.key, see=k&&seeOf(k,briefFor3d()); if(!see)return; INROOM=true; sayCap(''); tell3d({studio:'answer',see:see,want:WANT[k]}); },ms); }
+  function respond(q){ clearTimeout(lookNext.t); var k=q.id==='roles'?'roles':q.key; if(!k||A.changing||A.layout||QI>=QS.length||(q.key&&brief()[q.key]==null))return; if(view!=='3d')preview('3d');
     var was=LASTP||{roles:{},sets:{}}, P=briefFor3d(), nx=QS[QI], names=Object.keys(P.roles||{}), only=names.filter(function(n){ return P.roles[n]!==was.roles[n]||(P.sets||{})[n]!==(was.sets||{})[n]; }); if(P.garden!==was.garden)only.push('g'); LASTP=P;
     if(nx&&/^(sun|compass|city|layout|check)$/.test(nx.kind||''))return tell3d({studio:'answer',plan:P,only:only,see:'overview'});
-    function has(){ var R=[].slice.call(arguments); for(var i=0;i<R.length;i++){ var n=names.filter(function(x){ return P.roles[x]===R[i]; })[0]; if(n)return n; } return null; }
-    var pr=brief().priorities||[], see=k==='household'?has('living','open','recdin','reception'):k==='kids'||k==='ages'?has('kids','nursery'):k==='work'?(brief().work==='none'?null:has('office')||names.filter(function(n){ return (P.sets||{})[n]==='desk'; })[0]):k==='cook'?has('kitchen','open'):k==='guests'?has('dining','open','living','recdin','reception'):
-      k==='priorities'?(pr.indexOf('play')>-1&&has('kids')||pr.indexOf('calm')>-1&&has('master')||pr.indexOf('storage')>-1&&has('dressing','master')||has('living','open')):has('kids','master'); if(!see)return INROOM&&home3d();
-    INROOM=true; ask3d({studio:'answer',plan:P,only:only,see:see,want:{household:'sofa|corner',kids:'bunk|bed|cot',ages:'bunk|bed|cot',work:'deskL',guests:'table|tableR'}[k]},'answered').then(function(d){ if(!d)return; var t=''; try{ var pl=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(roomsR()),JSON.stringify(brief()),JSON.stringify(d.pieces))), nm=(rooms().filter(function(r){ return inFrame(r)===see; })[0]||{name:see}).name, b=(pl.because||[]).filter(function(x){ return x.room===nm; }), hit={kids:/child/,work:/work/,cook:/cook/,guests:/friends|visits|Guests|host/,priorities:/asked|want/}[k==='ages'?'kids':k]; b=b.filter(function(x){ return !hit||hit.test(x.you); })[0]; if(!b&&k==='priorities'){ b=(pl.because||[]).filter(function(x){ return hit.test(x.you); })[0]; if(b)nm='Done for that'; } t=b?nm+': '+b.did.charAt(0).toLowerCase()+b.did.slice(1):pl.why[nm]?nm+': '+pl.why[nm]:nm; }catch(e){} sayCap(t); }); }
+    var see=seeOf(k,P); if(!see){ INROOM&&home3d(); return lookNext(nx,900); }
+    INROOM=true; ask3d({studio:'answer',plan:P,only:only,see:see,want:WANT[k]},'answered').then(function(d){ if(!d)return; var t=''; try{ var pl=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(roomsR()),JSON.stringify(brief()),JSON.stringify(d.pieces))), nm=(rooms().filter(function(r){ return inFrame(r)===see; })[0]||{name:see}).name, b=(pl.because||[]).filter(function(x){ return x.room===nm; }), hit={kids:/child/,work:/work/,cook:/cook/,guests:/friends|visits|Guests|host/,priorities:/asked|want/}[k==='ages'?'kids':k]; b=b.filter(function(x){ return !hit||hit.test(x.you); })[0]; if(!b&&k==='priorities'){ b=(pl.because||[]).filter(function(x){ return hit.test(x.you); })[0]; if(b)nm='Done for that'; } t=b?capt(nm,b.did):pl.why[nm]?capt(nm,pl.why[nm]):nm; }catch(e){} sayCap(t); lookNext(nx,6000); }); }
   function home3d(){ INROOM=false; tell3d({studio:'view',v:'overview'}); sayCap(''); }
-  function sayCap(t){ var c=$('saycap'); if(!t){ c.classList.remove('on'); return; } c.textContent=t+'.'; c.classList.add('on'); clearTimeout(sayCap.t); sayCap.t=setTimeout(function(){ c.classList.remove('on'); },9000); }
+  function sayCap(t){ var c=$('saycap'), old=$('seecap'); if(old)old.remove(); if(t&&!WIDE.matches&&!$('qcard').hidden){ var n=document.createElement('p'); n.id='seecap'; n.className='seeup'; n.setAttribute('role','status'); n.textContent=t.replace(/\.+$/,'')+'.'; $('qcard').prepend(n); clearTimeout(sayCap.t); sayCap.t=setTimeout(function(){ n.remove(); },9000); return; }   /* a phone has no room on the picture: it reads just under it */ if(!t){ c.classList.remove('on'); return; } c.textContent=t.replace(/\.+$/,'')+'.'; c.classList.add('on'); clearTimeout(sayCap.t); sayCap.t=setTimeout(function(){ c.classList.remove('on'); },9000); }
   function cityUI(body){ var w=document.createElement('div'); w.className='city'; w.innerHTML='<input type="search" id="cityin" autocomplete="off" placeholder="Start typing your city" aria-label="Your city"><div class="sug" id="sug" hidden></div>'; body.appendChild(w);
     var inp=w.querySelector('input'), sug=w.querySelector('.sug'); if(A.setup.place)inp.value=A.setup.place;
     function norm(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
@@ -1085,8 +1104,8 @@ footer .credits{font-size:12px}
     return '<svg viewBox="'+(x0-pad)+' '+(y0-pad*2.6)+' '+(x1-x0+pad*2)+' '+(y1-y0+pad*3.6)+'" role="img" aria-label="Your plan: the arrow marks its top"><path d="M'+((x0+x1)/2-pad*.8)+' '+(y0-pad*.6)+'l'+(pad*.8)+' '+(-pad*1.4)+'l'+(pad*.8)+' '+(pad*1.4)+'z" fill="var(--accent)"/>'+W.map(function(e){ var b=e.box; return '<rect x="'+b[0]+'" y="'+b[1]+'" width="'+(b[2]-b[0])+'" height="'+(b[3]-b[1])+'" fill="var(--ink)"/>'; }).join('')+'</svg>'; }
   function styleUI(body){ var g=document.createElement('div'); g.className='styles'; body.appendChild(g);
     (STYLES||[]).forEach(function(S){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed',String(brief().style===S.id));
-      b.innerHTML='<span class="sw">'+S.swatch.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span><b></b><small></small>'; b.querySelector('b').textContent=S.n; b.querySelector('small').textContent=S.blurb;
-      b.addEventListener('click',function(){ brief().style=S.id; try{ if(view!=='3d')preview('3d'); if(!A.layout){ var lv=rooms().filter(function(r){ return /^(living|open|recdin|reception)$/.test(kindOf(r.name)||''); }).sort(function(p,q){ return q.area-p.area; })[0]; if(lv){ INROOM=true; tell3d({studio:'answer',see:inFrame(lv)}); } } /* seen from where you would stand */ setTimeout(function(){ $('siteframe').contentWindow.postMessage({studio:'style',id:S.id},'*'); },view==='3d'?0:2500); }catch(e){} [].forEach.call(g.children,function(x){ x.setAttribute('aria-pressed',String(x===b)); }); seeAbove(S.n+' is on your home'); });
+      b.innerHTML='<img src="studio/styles/'+S.id+'.jpg" alt="" width="480" height="320" loading="lazy"><span class="sw">'+S.swatch.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span><b></b><small></small>'; b.querySelector('b').textContent=S.n; b.querySelector('small').textContent=S.blurb;
+      b.addEventListener('click',function(){ brief().style=S.id; try{ if(view!=='3d')preview('3d'); if(!A.layout){ var lv=rooms().filter(function(r){ return /^(living|open|recdin|reception)$/.test(kindOf(r.name)||''); }).sort(function(p,q){ return q.area-p.area; })[0]; if(lv){ INROOM=true; tell3d({studio:'answer',see:inFrame(lv),want:WANT.style}); } } /* seen from where you would stand */ setTimeout(function(){ $('siteframe').contentWindow.postMessage({studio:'style',id:S.id},'*'); },view==='3d'?0:2500); }catch(e){} [].forEach.call(g.children,function(x){ x.setAttribute('aria-pressed',String(x===b)); }); seeAbove(S.n+' is on your home'); });
       g.appendChild(b); }); }
   function rolesUI(body){ var R=rooms(), plan={roles:{}}; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(R),JSON.stringify(brief()))); }catch(e){}
     var L=document.createElement('div'); L.className='roles'; body.appendChild(L); var told=brief().roles||{};
@@ -1103,6 +1122,7 @@ footer .credits{font-size:12px}
     var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Check them on the plan'; b.style.marginTop='10px'; b.addEventListener('click',function(){ var f=$('checkframe'); $('checkdlg').showModal(); f.removeAttribute('srcdoc'); requestAnimationFrame(function(){ f.srcdoc=checkHTML||''; }); });   /* Safari: fill the frame once its dialog is open */ body.appendChild(b); }
   $('checkclose').addEventListener('click',function(){ $('checkdlg').close(); });
   window.addEventListener('message',function(e){ if(e.source!==$('checkframe').contentWindow||!e.data||!e.data.checkDraft)return; draft=e.data.checkDraft; });
+  function capt(nm,x){ var l=x.toLowerCase(), n=nm.toLowerCase(); return l.indexOf(n)>-1||/^(the|a) .*\broom\b/.test(l)&&l.length<40?x.charAt(0).toUpperCase()+x.slice(1)+'.':nm+': '+x.charAt(0).toLowerCase()+x.slice(1)+'.'; }   // the room's name once, never twice
   // ---------- 4 · the design, built from the answers
   var LOOKED='';
   async function finish(){ sunpath(false); sayCap(''); INROOM=false; LASTP=null; A.changing=false; await syncLayout(); LOOKED=await lastLook(); $('qcard').hidden=true; flow('design'); $('eyeb').textContent='Your design'; $('log').textContent='';
@@ -1116,9 +1136,9 @@ footer .credits{font-size:12px}
     $('devimg').removeAttribute('src'); $('dev').style.backgroundImage=LOOKED?'url('+LOOKED+')':''; $('devsay').textContent='Setting up the lights…'; $('dev').hidden=false; $('donecard').classList.add('busy');   /* while the camera works, each photograph shows as it comes out */
     return new Promise(function(ok){ var t=setTimeout(fin,240000);
       function h(e){ if(e.source!==fr.contentWindow||!e.data)return; var d=e.data; if(d.studio==='rendering'){ clearTimeout(t); t=setTimeout(fin,120000); }   // each picture has its own time
-        if(d.studioReady){ fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000},'*'); return; }
+        if(d.studioReady){ fr.contentWindow.postMessage({studio:'renders',w:1500,h:1000,tall:matchMedia('(max-aspect-ratio:3/4)').matches},'*'); return; }
         if(d.studio==='rendering'){ sy.textContent='Photographing '+(d.name||'a room')+' · '+(d.i+1)+' of '+d.n; $('devsay').textContent=(d.name||'A room').replace(/^./,function(c){ return c.toUpperCase(); })+' · '+(d.i+1)+' of '+d.n; if(!d.url)return; shots.push(d); (function(im){ if(im.src)$('dev').style.backgroundImage='url('+im.src+')'; im.src=d.url; im.classList.remove('in'); void im.offsetWidth; im.classList.add('in'); })($('devimg'));
-          var f=document.createElement('figure'), im=new Image(); im.src=d.url; im.alt=d.name; var c=document.createElement('figcaption'); c.textContent=d.name.charAt(0).toUpperCase()+d.name.slice(1); f.appendChild(im); f.appendChild(c); box.appendChild(f); (function(k){ f.addEventListener('click',function(){ if(!furnishing)reveal(k); }); })(d.k); }
+          var f=document.createElement('figure'), im=new Image(); im.src=d.url; im.alt=d.name; var c=document.createElement('figcaption'); c.textContent=d.name.charAt(0).toUpperCase()+d.name.slice(1); f.appendChild(im); f.appendChild(c); f.dataset.k=d.k; box.appendChild(f); (function(k){ f.addEventListener('click',function(){ if(!furnishing)reveal(k); }); })(d.k); }
         if(d.studio==='rendered')fin(); }
       async function fin(){ clearTimeout(t); window.removeEventListener('message',h); $('dev').hidden=true; $('donecard').classList.remove('busy'); if(!WIDE.matches)document.querySelector('#donecard .decided').open=false; furnishing=false; dq.textContent='Your design is ready'; $('donesub').textContent=doneSum(shots.length);
         try{ if(shots.length){ py.FS.mkdirTree('/app/site/renders'); var used={}, idx=[];
@@ -1127,7 +1147,7 @@ footer .credits{font-size:12px}
               py.FS.writeFile('/app/site/renders/'+n+'.jpg',u); delete PICS['renders/'+n+'.jpg']; idx.push({file:'renders/'+n+'.jpg',name:d.name,view:d.k,kind:d.kind,hour:d.hour}); });
             py.globals.get('write_text')('/app/site/renders/renders.json',JSON.stringify(idx,null,1));
             var r=step('build_site.py',[],{APT_VENDOR:'skip'}); if(r.ok)site.index=py.FS.readFile('/app/site/index.html',{encoding:'utf8'});
-            A.photos=idx.length; sy.textContent='Your home page opens with these '+idx.length+' photographs.'; SHOTS=shots; $('revealbtn').hidden=false; reveal(); }
+            A.photos=idx.length; sy.hidden=true; SHOTS=shots; (function(k){ var n=0; [].forEach.call(box.children,function(f){ f.classList.toggle('lead',f.dataset.k===k); f.classList.toggle('more',f.dataset.k!==k&&++n>3); }); })(leadShot().k); $('revealbtn').hidden=false; $('revealbtn').textContent=shots.length>4?'See all '+shots.length+' photographs, full screen':'See the photographs, full screen'; reveal(); }
           else sy.textContent='The photographs could not be taken in this browser; the 3D and the plan are ready.'; }
         catch(e){ sy.textContent='The photographs could not be saved: '+(e&&e.message||e); }
         ok(shots); }
@@ -1136,16 +1156,19 @@ footer .credits{font-size:12px}
   var SHOTS=[], RV={i:0,t:null,s:[],play:true};
   function because(){ var P=[]; if(A.furnished&&A.furnished.pieces)try{ P=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(roomsR()),JSON.stringify(brief()),JSON.stringify(A.furnished.pieces))).because||[]; }catch(e){} return P; }
   function roomsR(){ var src=A.layout&&A.layout.plan?A.layout.plan.rooms:((draft&&draft.plan)||[]).filter(function(e){ return e.k==='room'&&e.rect; }), R=rooms(); return R.map(function(r,i){ r.rect=src[i]&&src[i].rect; return r; }); }
+  function leadShot(){   // the picture that stands for the home
+    function pull(d){ var q=d.look||{}; return Math.min(q.out||0,.2)*6-Math.max(0,(q.wall||0)-.25)*5+(q.hero||0)*.35+(/^(living|open)$/.test(d.kind)?.9:0); }   // the first picture: the living spaces if they show well, with daylight in the frame rather than a wall
+    return SHOTS.filter(function(d){ var q=d.look||{}; return /^(living|open|recdin|reception|master|dining|kitchen)$/.test(d.kind)&&(q.out||0)>.025&&(q.wall||0)<.5; }).sort(function(a,b){ return pull(b)-pull(a); })[0]||SHOTS.filter(function(d){ return d.k==='overview'; })[0]||SHOTS[0]; }
   function reveal(at){ if(!SHOTS.length)return; var by={}, used={}, S=(STYLES||[]).filter(function(q){ return q.id===brief().style; })[0]; SHOTS.forEach(function(d){ by[d.name]=d; });
-    var lead=['living','open','recdin','reception','master'].map(function(k){ return SHOTS.filter(function(d){ return d.kind===k; })[0]; }).filter(Boolean)[0]||SHOTS.filter(function(d){ return d.k!=='overview'; })[0]||SHOTS[0];
+    var lead=leadShot();
     var L=[{d:lead,you:S?S.n+', at its real size':'At its real size',did:'This is your home',room:lead.name}]; used[lead.k]=1;
     because().forEach(function(b){ var d=by[b.room]; if(!d||used[d.k]===2)return; used[d.k]=2; L.push({d:d,you:b.you,did:b.did,room:b.room}); });
     SHOTS.forEach(function(d){ if(used[d.k])return; L.push({d:d,you:'',did:d.k==='overview'?'The whole home, from above':d.k==='garden'?'The garden':d.name.charAt(0).toUpperCase()+d.name.slice(1),room:''}); });
     RV.s=L; RV.i=0; if(at)L.some(function(q,i){ if(q.d.k===at&&(i||at===lead.k)){ RV.i=i; return true; } });
-    var box=$('rvpics'); box.innerHTML=''; L.forEach(function(q){ var im=new Image(); im.alt=''; im.src=q.d.url; box.appendChild(im); }); $('rvdots').innerHTML=L.map(function(){ return '<i></i>'; }).join('');
+    var box=$('rvpics'); box.innerHTML=''; L.forEach(function(q){ [1,0].forEach(function(g){ var im=new Image(), up=q.d.tall&&matchMedia('(max-aspect-ratio:3/4)').matches; im.alt=''; im.src=up?q.d.tall:q.d.url; im.className=g?'glow':up?'tall':''; box.appendChild(im); }); }); $('reveal').classList.toggle('uptall',!!box.querySelector('.tall')); $('rvdots').innerHTML=L.map(function(){ return '<i></i>'; }).join('');
     RV.play=!at&&!matchMedia('(prefers-reduced-motion: reduce)').matches; if(!$('reveal').open)$('reveal').showModal(); rvShow(); $('rvwalk').focus({preventScroll:true}); }
-  function rvShow(){ var q=RV.s[RV.i]; clearTimeout(RV.t); [].forEach.call($('rvpics').children,function(m,i){ m.classList.toggle('on',i===RV.i); }); [].forEach.call($('rvdots').children,function(m,i){ m.classList.toggle('on',i===RV.i); });
-    $('rvyou').textContent=q.you; $('rvyou').hidden=!q.you; $('rvdid').textContent=q.did; $('rvroom').textContent=q.room; $('rvroom').hidden=!q.room; var s=$('rvsay'); s.classList.remove('rvin'); void s.offsetWidth; s.classList.add('rvin');
+  function rvShow(){ var q=RV.s[RV.i]; clearTimeout(RV.t); [].forEach.call($('rvpics').children,function(m,i){ m.classList.toggle('on',(i>>1)===RV.i); }); [].forEach.call($('rvdots').children,function(m,i){ m.classList.toggle('on',i===RV.i); });
+    $('rvyou').textContent=q.you; $('rvyou').hidden=!q.you; $('rvdid').textContent=q.did; $('rvdid').classList.toggle('long',q.did.length>48); $('rvroom').textContent=q.room; $('rvroom').hidden=!q.room; var s=$('rvsay'); s.classList.remove('rvin'); void s.offsetWidth; s.classList.add('rvin');
     $('rvsay').setAttribute('aria-live',RV.play?'off':'polite'); $('rvplay').textContent=RV.play?'Pause':'Play'; if(RV.play)RV.t=setTimeout(function(){ if(RV.i<RV.s.length-1){ RV.i++; rvShow(); } else { RV.play=false; $('rvplay').textContent='Play again'; } },6000); }
   function rvGo(n){ RV.play=false; RV.i=(RV.i+n+RV.s.length)%RV.s.length; rvShow(); }
   $('revealbtn').addEventListener('click',function(){ reveal(); }); $('rvprev').addEventListener('click',function(){ rvGo(-1); }); $('rvnext').addEventListener('click',function(){ rvGo(1); });
@@ -1156,7 +1179,7 @@ footer .credits{font-size:12px}
   $('rvshare').addEventListener('click',function(){ $('reveal').close(); $('sharebox').scrollIntoView({block:'center'}); $('sharebtn').click(); });
   function homeOf(f){ var g=rooms().length, out=f.rooms-g; return out>0?'Every room and the garden furnished':f.rooms>=g?'Every room furnished':f.rooms+' of '+g+' rooms furnished'; }   // counted as the plan's own heading counts them
   function doneSum(n){ var B=brief()||{}, o=((CH&&CH.household)||[]).filter(function(x){ return x[0]===B.household; })[0], S=(STYLES||[]).filter(function(q){ return q.id===B.style; })[0], f=A.furnished;
-    var hl=o?(o[0]==='solo'?'you':o[1].charAt(0).toLowerCase()+o[1].slice(1)):'', t=(o?'For '+hl+(S?', in '+S.n:'')+'. ':S?'In '+S.n+'. ':'')+(f?homeOf(f):'Every room furnished')+(n?' and '+n+' photographs taken':'')+'. Walk through it in 3D, or share it.'; return t; }
+    var hl=o?(o[0]==='solo'?'you':o[1].charAt(0).toLowerCase()+o[1].slice(1)):'', t=(o?'For '+hl+(S?', in '+S.n:'')+'. ':S?'In '+S.n+'. ':'')+(f?homeOf(f):'Every room furnished')+(n?', and '+n+' photographs taken':'')+'.'; return t; }
   function showDone(){ var c=$('donecard'), st=$('story'); actsTo('done'); if(typeof keepUpdate==='function')keepUpdate(); $('sharedcard').hidden=true; c.hidden=false; c.scrollTop=0; $('sharelink').hidden=true; $('sharehint').textContent='Anyone with the link can walk through your 3D, see the plan and the home page. Your drawing file stays on this device.';   // a link made before a change would show the old design
     st.innerHTML=''; LINES=[]; var plan=null; try{ plan=JSON.parse(py.globals.get('brief_plan')(JSON.stringify(roomsR()),JSON.stringify(brief()),JSON.stringify((A.furnished&&A.furnished.pieces)||[]))); if(plan.because&&plan.because.length)plan.summary=[]; }catch(e){}
     var S=(STYLES||[]).filter(function(q){ return q.id===brief().style; })[0];
@@ -1168,6 +1191,8 @@ footer .credits{font-size:12px}
     if(S)line(S.n,S.blurb); if(A.layout&&A.layout.what)line(A.layout.name,A.layout.what.join(' ')); if(A.setup.place)line('The sun',A.setup.place+', at every hour of the year');
     ((plan&&plan.because)||[]).forEach(function(q){ line(q.you,q.did+(q.did.toLowerCase().indexOf(q.room.toLowerCase())<0?', in '+q.room:'')); });
     ((plan&&plan.summary)||[]).forEach(function(s){ var i=s.indexOf(': '); line(s.slice(0,i),s.slice(i+2)); });
+    (function(T,L){ T.innerHTML=''; T.hidden=!L.length; L.slice(0,3).forEach(function(q){ var d=document.createElement('div'), b=document.createElement('b'); b.textContent=q.you; d.appendChild(b); d.appendChild(document.createTextNode(q.did+(q.did.toLowerCase().indexOf(q.room.toLowerCase())<0&&!/garden|unit|wardrobe/.test(q.did)?', in '+q.room:''))); T.appendChild(d); }); })($('told'),(plan&&plan.because)||[]);   // three things that came from her answers, beside the pictures
+    $('checkline').hidden=!guesses();
     var gs=Object.keys(A.guess||{}).filter(function(n){ return !(A.rename&&A.rename[n]); });
     if(gs.length)line('Guessed from their size',gs.map(function(n){ return n+' as '+A.guess[n].replace(/ \d+$/,'').toLowerCase(); }).join(', ')+'. Change an answer to name them.');
     if(A.furnished)line('Furnished',homeOf(A.furnished).replace(/ furnished$/,'')+', '+A.furnished.pieces.length+' pieces at their real size');
@@ -1180,14 +1205,27 @@ footer .credits{font-size:12px}
       py.globals.get('write_text')('/tmp/story.txt',j.story); py.runPython("import json\nX=json.load(open('/app/apartment.json'))\nX['story']=open('/tmp/story.txt').read()\njson.dump(X,open('/app/apartment.json','w'),indent=1)");
       var o=step('build_site.py',[],{APT_VENDOR:'skip'}); if(o.ok&&site){ site.index=py.FS.readFile('/app/site/index.html',{encoding:'utf8'}); if(view==='index'||view==='home')preview(view); }
     }catch(e){ h.textContent=(e instanceof TypeError?'No connection just now.':(e&&e.message)||'The story could not be written just now.')+' Your home page is complete without it; try again later if you like.'; b.disabled=false; } });
+  // the home's name is hers to give: it heads the home page, the plan and the shared link
+  function renShow(){ $('renbtn').hidden=!(site&&site.index)||guest||building; }
+  function renameHome(nm){ nm=nm.replace(/\s+/g,' ').trim().slice(0,60); if(!nm||nm===A.name)return; A.name=nm;
+    py.globals.get('write_text')('/tmp/name.txt',nm); py.runPython("import json\nX=json.load(open('/app/apartment.json'))\nX['name']=open('/tmp/name.txt').read()\njson.dump(X,open('/app/apartment.json','w'),indent=1)");
+    [['build_site.py','index'],['build_plans.py','plan']].forEach(function(q){ var o=step(q[0],[],{APT_VENDOR:'skip'}); if(o.ok)site[q[1]]=py.FS.readFile('/app/site/'+q[1]+'.html',{encoding:'utf8'}); });
+    if(view!=='3d')preview(view); localSoon(); cloudSoon(); }
+  $('renbtn').addEventListener('click',function(){ var h=$('hname'), i=document.createElement('input'), b=this, over=false; i.className='renin'; i.value=A.name; i.maxLength=60; i.setAttribute('aria-label','The name of your home'); h.hidden=true; b.hidden=true; h.parentNode.insertBefore(i,h); i.focus(); i.select();
+    function end(keep){ if(over)return; over=true; var v=i.value; i.remove(); h.hidden=false; b.hidden=false; if(keep)try{ renameHome(v); }catch(e){} h.textContent=A.name; b.focus(); }
+    i.addEventListener('keydown',function(e){ if(e.key==='Enter')end(true); if(e.key==='Escape')end(false); }); i.addEventListener('blur',function(){ end(true); }); });
+  $('askarch').addEventListener('click',function(){ var b=this, m='Hello, could you please send me the floor plan of my apartment as a DWG or DXF file, or as a PDF exported straight from your CAD program (not a scan)? The plan with walls, doors, windows, room names and dimensions is enough. Thank you!'; function said(t){ b.textContent=t; setTimeout(function(){ b.textContent='Copy a message for your architect'; },3500); } try{ navigator.clipboard.writeText(m).then(function(){ said('Copied. Paste it to your architect'); },function(){ window.prompt('Copy this message',m); }); }catch(e){ window.prompt('Copy this message',m); } });
   $('againbtn').addEventListener('click',function(){ changeList(); });
+  $('checkbtn').addEventListener('click',function(){ changeList(); A.changing=true; QS.some(function(q,i){ if(q.id==='check'){ QI=i; showQ(); return true; } }); });
+  $('walkbtn').addEventListener('click',function(){ var far=view!=='3d', k=(SHOTS.length&&leadShot()||{}).k; if(far)preview('3d'); if(!WIDE.matches)document.querySelector('.frame').scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(function(){ try{ $('siteframe').contentWindow.postMessage({studio:'view',v:k&&k!=='overview'?k.replace(/t$/,''):'door'},'*'); }catch(e){} },far?2500:60); });
+  function qTotal(){ var B=brief()||{}; return QS.length+(B.household==null&&QS.some(function(q){ return q.id==='household'; })?2:0); }   // the two questions about children are counted until we know: the end never moves away
   function curAns(q){ var B=brief()||{}; function lab(k,v){ var o=((CH&&CH[k])||[]).filter(function(o){ return o[0]==v; })[0]; return o?o[1]:''; }
     if(q.id==='where')return A.setup.place||'Not answered'; if(q.id==='facing')return A.setup.sunAns||(A.setup.facing!=null?'Set by compass':'Not answered');
     if(q.id==='style'){ var S=(STYLES||[]).filter(function(x){ return x.id===B.style; })[0]; return S?S.n:'Not answered'; }
     if(q.id==='layout')return A.layout?A.layout.name:'As drawn'; if(q.id==='roles')return 'As suggested'; if(q.id==='check')return 'As read from the drawing';
     if(q.id.indexOf('name:')===0)return (A.rename&&A.rename[q.id.slice(5)])||'Not named yet';
     if(q.key){ var v=B[q.key]; if(v==null||(v.length===0))return 'Not answered'; return Array.isArray(v)?v.map(function(x){ return lab(q.key,x); }).join(', '):lab(q.key,v); } return ''; }
-  function changeList(){ QS=questions(); var c=$('qcard'); $('donecard').hidden=true; flow('home'); sunpath(false); c.hidden=false; c.innerHTML='';   // straight to the one answer she wants to change
+  function changeList(){ QS=questions(true); var c=$('qcard'); $('donecard').hidden=true; flow('home'); sunpath(false); c.hidden=false; c.innerHTML='';   // straight to the one answer she wants to change
     var h=document.createElement('div'); h.className='q'; h.textContent='Which answer would you like to change?'; c.appendChild(h);
     var p=document.createElement('p'); p.className='why'; p.textContent='Pick one. The rest stay as they are, and your design updates when you are done.'; c.appendChild(p);
     var top=document.createElement('button'); top.type='button'; top.className='btn ghost'; top.textContent='Keep my design as it is'; top.addEventListener('click',function(){ c.hidden=true; flow('design'); $('donecard').hidden=false; }); c.appendChild(top);
@@ -1212,7 +1250,7 @@ footer .credits{font-size:12px}
   $('sharebtn').addEventListener('click',async function(){ var b=this, h=$('sharehint'); b.disabled=true;
     try{ var X=JSON.parse(py.FS.readFile('/app/apartment.json',{encoding:'utf8'})), F=null; delete X['import']; try{ F=JSON.parse(py.FS.readFile('/app/furnish.json',{encoding:'utf8'})); }catch(e){}
       var url=location.href.split('#')[0].replace(/\?.*$/,'')+'#d='+await pack({v:1,apartment:X,furnish:F,saves:shareSaves()});
-      $('shareurl').value=url; var copied=false; try{ await navigator.clipboard.writeText(url); copied=true; }catch(e){} $('sharelink').hidden=copied; if(copied){ b.textContent='Link copied ✓'; clearTimeout(b._t); b._t=setTimeout(function(){ b.textContent='Share link'; },2500); }
+      $('shareurl').value=url; var copied=false; try{ await navigator.clipboard.writeText(url); copied=true; }catch(e){} $('sharelink').hidden=copied; if(copied){ b.textContent='Link copied ✓'; clearTimeout(b._t); b._t=setTimeout(function(){ b.textContent='Share your home'; },2500); }
       if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){ try{ await navigator.share({title:X.name||'My apartment',url:url}); }catch(e){} }
       h.textContent=copied?'Paste it into WhatsApp, an email or anywhere. Whoever opens it sees this design; nothing is stored on any server.':'Copy the link below and send it. Whoever opens it sees this design; nothing is stored on any server.';
     }catch(e){ h.textContent='The link could not be made in this browser: '+(e&&e.message||e); } b.disabled=false; });
@@ -1220,7 +1258,7 @@ footer .credits{font-size:12px}
   function shareSaves(){ var o={}, n=0; Object.keys(STORE).forEach(function(k){ if(/^apt3d-(copies|trials|plan|furnish|fin)$|^apt3d-trial2-/.test(k)){ o[k]=STORE[k]; n++; } }); return n?o:null; }   // her copies and changes go with the link
   async function openShared(code){ var D; try{ D=await unpack(code); }catch(e){ D=null; } return openDesign(D,false); }
   async function openDesign(D,mine,here){ guest=!mine; $('sharedcard').hidden=true;
-    $('start').hidden=true; $('how').hidden=true; $('gets').hidden=true; if($('show'))$('show').hidden=true; $('work').hidden=false; flow('design'); window.scrollTo(0,0);
+    [].forEach.call($('work').parentNode.children,function(q){ if(q.tagName==='SECTION')q.hidden=q!==$('work'); }); flow('design'); window.scrollTo(0,0);
     $('stepn').textContent=''; $('eyeb').textContent=mine?'Your design':'A shared design'; $('hname').textContent='Opening the design…'; $('veil').hidden=false;
     if(!D||D.v!==1||!D.apartment||!Array.isArray(D.apartment.plan)){ fail('This link is not complete: ask for it again, and copy all of it.'); return; }
     var X=D.apartment; A.name=X.name||'A shared design'; tips(true); storeOpen(X.plan); if(mine&&cloudKey)STKEY=cloudKey; if(D.saves&&typeof D.saves==='object'){ Object.keys(D.saves).forEach(function(k){ if((mine||!(k in STORE))&&typeof D.saves[k]==='string')STORE[k]=D.saves[k]; }); storeSave(); }   // from her account, its saves are hers; from a link, hers on this device stay
@@ -1231,14 +1269,14 @@ footer .credits{font-size:12px}
       await runBuild(['build_plans.py','build_3d.py','build_site.py']);
       site={}; ['index','plan','3d'].forEach(function(n){ site[n]=py.FS.readFile('/app/site/'+n+'.html',{encoding:'utf8'}); });
       done(); tips(false); $('hname').textContent=A.name; var R=(X.plan||[]).filter(function(e){ return e.k==='room'&&e.rect; });
-      $('nums').textContent=''; num(Math.round(R.reduce(function(s,e){ var r=e.rect; return s+(r[2]-r[0])*(r[3]-r[1]); },0)/1e4)+' m²',' of rooms'); num(R.length,R.length===1?' room':' rooms');
+      $('nums').textContent=''; num(+(R.reduce(function(s,e){ var r=e.rect; return s+(r[2]-r[0])*(r[3]-r[1]); },0)/1e4).toFixed(2)+' m²',' of rooms'); num(R.length,R.length===1?' room':' rooms');
       $('seg').hidden=false; preview('3d'); $('veil').hidden=true; $('sharedcard').hidden=false;
       actsTo(mine?'shared':'done'); $('sharehint').textContent='Anyone with the link sees the 3D, the plan and the home page.'; $('sharelink').hidden=true; $('sharedq').textContent=mine?'Your design':'A shared design for you'; $('sharedwhy').textContent=here?'Kept in this browser, with all your changes. Keep working: every change saves itself.':mine?'From your account, with all your changes. Keep working: every change saves itself.':'Walk through it in 3D, look at the plan and the home page. It was made in the Apartment Studio from an architect\'s drawing.';
     }catch(e){ if(String(e&&e.message)!=='build stopped')fail('The design could not be opened: '+(e&&e.message||e)); }
-    building=false; }
+    building=false; renShow(); }
   $('sharedzip').addEventListener('click',function(){ $('zipbtn').click(); });
   var ACTS=$('donecard').querySelector('.doneacts'), SBOX=$('sharebox');   // Share and Download: on the design card, or on a design reopened from her account
-  function actsTo(w){ var c=w==='done'?$('donecard'):$('sharedcard'), at=w==='done'?c.querySelector('.decided'):c.querySelector('.row'); c.insertBefore(ACTS,at); c.insertBefore(SBOX,at);
+  function actsTo(w){ var c=w==='done'?$('donecard'):$('sharedcard'), at=w==='done'?$('told'):c.querySelector('.row'); $('walkbtn').hidden=w!=='done'; c.insertBefore(ACTS,at); c.insertBefore(SBOX,at);
     $('sharedcard').querySelector('.row').hidden=w!=='done'; $('sharednew').hidden=w==='done'; }
   if(/^#d=/.test(location.hash))openShared(location.hash.slice(3));
   // ---------- accounts (Supabase: Google or an email link). Each design, with all her changes, is kept in her account

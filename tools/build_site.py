@@ -91,25 +91,34 @@ def design(plan, st):
             '</div></section>')
 
 
+def spot(view):
+    """The view in the 3D a photograph belongs to: the table in a living room has a photograph of its own, but no view."""
+    return re.sub(r'^(room\d+)t$', r'\1', view)
+
+
 def room_cards(shots, plan, sizes):
     cards = []
+    shots = [q for q in shots if q['view'] != 'overview']
+    lead = next((q for k in LEAD for q in shots if q.get('kind') == k), None)
+    if lead and len(shots) > 3:               # the room at the top of the page has its size and its reason there
+        shots = [q for q in shots if q is not lead]
     for q in shots:
-        if q['view'] == 'overview':
-            continue
-        n = q['name']
+        n, view = q['name'], spot(q['view'])
         if q['view'] == 'garden':
             why, dim = GARDEN.get(plan.get('garden') or '', ''), ''
         else:
             why = (plan.get('why') or {}).get(n, '')
+            if q['view'] != view:      # the table: how many it seats, as the design story says
+                why = next((re.sub(r'^A table for', 'Seats', b['did'].split(',')[0]) + ', in the living room' for b in plan.get('because') or [] if b['did'].startswith('A table for')), '')
             r = sizes.get(n)
             dim = f"{r['w'] / 100:.2f} × {r['d'] / 100:.2f} m · {exact(r['w'] * r['d'] / 1e4)} m²" if r else ''
-        cards.append(f'<article class="room{" garden" if q["view"] == "garden" else ""}"><a href="3d.html#{esc(q["view"])}" tabindex="-1" aria-hidden="true"><img src="{esc(q["file"])}" alt="{esc(n)}, in 3D" loading="lazy" width="1500" height="1000"></a>'
+        cards.append(f'<article class="room{" garden" if q["view"] == "garden" else ""}"><a href="3d.html#{esc(view)}" tabindex="-1" aria-hidden="true"><img src="{esc(q["file"])}" alt="{esc(n)}, in 3D" loading="lazy" width="1500" height="1000"></a>'
                      f'<div class="rt"><h3>{esc(n)}</h3>' + (f'<span class="dim">{dim}</span>' if dim else '') + '</div>' +
                      (f'<p>{esc(why[0].upper() + why[1:])}.</p>' if why else '') +
-                     f'<a class="go" href="3d.html#{esc(q["view"])}">Stand in it, in&nbsp;3D&nbsp;→<span class="vh"> ({esc(n)})</span></a></article>')
+                     f'<a class="go" href="3d.html#{esc(view)}">Stand in it, in&nbsp;3D&nbsp;→<span class="vh"> ({esc(n)})</span></a></article>')
     if not cards:
         return ''
-    return '<section aria-label="Room by room"><div class="eyebrow">Room by room</div><h2>Every room, furnished for how you live</h2><div class="rooms">' + ''.join(cards) + '</div></section>'
+    return '<section aria-label="Room by room"><div class="eyebrow">Room by room</div><h2>The main rooms, furnished for how you live</h2><div class="rooms">' + ''.join(cards) + '</div></section>'
 
 
 ROOT = apartment.ROOT
@@ -129,7 +138,7 @@ def facts():
     lived = [e for e in rooms if not any(w in (e.get('name') or '').lower() for w in PASSAGE)]
     more = len(rooms) - len(lived)
     out = [('Floor area', f'{exact(area)} m²'),
-           ('Rooms', str(len(lived)) + (f'<small> + {"a corridor" if more == 1 else f"{more} corridors"}</small>' if more else ''))]
+           ('Rooms', str(len(rooms)) + (f'<small> with the {"corridor" if more == 1 else "corridors"}</small>' if more else ''))]     # counted as the studio counts them
     if garden:
         out.append(('Garden', f'{exact(garden)} m²'))
     out.append(('Windows & glass doors', str(len(apartment.OPENINGS))))
@@ -164,9 +173,12 @@ def page():
         kinds = {q.get('kind'): q for q in shots}
         lead = next((kinds[k] for k in LEAD if k in kinds), next((q for q in shots if q['view'] != 'overview'), shots[0]))
         over = next((q for q in shots if q['view'] == 'overview'), None)
-        hero = (f'<figure class="lead"><a href="3d.html#{esc(lead["view"])}"><img src="{esc(lead["file"])}" alt="{esc(lead["name"])}, in 3D" width="1500" height="1000">'
+        lr, lw = sizes.get(lead['name']), (plan.get('why') or {}).get(lead['name'], '')
+        lsize = f" · {lr['w'] / 100:.2f} × {lr['d'] / 100:.2f} m · {exact(lr['w'] * lr['d'] / 1e4)} m²" if lr else ''
+        lwhy = f' · {esc(lw[0].upper() + lw[1:])}.' if lw else '.'
+        hero = (f'<figure class="lead"><a href="3d.html#{esc(spot(lead["view"]))}"><img src="{esc(lead["file"])}" alt="{esc(lead["name"])}, in 3D" width="1500" height="1000">'
                 f'<span class="leadgo" aria-hidden="true">Stand in this room, in&nbsp;3D&nbsp;→</span></a>'
-                f'<figcaption>{esc(lead["name"])} · {hhmm(lead.get("hour", 12))} · made from the plan, in 3D</figcaption></figure>')
+                f'<figcaption><b>{esc(lead["name"])}</b>{lsize}{lwhy} Made from the plan, in 3D, at {hhmm(lead.get("hour", 12))}.</figcaption></figure>')
         plansec = ('<section class="plansec" aria-label="The plan"><div><div class="eyebrow">The plan</div><h2>The plan, furnished</h2>'
                    '<p class="hint" style="margin-bottom:10px">Walls, doors and windows as the architect drew them, with the studio\'s furniture.</p>'
                    '<a class="planprev planlink" href="plan.html" aria-label="Open the plan">' + plan_svg + '</a>'

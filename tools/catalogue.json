@@ -35,12 +35,30 @@
     "m": "corner"
    },
    {
+    "t": "cornerR",
+    "name": "Corner sofa, right-hand",
+    "w": 280,
+    "d": 200,
+    "h": 80,
+    "m": "corner",
+    "mir": 1
+   },
+   {
     "t": "chaise",
     "name": "Sofa with chaise",
     "w": 260,
     "d": 160,
     "h": 80,
     "m": "corner"
+   },
+   {
+    "t": "chaiseR",
+    "name": "Sofa with chaise, right-hand",
+    "w": 260,
+    "d": 160,
+    "h": 80,
+    "m": "corner",
+    "mir": 1
    },
    {
     "t": "arm",
@@ -292,6 +310,14 @@
     "m": "bed"
    },
    {
+    "t": "bedT",
+    "name": "Bed with a pull-out bed",
+    "w": 100,
+    "d": 210,
+    "h": 90,
+    "m": "bed"
+   },
+   {
     "t": "bedS",
     "name": "Single bed",
     "w": 100,
@@ -306,6 +332,14 @@
     "d": 40,
     "h": 55,
     "m": "low"
+   },
+   {
+    "t": "ward80",
+    "name": "Wardrobe",
+    "w": 80,
+    "d": 60,
+    "h": 240,
+    "m": "tall"
    },
    {
     "t": "ward1",
@@ -431,7 +465,16 @@
     "w": 150,
     "d": 150,
     "h": 1.5,
-    "m": "rug",
+    "m": "rugR",
+    "o": 0
+   },
+   {
+    "t": "playmatS",
+    "name": "Small play mat",
+    "w": 110,
+    "d": 110,
+    "h": 1.5,
+    "m": "rugR",
     "o": 0
    },
    {
@@ -1103,6 +1146,15 @@
     "m": "chair"
    },
    {
+    "t": "terr",
+    "name": "Paving",
+    "w": 420,
+    "d": 340,
+    "h": 2.4,
+    "m": "terr",
+    "o": 0
+   },
+   {
     "t": "osofa",
     "name": "Outdoor sofa",
     "w": 200,
@@ -1248,7 +1300,7 @@
     "d": 3,
     "h": 80,
     "m": "mirror",
-    "y": 130
+    "y": 118
    },
    {
     "t": "wlight",

@@ -468,14 +468,24 @@ def read_pdf(path, page=1, scale=None):
             ratios = loose
     k_dims = statistics.median([v / L for v, L, _ in ratios]) if ratios else None
     unit_cm = 1
+    printed = bool(k_title)                           # a scale is written on the sheet
     if k_dims and k_title:
         r = k_dims / k_title                          # numbers in cm give 1, in mm 10, in m 0.01
         for u, f in (('cm', 1), ('mm', 10), ('m', .01)):
             if abs(r / f - 1) < .03:
                 unit_cm = 1 / f; report.append(f'The dimensions are written in {u} and agree with the scale.'); break
         else:
-            report.append(f'The dimensions do not agree with the title block\'s scale (ratio {r:.3f}); the title block was used.')
-    if k_dims and not k_title:
+            # a sheet printed smaller or larger than its title block says: its own dimensions, when most of them agree with
+            # each other, are the real sizes
+            same = sum(1 for v, L, _ in ratios if abs(v / L / k_dims - 1) < .015)
+            f, u = min(((1, 'cm'), (10, 'mm'), (.01, 'm')), key=lambda fu: abs(math.log(r / fu[0])))
+            if not scale and same >= 5 and same >= .6 * len(ratios) and .5 < r / f < 2:
+                unit_cm = 1 / f; k_dims /= f; k_title = None
+                report.append(f'The title block\'s scale does not fit the drawing (printed larger or smaller?): {same} dimensions, written in {u}, '
+                              f'agree on 1:{k_dims / PT_CM:.1f}, and that was used.')
+            else:
+                report.append(f'The dimensions do not agree with the title block\'s scale (ratio {r:.3f}); the title block was used.')
+    if k_dims and not printed:
         # no scale on the sheet: the dimensions give it, written in mm, cm or m; the one that makes a drawing scale
         # architects use (1:20 to 1:200) is taken
         std = (20, 25, 50, 75, 100, 125, 200)
