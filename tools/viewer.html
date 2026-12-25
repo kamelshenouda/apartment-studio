@@ -1796,10 +1796,21 @@ function archRuns(items){ var by={}, out=new Map(); items.forEach(function(it){ 
   return out; }
 // the shape of one box, cylinder, extruded outline or sphere record, in world units (shared by the model and by a
 // designed piece moved as a trial)
+// a length of wall as it is drawn: carried on through the lengths it meets end to end, so no joint shows (butted exactly, a faint
+// line ran down the wall where two met). Only the drawing: the wall's record keeps the plan's own numbers
+function wallRun(it){ var W=itemShape.walls;
+  function run(w){ var b=w.b.slice(), k=b[3]-b[0]>=b[4]-b[1]?0:1, c=1-k, more=true, n=0;
+    while(more&&n++<20){ more=false; W.forEach(function(o){ var q=o.b; if(o===w||o.m!==w.m||Math.abs(q[2]-b[2])>.02||Math.abs(q[5]-b[5])>.02||q[c]>b[c]+.02||q[c+3]<b[c+3]-.02)return;
+      if(Math.abs(q[k]-b[k+3])<.02&&q[k+3]>b[k+3]+.02){ b[k+3]=q[k+3]; more=true; } if(Math.abs(q[k+3]-b[k])<.02&&q[k]<b[k]-.02){ b[k]=q[k]; more=true; } }); } return b; }
+  if(!W.runs)W.runs=new Map(W.map(function(w){ return [w,run(w)]; }));
+  var b=W.runs.get(it)||run(it), k=b[3]-b[0]>=b[4]-b[1]?0:1, c=1-k; b=b.slice();
+  // an end that lies flush in the face of a wall it runs into stops inside that wall, or its outline shows on that face
+  W.runs.forEach(function(q){ if((q[3]-q[0]>=q[4]-q[1]?0:1)===k||q[c]>b[c]+.02||q[c+3]<b[c+3]-.02||q[2]>b[2]+.02||q[5]<b[5]-.02)return;
+    if(Math.abs(q[k]-b[k])<.02&&q[k+3]<b[k+3])b[k]=(q[k]+q[k+3])/2; if(Math.abs(q[k+3]-b[k+3])<.02&&q[k]>b[k])b[k+3]=(q[k]+q[k+3])/2; }); return b; }
 function itemShape(it){ if(it.t==='b'&&LEAFY.test(it.m)&&Math.min(it.b[3]-it.b[0],it.b[4]-it.b[1],it.b[5]-it.b[2])>=20)return {geo:leafyBox(it),tall:it.b[5]>130};
   var geo=null, tall=false;
   if(it.t==='b'){
-    var b=it.b,w=b[3]-b[0],d=b[4]-b[1],h=b[5]-b[2], r=bevelFor(it,w,d,h);
+    var b=it.g==='wall'&&!it.v&&itemShape.walls?wallRun(it):it.b,w=b[3]-b[0],d=b[4]-b[1],h=b[5]-b[2], r=bevelFor(it,w,d,h);
     geo=r>0?new RoundedBoxGeometry(w*S,h*S,d*S,r>=2?3:1,r*S):new T.BoxGeometry(w*S,h*S,d*S);
     geo.translate((b[0]+w/2)*S,(b[2]+h/2)*S,(b[1]+d/2)*S);
     tall=b[5]>130&&it.g!=='ceiling'&&it.g!=='floor';
@@ -1820,6 +1831,7 @@ function buildModel(){ PCR={}; PCMOVED={}; PCREG=true; (SCENE.pieces||[]).forEac
   var B={}, wallsGlass=state.wm==='glass';
   var pcAt=[];      // which piece each merged geometry belongs to, so a piece can be moved out of the model as a trial
   var ARCH=archRuns(SCENE.items);
+  itemShape.walls=SCENE.items.filter(function(i){ return i.t==='b'&&i.g==='wall'&&!i.v; });
   SCENE.items.forEach(function(it){
     var geo=null, tall=false, m=it.m, ar=ARCH.get(it); if(ar===null)return;      // the rest of an arch's slices
     if(FIN_ON&&m==='white'&&it.f==='built')m='front';            // kitchen fronts change apart from the skirting
@@ -6251,7 +6263,7 @@ function phSpotFor(rm,obs,asp,want,lens){   // want: the kinds of piece the pict
   fList().forEach(function(p){ if(p.gone||!fObjs[p.id])return; var D=fDim(p); fObjs[p.id].traverse(function(o){ if(o.isMesh)own.set(o,p.id); }); var a=p.r*Math.PI/180, inn=p.x>r[0]&&p.x<r[2]&&p.y>r[1]&&p.y<r[3]; ps[p.id]={k:want&&inn&&want.test(D.m||'')?D.m:null,w:(W[D.m]||.5)*(inn?1:.4)*(!want?1:want.test(D.m||'')?2.2:.45),f:[-Math.sin(a),Math.cos(a)],x:p.x,y:p.y,face:/^(sofa|corner|bed|chair|vanity|open|low)$/.test(D.m)}; if(D.h>150&&!(want&&want.test(D.m||'')))tall[p.id]=1; if(fBlocks(p)&&D.h>30)feet.push(fFoot(p)); });
   var leaves=(SCENE.items||[]).filter(function(i){ return i.t==='b'&&/^d-open/.test(i.v||'')&&i.b[5]>150; }).map(function(i){ return i.b; });   // a door standing open fills the frame as a cupboard does
   var lev=(SCENE.items||[]).filter(function(i){ return i.m==='black'&&i.t==='b'&&/^d-(open|closed)/.test(i.v||'')&&i.b[2]>=98&&i.b[5]<=112; }).map(function(i){ return [(i.b[0]+i.b[3])/2,(i.b[1]+i.b[4])/2]; });
-  var nx=Math.max(3,Math.min(8,Math.round(w0/60))), ny=Math.max(3,Math.min(8,Math.round(d0/60))), inset=26, L=lens?[lens]:small?[80]:[62,72], vt=5*Math.PI/180, cand=[];
+  var nx=Math.max(3,Math.min(8,Math.round(w0/60))), ny=Math.max(3,Math.min(8,Math.round(d0/60))), inset=26, L=lens?[lens]:small?[80]:want&&want.test('sofa')?[68,76]:[62,72], vt=5*Math.PI/180, cand=[];
   for(var ix=0;ix<nx;ix++)for(var iy=0;iy<ny;iy++){ var x=r[0]+inset+(w0-2*inset)*ix/(nx-1), y=r[1]+inset+(d0-2*inset)*iy/(ny-1);
     if(feet.some(function(f){ return x>f[0]-18&&x<f[3]+18&&y>f[1]-18&&y<f[4]+18; }))continue; var o=P(x,y,130), base=Math.atan2((r[1]+r[3])/2-y,(r[0]+r[2])/2-x);
     for(var k=-3;k<=3;k++){ var th=base+k*.3, f=new T.Vector3(Math.cos(th),0,Math.sin(th)), rt=new T.Vector3(-f.z,0,f.x);
@@ -6261,8 +6273,9 @@ function phSpotFor(rm,obs,asp,want,lens){   // want: the kinds of piece the pict
         var qf=60/(NI*NJ); for(var i=0;i<NI;i++){ var nc=0, i3=i/NI<.4?0:i/NI<.6?1:2; for(var j=0;j<NJ;j++){ var u=(i+.5)/NI*2-1, v=(j+.5)/NJ*2-1, d=f.clone().addScaledVector(rt,u*hx).add(new T.Vector3(0,v*hy-Math.tan(vt),0)).normalize(); probeRay.set(o,d); probeRay.far=14; var h=probeRay.intersectObjects(obs,false)[0]; n++;
             if(!h){ out[i3]++; continue; } var q=h.object, id=own.get(q); if(h.distance<1.15){ nr++; nc++; } else if(j<NJ/3&&h.distance<2.3&&id!=null&&ps[id]&&ps[id].w<2.2)nr+=.45; /* a chair's back across the foreground */ if(h.distance>4)deep++;
             if(tall[id]||id==null&&leaves.some(function(b){ var X=h.point.x/S, Y=h.point.z/S; return X>b[0]-2&&X<b[3]+2&&Y>b[1]-2&&Y<b[4]+2; }))slab++; if(id!=null&&ps[id]){ cnt[id]=(cnt[id]||0)+1; if(i===0||i===NI-1)cut[id]=(cut[id]||0)+1; } else if(h.distance>1&&!roomAt((h.point.x-d.x*.12)/S,(h.point.z-d.z*.12)/S)){ out[i3]++; } else if(j>0&&j<NJ-1&&Math.abs(h.face.normal.y)<.5)wall++; } if(nc>=NJ/2)col+=10/NI; }
-        var sc=0, hero=0, kinds={}; Object.keys(cnt).forEach(function(id){ var p=ps[id], dx=p.x-x, dy=p.y-y, dd=Math.hypot(dx,dy)||1, fr=p.face?-(p.f[0]*dx+p.f[1]*dy)/dd:.5, s1=p.w*Math.sqrt(Math.min(cnt[id]*qf,9)/9)*(.55+.45*Math.max(-.6,fr)); s1*=1-.12*Math.min(4,(cut[id]||0)*6/NJ); sc+=s1; hero=Math.max(hero,s1); if(p.k&&cnt[id]*qf>2.5)kinds[p.k]=1; }); if(want)sc+=1.5*(Object.keys(kinds).length-1);   // a bathroom with its bath and its basin says more than either
-        var o3=out[0]+out[1]+out[2], side=Math.max(out[0],out[2]); sc=Math.min(sc,9)+hero*1.4+2.4*Math.min(1,o3/(n*.14))-Math.max(0,o3/n-.26)*14+(side>out[1]?.5:0)-nr/n*16-col*1.6-Math.max(0,wall/n-.34)*8+Math.min(1,deep/(n*.3))-Math.max(0,slab/n-.08)*24-(lens>66&&!small?.7:0);
+        var sc=0, hero=0, kinds={}; Object.keys(cnt).forEach(function(id){ var p=ps[id], dx=p.x-x, dy=p.y-y, dd=Math.hypot(dx,dy)||1, fr=p.face?-(p.f[0]*dx+p.f[1]*dy)/dd:.5, s1=p.w*Math.sqrt(Math.min(cnt[id]*qf,9)/9)*(.55+.45*Math.max(-.6,fr)); s1*=1-.12*Math.min(4,(cut[id]||0)*6/NJ); sc+=s1; hero=Math.max(hero,s1); if(p.k&&cnt[id]*qf>2.5)kinds[p.k]=1; }); if(want)sc+=(want.test('sofa')?2.6:1.5)*(Object.keys(kinds).length-1)-(want.test('sofa')&&!kinds.sofa&&!kinds.corner?6:0);   // a bathroom with its bath and its basin says more than either
+        var o3=out[0]+out[1]+out[2], side=Math.max(out[0],out[2]), big=0; if(want&&want.test('sofa'))Object.keys(cnt).forEach(function(id){ big=Math.max(big,cnt[id]*qf/60); });   // a room to sit in is a picture of the room: no one piece fills it, and the low table and the floor show
+        sc=Math.min(sc,9)-Math.max(0,big-.22)*22+hero*1.4+2.4*Math.min(1,o3/(n*.14))-Math.max(0,o3/n-.26)*14+(side>out[1]?.5:0)-nr/n*16-col*1.6-Math.max(0,wall/n-.34)*8+Math.min(1,deep/(n*.3))-Math.max(0,slab/n-.08)*24-(lens>66&&!small&&!(want&&want.test('sofa'))?.7:0);
         return {c:c,sc:sc,x:x,y:y,f:f,lens:lens,hero:hero,near:nr/n,wall:wall/n,out:o3/n}; }
   cand.map(function(c){ return judge(c,L[L.length-1],6,4); }).sort(function(p,q){ return q.sc-p.sc; }).slice(0,14).forEach(function(b){ L.forEach(function(l){ var q=judge(b.c,l,10,6); if(!best||q.sc>best.sc)best=q; }); });   // a quick look at them all, then a careful one at the best
   return best; }
