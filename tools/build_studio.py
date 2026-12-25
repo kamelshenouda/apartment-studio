@@ -40,7 +40,7 @@ def showcase():
     b = ex.get('brief') or {}
     w = build_site.who(b) or 'a household'
     st = next((S for S in json.load(open(os.path.join(HERE, 'styles.json')))['styles'] if S['id'] == b.get('style')), None)
-    cells = ''.join(f'<a href="example/3d.html#{html.escape(q["view"])}"><img src="example/{html.escape(q["file"])}" alt="{html.escape(q["name"])}, photographed in the 3D" loading="lazy" width="1500" height="1000"><span>{html.escape(q["name"])}</span></a>' for q in pick)
+    cells = ''.join(f'<a href="example/3d.html#{html.escape(build_site.spot(q["view"]))}"><img src="example/{html.escape(q["file"])}" alt="{html.escape(q["name"])}, photographed in the 3D" loading="lazy" width="1500" height="1000"><span>{html.escape(q["name"])}</span></a>' for q in pick)
     return ('  <section class="show" id="show" aria-labelledby="showh">\n    <div class="copy"><div class="eyebrow">Made here, from the sample plan</div>'
             '<h2 id="showh">This is what you get</h2>'
             f'<p>The sample plan, furnished for {html.escape(w)}' + (f' in a {html.escape(build_site.sname(st))} style' if st else '') +

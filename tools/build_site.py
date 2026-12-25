@@ -91,12 +91,17 @@ def design(plan, st):
             '</div></section>')
 
 
+def spot(view):
+    """The view in the 3D a photograph belongs to: the table in a living room has a photograph of its own, but no view."""
+    return re.sub(r'^(room\d+)t$', r'\1', view)
+
+
 def room_cards(shots, plan, sizes):
     cards = []
     for q in shots:
         if q['view'] == 'overview':
             continue
-        n, view = q['name'], re.sub(r'^(room\d+)t$', r'\1', q['view'])   # the table in the living room has a photograph of its own
+        n, view = q['name'], spot(q['view'])
         if q['view'] == 'garden':
             why, dim = GARDEN.get(plan.get('garden') or '', ''), ''
         else:
@@ -164,7 +169,7 @@ def page():
         kinds = {q.get('kind'): q for q in shots}
         lead = next((kinds[k] for k in LEAD if k in kinds), next((q for q in shots if q['view'] != 'overview'), shots[0]))
         over = next((q for q in shots if q['view'] == 'overview'), None)
-        hero = (f'<figure class="lead"><a href="3d.html#{esc(lead["view"])}"><img src="{esc(lead["file"])}" alt="{esc(lead["name"])}, in 3D" width="1500" height="1000">'
+        hero = (f'<figure class="lead"><a href="3d.html#{esc(spot(lead["view"]))}"><img src="{esc(lead["file"])}" alt="{esc(lead["name"])}, in 3D" width="1500" height="1000">'
                 f'<span class="leadgo" aria-hidden="true">Stand in this room, in&nbsp;3D&nbsp;→</span></a>'
                 f'<figcaption>{esc(lead["name"])} · {hhmm(lead.get("hour", 12))} · made from the plan, in 3D</figcaption></figure>')
         plansec = ('<section class="plansec" aria-label="The plan"><div><div class="eyebrow">The plan</div><h2>The plan, furnished</h2>'

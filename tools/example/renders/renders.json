@@ -14,6 +14,13 @@
   "hour": 12.5
  },
  {
+  "file": "renders/the-dining-table.jpg",
+  "name": "The dining table",
+  "view": "room0t",
+  "kind": "dining",
+  "hour": 12.5
+ },
+ {
   "file": "renders/master-bedroom.jpg",
   "name": "Master Bedroom",
   "view": "room1",
