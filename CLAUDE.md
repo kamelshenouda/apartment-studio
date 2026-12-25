@@ -189,6 +189,38 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **The sofa leads** a living room's picture: whole, across its width, and larger than any armchair (which is built as a small `sofa`: kind `arm` in `phSpotFor`). Upright pictures needed this most.
   - **The question camera** stands a hair off the grid and off square (`answer` in `viewer.html`): exactly on it, some phones lost the floor.
   - **The front page's picture** is three layers in one frame: the plan (`hero-plan.jpg`), the room as a drawing, its photograph. `EYE` in `make_hero.py` is where the photograph was taken from.
+- **The tenth review's lessons** (25 Dec 2026):
+  - **Six styles that differ at a glance.** `acc` in `styles.json` also names the dining chair (`chair`: wish, medal, spindle, ladder, sling; `dining` in `fBuild`, inside the
+    catalogue's footprint), the set of prints (`prints`: ink, classic, leaf, sol, block; `PRINTS`), what frames them (`frame`), the curtains (`drape`) and the vases (`clay`).
+    `fPrint` puts a square drawing in any frame without stretching it.
+    `bent` makes a bent rail: rounded ends, grain along it at true size, and it returns its curve so a post can end on it.
+  - **Bathrooms** are photographed towards the window with the basin in view (`want.test('bath')` in `phSpotFor`: a finer grid, daylight counts, a window cut by the edge does not).
+  - **The front door** walks on into the living room (`walkIn`); any touch, key or view stops it.
+  - **The layout question** looks close at the rooms that change (`box` of each option, `goto('part')`, `fitAbove(pos,look,part)`), without room names (`LAYQ`), with Before and After.
+    Going on always sends the chosen layout to the 3D again.
+  - **A skipped question** moves the camera on too. A family without a number of children is taken as two, and the studio says so.
+  - **Names in the 2D editor** stand off the furniture (`peNameAt`) and hold still while something is dragged.
+- **The twelfth review's lessons** (25 Dec 2026):
+  - **Guests who stay** always get a place to sleep: a room of their own, else the living room's sofa becomes a `sofabed` (`pfSleep`, from `brief.plan()['sleep']`), and the brief says which.
+  - **Taking a wall out** raises two warnings in the 2D editor: `eng` (a structural engineer has to confirm it) and `hung` (pieces whose wall is gone, with "Fit the kitchen again" as a
+    fix). `eng` stays out of the studio's own layout options, which say it on their cards.
+  - **The change list** (`peText`) names only what changed against the plan the copy came from (`pePack` gives furniture its `changes`).
+  - **Evening in the walk**: `pieceLamps` puts a hidden light at every lamp piece, rebuilt only when furniture changes (`PLDIRTY`); the fixed pool lends its lights to the nearest. `EVE` is the warm fill.
+  - **Shared links and saved designs** take quick plain pictures when they open (`sharedPics`), so their home page has every room; `?picwait=` lengthens the wait in tests.
+  - **Calmer 3D**: the sun's path shows only with the Light tools open, or when the studio asks (`SPASK`); the Furnish tab opens with two buttons and the rest come with "Change the furniture" (`.fon`).
+  - **The 2D editor on a phone**: undo and redo stay at the top right, the tools fade where there are more, and the overall width stands outside the garden.
+  - **Plain pictures** tilt by the spot's own `lo`, as photographs do. Bathrooms and kitchens may use a wider lens (80 to 90 degrees).
+- **The thirteenth review's lessons** (25 Dec 2026):
+  - **Green floors.** The ground plane (`land`) lies 20 cm under the floor when standing: at 2 cm, some phones drew it through the paving.
+  - **From above**, tall joinery is cut at 1.25 m like the walls (`phModel`, keys in `tl`) with a wood-coloured top (`MODEL.wood`). The north arrow shows only from above.
+  - **`WAYIN`** paves the way to the front door of homes with an open site. Narrow rooms are seen along their length (`slim` in `composeRoom`).
+  - **Evening.** `GOLD` warms the last hours of sun, `EVE` the lamps' own light; the exposure meter (`aeLook`) also works at night.
+  - **Homes with floors above** (AZAD): `ceilingGlow` works out once how much daylight reaches each part of the ceiling (a 20 cm grid, walls block it) and keeps it as the ceiling's
+    emissive picture, so it costs nothing while walking. Photographs switch it off through `emissiveIntensity`.
+  - **Contact shadows** (`blobGeo`) are soft rings: round under round pieces, lighter under tables and chairs. Pass the piece's name.
+  - **The reveal** on wide screens keeps its words in a band under the picture (`--band`); the picture of the whole home is shown whole.
+- **The fourteenth review's lessons** (25 Dec 2026): after dark the garden's greens go quiet (in `setSun`) so the rooms are the bright thing; the 2D editor shortens a name that would
+  cross a wall and leaves sizes to the zoom on phones (`short` in the room loop); a view's button stays lit until its flight has really ended (`anim`); `AZAD3D.glass(shut)` draws or parks a kitchen's sliding panels.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

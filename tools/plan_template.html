@@ -134,8 +134,9 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
 @media (max-width:760px){
   .viewer{display:flex;flex-direction:column} .stage{order:-1}   /* the plan first, its switches under it */
   .states{flex-wrap:wrap!important;overflow:visible!important;gap:8px 14px!important;border-top:1px solid var(--line);border-bottom:0}
-  .ow td{display:block;border:0;padding:2px 12px} .ow thead{display:none} .ow tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
-  .ow td[data-l]::before{content:attr(data-l) " ";color:var(--muted)} .ow tr td:nth-child(-n+2){display:inline-block;font-weight:600;padding-right:0}
+  .ow td{display:inline-block;border:0;padding:2px 0 2px 12px;font-size:13px} .ow thead{display:none} .ow tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
+  .ow td[data-l]::before{content:attr(data-l) " ";color:var(--muted)} .ow tr td:nth-child(-n+2){font-weight:600;font-size:14px} .ow td:nth-child(5){clear:both} .ow td:nth-child(n+5){white-space:nowrap}
+  .suntab th,.suntab td{padding:9px 7px;font-size:13px} .suntab td:first-child,.suntab th:first-child{padding-left:12px;min-width:84px}
 }
 </style>
 </head>
@@ -175,11 +176,11 @@ th.grp{text-align:center;border-bottom:1px solid var(--line)}
         <div class="key"><span><i style="background:var(--sun-jun)"></i>21 June</span><span><i style="background:var(--sun-mar)"></i>21 March</span><span><i style="background:var(--sun-dec)"></i>21 December</span></div>
         <p class="hint spcap">Seen from above and turned like the plan. Each curve is the sun’s path on one day, with the hour beside it; nearer the centre means higher in the sky. The shaded half is the sky the top of the plan faces.</p>
       </div>
-      <div class="tablewrap"><table><thead><tr><th>Day</th><th>21 Jun</th><th>21 Mar</th><th>21 Dec</th></tr></thead><tbody>
+      <div class="tablewrap"><table class="suntab"><thead><tr><th>Day</th><th>21 Jun</th><th>21 Mar</th><th>21 Dec</th></tr></thead><tbody>
         <tr><td>Sunrise</td><td>{{SUN.jun.rise}}</td><td>{{SUN.mar.rise}}</td><td>{{SUN.dec.rise}}</td></tr>
         <tr><td>Sunset</td><td>{{SUN.jun.set}}</td><td>{{SUN.mar.set}}</td><td>{{SUN.dec.set}}</td></tr>
         <tr><td>Sun height at midday</td><td>{{SUN.jun.noon}}°</td><td>{{SUN.mar.noon}}°</td><td>{{SUN.dec.noon}}°</td></tr>
-        <tr><td title="The top of the plan">Sun on the {{TOPSIDE}} side</td><td>{{SUN.jun.lit_from}}–{{SUN.jun.lit_to}}</td><td>{{SUN.mar.lit_from}}–{{SUN.mar.lit_to}}</td><td>{{SUN.dec.lit_from}}–{{SUN.dec.lit_to}}</td></tr>
+        <tr><td title="The top of the plan">Sun on the {{TOPSIDE}} side</td><td>{{SUN.jun.lit_from}}–<wbr>{{SUN.jun.lit_to}}</td><td>{{SUN.mar.lit_from}}–<wbr>{{SUN.mar.lit_to}}</td><td>{{SUN.dec.lit_from}}–<wbr>{{SUN.dec.lit_to}}</td></tr>
       </tbody></table></div>
     </div>
   </section>

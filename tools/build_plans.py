@@ -291,13 +291,32 @@ GARDEN = apartment.GARDEN
 COLUMNS = apartment.COLUMNS
 
 
+def clear_grass(poly, lx, ly):
+    """Where the garden's name stands: the clearest spot in it, off the furniture, as near its middle as it can."""
+    boxes, best = placed_boxes('existing'), None
+    if not boxes:
+        return lx, ly
+    inside = lambda x, y: sum((q[1] > y) != (p[1] > y) and x < (p[0] - q[0]) * (y - q[1]) / (p[1] - q[1]) + q[0] for q, p in zip(poly, poly[1:] + poly[:1])) % 2 == 1
+    xs, ys = [q[0] for q in poly], [q[1] for q in poly]
+    for i in range(int((max(xs) - min(xs)) // 20) + 1):
+        for j in range(int((max(ys) - min(ys)) // 20) + 1):
+            x, y = min(xs) + i * 20, min(ys) + j * 20
+            a = (x - 75, y - 34, x + 75, y + 50)
+            if not all(inside(*c) for c in ((a[0], a[1]), (a[2], a[1]), (a[0], a[3]), (a[2], a[3]))):
+                continue
+            c = sum(max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])) for b in boxes) + math.hypot(x - lx, y - ly) * 1.5
+            if best is None or c < best[0]:
+                best = (c, x, y)
+    return best[1:] if best else (lx, ly)
+
+
 def garden_layer():
     if not GARDEN:
         return ''
     pts = apartment.garden_points()
     area = abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))) / 2e4
     xs, ys = [q[0] for q in pts], [q[1] for q in pts]
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    cx, cy = clear_grass(pts, (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
     return (f'<path d="{GARDEN}" class="garden"/>'
             f'<g class="glabels">{text(cx, cy, "GARDEN", "gl")}{text(cx, cy + 32, f"{area:.1f} m²", "ga")}</g>')
 
@@ -645,7 +664,7 @@ def openings_table():
         w = max(b[2] - b[0], b[3] - b[1])
         rows.append(f'<tr><td>{o[0]}</td><td>{htmlmod.escape(o[1] or "")}</td><td data-l="Width">{w / 100:.2f} m</td>'
                     f'<td data-l="Faces">{openings.facing(o[5])}° {sunpath.compass(openings.facing(o[5]))}</td>'
-                    + ''.join(f'<td data-l="Sun {d}" title="{h[k][0]:.1f} h">{hm(h[k][0])}</td>' for k, d in (('jun', '21 Jun'), ('mar', '21 Mar'), ('dec', '21 Dec'))) + '</tr>')
+                    + ''.join(f'<td data-l="{d}" title="{h[k][0]:.1f} h">{hm(h[k][0])}</td>' for k, d in (('jun', 'Sun 21 Jun'), ('mar', '21 Mar'), ('dec', '21 Dec'))) + '</tr>')
     return ''.join(rows)
 
 

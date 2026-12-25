@@ -160,6 +160,7 @@ def page():
     if plan:
         plan['because'] = briefmod.because(rooms, apartment.BRIEF, plan, pieces) if pieces else []
     sizes = {r['name']: r for r in rooms}
+    lay_name = ((apartment.BRIEF or {}).get('layout') or {}).get('name')
     intro = ('Every wall, door and window where the drawing puts it, to the centimetre. Walk through the rooms at true size, '
              'watch the sun cross them through the year, and place real-size furniture.')
     if apartment.BRIEF:
@@ -180,7 +181,7 @@ def page():
                 f'<span class="leadgo" aria-hidden="true">Stand in this room, in&nbsp;3D&nbsp;→</span></a>'
                 f'<figcaption><b>{esc(lead["name"])}</b>{lsize}{lwhy} Made from the plan, in 3D, at {hhmm(lead.get("hour", 12))}.</figcaption></figure>')
         plansec = ('<section class="plansec" aria-label="The plan"><div><div class="eyebrow">The plan</div><h2>The plan, furnished</h2>'
-                   '<p class="hint" style="margin-bottom:10px">Walls, doors and windows as the architect drew them, with the studio\'s furniture.</p>'
+                   '<p class="hint" style="margin-bottom:10px">' + (f'The layout chosen: {esc(lay_name)}. Everything else is as the architect drew it, with the studio\'s furniture.' if lay_name else 'Walls, doors and windows as the architect drew them, with the studio\'s furniture.') + '</p>'
                    '<a class="planprev planlink" href="plan.html" aria-label="Open the plan">' + plan_svg + '</a>'
                    '<a class="go" href="plan.html">Open the plan to zoom, with every size and the&nbsp;sun&nbsp;→</a></div>' +
                    (f'<figure class="over"><img src="{esc(over["file"])}" alt="The whole home from above" loading="lazy" width="1500" height="1000">'
