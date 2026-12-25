@@ -3526,7 +3526,8 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
       var bc=A(fSoft(sw-1.5,15,h-lh-32+4,lh+31,fb,cx,-(hd-bk*.72),{r:6.5,side:1.6})); bc.rotation.x=-.16; }
     if(w>=150){ var c1=Pp(fPillow(46,46,15,fM(seed%2?'cushA':'cushB'),-(hw-ar-24),lh+53,-(hd-bk-13))); c1.rotation.set(-.3,.25,.06); var c2=Pp(fPillow(42,42,14,M.linen,hw-ar-23,lh+51,-(hd-bk-13))); c2.rotation.set(-.32,-.3,-.08); }
     else { var c3=Pp(fPillow(42,32,12,fM(seed%2?'cushB':'cushA'),2,lh+46,-(hd-bk-9))); c3.rotation.x=-.3; } }
-  else if(m==='corner'){ var fc=M.fabric, ch=t==='chaise', sD=95, lh2=9, Lw=95, aw=14; legs(lh2,M.oakdark,8,4);
+  else if(m==='corner'){ var fc=M.fabric, ch=t==='chaise', sD=95, lh2=9, Lw=95, aw=14; [[-hw+8,-hd+8],[hw-8,-hd+8],[hw-8,-hd+sD-8],[-hw+8,hd-8],[-hw+Lw-8,hd-8]].forEach(function(q){ A(fBox(4,4,lh2,0,M.oakdark,q[0],q[1])); });   /* legs under the L, none in its empty corner */
+   
     A(fSoft(w-3,sD-3,17,lh2,fc,0,-(hd-sD/2),{r:3})); A(fSoft(Lw-3,d-3,17,lh2,fc,-(hw-Lw/2),0,{r:3})); A(fSoft(w-4,13,h-lh2-9,lh2+3,fc,0,-(hd-7),{r:6})); A(fSoft(aw,sD-2,h*.7-lh2,lh2+1,fc,hw-aw/2,-(hd-sD/2),{r:6,puff:.8}));
     if(!ch)A(fSoft(13,d-3,h-lh2-9,lh2+3,fc,-(hw-7),0,{r:6})); else A(fSoft(aw,sD-2,h*.7-lh2,lh2+1,fc,-(hw-aw/2),-(hd-sD/2),{r:6,puff:.8}));
     var x0=-hw+Lw, nn=Math.max(1,Math.round((w-Lw-aw)/85)), sq=(w-Lw-aw)/nn; for(var ci2=0;ci2<nn;ci2++){ var cx2=x0+sq*(ci2+.5); A(fSoft(sq-.6,sD-24,17,lh2+16,fc,cx2,-(hd-sD/2)+11,{r:5,puff:2.6})); var b2=A(fSoft(sq-1.5,15,h-lh2-28,lh2+31,fc,cx2,-(hd-17),{r:6.5,side:1.6})); b2.rotation.x=-.16; }
@@ -3659,7 +3660,7 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
   else if(m==='acout'){ A(fBox(w,d,h,0,M.white)); disc(Math.min(h,w)*.36,1,h/2,fM('grey'),-w*.1,hd+.5); }
   else A(fBox(w,d,h,y,MT(M.white)));
   fMerge(G); if(PR.children.length){ fMerge(PR); PR.userData.props=1; PR.visible=state.st==='on'; G.add(PR); }
-  if(blob){ var cs=new T.Mesh(blobGeo(-hw,-hd,hw,hd,9),blobMat); cs.renderOrder=1; G.add(cs); }
+  if(blob)(m==='corner'?[[-hw,-hd,hw,-hd+95],[-hw,-hd+95,-hw+95,hd]]:[[-hw,-hd,hw,hd]]).forEach(function(q){ var cs=new T.Mesh(blobGeo(q[0],q[1],q[2],q[3],9),blobMat); cs.renderOrder=1; G.add(cs); });
   return G;
 }
 // the plan symbol of a piece, centred on (0,0) with its back towards -y, as SVG: the 2D editor's and the catalogue's
@@ -5185,7 +5186,7 @@ function pfClearable(T,ri){ var R=pfRm(T,ri).r, out={pcs:[],s:{},n:0,names:[]}; 
 // its own clear floor inside the room and off every piece
 function pfOk(X,p,need){ var f=fFoot(p), b=[f[0],f[1],f[3],f[4]], hi=f[2]>=100, D=fDim(p), flat=D.o===0&&D.h<5;    // a rug lies under the furniture
   if(!pfIn(b,X.R))return false;
-  for(var i=0;i<X.keep.length;i++){ var k=X.keep[i]; if(hi&&k[4]!=='the way in')continue; if(pfOv(b,k,.5))return false; }
+  for(var i=0;i<X.keep.length;i++){ var k=X.keep[i]; if(hi&&k[4]!=='the way in'||flat&&k[4]==='glazing')continue; if(pfOv(b,k,.5))return false; }
   for(var j=0;j<X.placed.length;j++){ var q=X.placed[j], g=q.f; if(X.ign&&(q.p===X.ign||q.p===X.ign2))continue; if(flat||g[5]-g[2]<5&&fDim(q.p).o===0)continue; if(g[2]<f[5]&&g[5]>f[2]&&pfOv(b,[g[0],g[1],g[3],g[4]],.5))return false;
     if(D.o!==0&&!hi&&!X.tucked)for(var z=0;z<q.z.length;z++)if(pfOv(b,q.z[z],.5))return false; }
   var s=X.side; if(s&&f[5]>100&&!X.open[s])for(var w=0;w<X.win[s].length;w++){ var wi=X.win[s][w], lo=X.S[s].h?b[0]:b[1], hi2=X.S[s].h?b[2]:b[3]; if(lo<wi[1]-1&&hi2>wi[0]+1)return false; }   // nothing tall across a window
@@ -5306,7 +5307,7 @@ function pfSeating(X,v,tv){ var R=X.R, sofa=null, media=null, st=X.st||'sofa', c
     if(!s2)X.miss='No room for a second sofa facing the first: it needs about '+Math.round(SD.d+45+60+45+95+60)+' cm clear in front of the wall'; if(!media)focal(s2?[]:[opp]); }   // a screen at one end: the room keeps a wall to look at
   else if(tv)focal([opp]);
   else if(!tv&&deepS>=430){ var s3=pfPut(X,'sofa2',opp,sofa.u,{front:40},false); if(s3&&Math.abs(s3.u-sofa.u)>40){ X.placed.pop(); } }
-  var rg=pfLocal(sofa,cx0,cy0); pfAt(X,(deepS>=420&&X.S[sofa.side].hi-X.S[sofa.side].lo>=360)?'rugL':'rugM',rg[0],rg[1],sofa.r,null);
+  var rgd=null; ((deepS>=420&&X.S[sofa.side].hi-X.S[sofa.side].lo>=360)?['rugL','rugM']:['rugM']).forEach(function(t){ [[0,0],[-20,0],[20,0],[-40,0],[40,0],[0,-20],[-40,-20],[40,-20]].forEach(function(q){ if(rgd)return; var rg=pfLocal(sofa,cx0+q[0],cy0+q[1]); rgd=pfAt(X,t,rg[0],rg[1],sofa.r,null); }); });   // the rug under the table; a little to one side, or a smaller one, where a door is close
   if(cor){ var a1=pfLocal(sofa,cx0+60+40+42.5,cy0); pfAt(X,'arm',a1[0],a1[1],((sofa.r||0)+90)%360,null); }       // the corner sofa's open end: one armchair
   else if(st!=='facing')[-1,1].forEach(function(sg){ var a=pfLocal(sofa,sg*(FDEF.coffee.w/2+40+42.5),SD.d/2+45+30); pfAt(X,'arm',a[0],a[1],((sofa.r||0)+(sg<0?270:90))%360,null); });
   var lp=pfLocal(sofa,cor?SD.w/2+25:-(SD.w/2+25),-SD.d/2+25); pfAt(X,'flamp',lp[0],lp[1],0,null)||pfAt.apply(null,[X,'side'].concat(pfLocal(sofa,cor?-(SD.w/2+25):SD.w/2+25,-SD.d/2+25)).concat([0,null]));
@@ -6451,7 +6452,7 @@ function studioRenders(o){
   if((o.doors||'closed')!==state.d&&state.d!=='none'){ setKey('d',o.doors||'closed',true); applyState(); }   // doors shut, as a photographer would have them: no leaf across the frame
   DPR_MAX=Math.min(3,Math.max(was.dpr,W/Math.max(1,innerWidth),H/Math.max(1,innerHeight)));
   var i=0; draw(true);   // the sharper frame now, so the canvas has its size before the first picture
-  function shot(){ draw(true); return grab(); }
+  function shot(){ var no=NORTH&&NORTH.visible; if(no)NORTH.visible=false; draw(true); if(no)NORTH.visible=true; return grab(); }
   function grab(){ var s=renderer.domElement, sw=s.width, sh=s.height, cw=sw, ch=sw*H/W; if(ch>sh){ ch=sh; cw=sh*W/H; }
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g=cv.getContext('2d'); g.imageSmoothingQuality='high';
     g.drawImage(s,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,W,H); dirty=true; return cv.toDataURL('image/jpeg',.86); }
