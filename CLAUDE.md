@@ -186,6 +186,7 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Framing.** `phGardenSpot` places the garden's camera (sets whole, a glazed door in view, no long blank wall). `phSpotFor` loses points for a shut door in the picture; a kitchen must show its hob.
   - **A photograph that fails falls back to the plain picture**, and so do all after it. The console says `photograph: ...`: look for it after any change to `studioRenders` or `phShoot`
     (a garden that looked washed out was exactly this).
+  - **The sofa leads** a living room's picture: whole, across its width, and larger than any armchair (which is built as a small `sofa`: kind `arm` in `phSpotFor`). Upright pictures needed this most.
   - **The question camera** stands a hair off the grid and off square (`answer` in `viewer.html`): exactly on it, some phones lost the floor.
   - **The front page's picture** is three layers in one frame: the plan (`hero-plan.jpg`), the room as a drawing, its photograph. `EYE` in `make_hero.py` is where the photograph was taken from.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
