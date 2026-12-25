@@ -3511,7 +3511,7 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
   var MT=function(def){ return (D.mat&&M[D.mat])||def; }, hw=w/2, hd=d/2;
   var legs=function(lh,mat,inset,lw){ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ A(fBox(lw||5,lw||5,lh,0,mat,q[0]*(hw-inset),q[1]*(hd-inset))); }); };
   var oval=function(rx,rz,hh,y0,mat,x,z,r2){ var g=A(fCyl(rx,hh,y0,mat,x,z)); g.scale.z=rz/rx; if(r2)g.geometry=new T.CylinderGeometry(rx*S,r2*S,hh*S,32); return g; };
-  var disc=function(r,th,y0,mat,x,z){ var g=new T.Mesh(new T.CylinderGeometry(r*S,r*S,th*S,32),mat); g.rotation.x=Math.PI/2; g.position.set((x||0)*S,y0*S,(z||0)*S); return A(g); };   // facing the room
+  var disc=function(r,th,y0,mat,x,z){ var g=new T.Mesh(new T.CylinderGeometry(r*S,r*S,th*S,r>20?72:32),mat); g.rotation.x=Math.PI/2; g.position.set((x||0)*S,y0*S,(z||0)*S); return A(g); };   // facing the room
   var grooves=function(n,y0,hh,mat,zf){ for(var i=1;i<n;i++)A(fBox(.6,.4,hh,y0,mat||fM('gap'),-hw+i*w/n,zf)); };
   var blob=y===0&&!/^(rug|rugR|flamp|parasol|pendant|fan|art|mirror|pill|wlight|screen|coat)$/.test(m);
   if(m==='sofa'&&/^o/.test(t)){   // outdoors: a teak frame with slatted sides, and thick loose cushions
