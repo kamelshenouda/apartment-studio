@@ -1593,7 +1593,7 @@ function grain(g,w,h,n,base,alpha,seed,vertical,calm){ // tileable wood grain; c
 function noiseT(nx,ny,seed){ var a=new Float32Array(nx*ny); for(var i=0;i<a.length;i++)a[i]=rnd(seed+i*1.37); return function(u,v){ u=(u-Math.floor(u))*nx; v=(v-Math.floor(v))*ny; var x=u|0, y=v|0, fx=u-x, fy=v-y; fx=fx*fx*(3-2*fx); fy=fy*fy*(3-2*fy);
   var x1=(x+1)%nx, y1=(y+1)%ny, p=a[y*nx+x], q=a[y*nx+x1], r=a[y1*nx+x], t=a[y1*nx+x1]; return p+(q-p)*fx+(r-p)*fy+(p-q-r+t)*fx*fy; }; }
 function woodTex(px,dark,mid,light,seed,arch){ return canvasTex(px,px,function(g,w,h){ var im=g.createImageData(w,h), d=im.data, A=noiseT(5,2,seed), B=noiseT(22,3,seed+40), C=noiseT(110,6,seed+90), D=noiseT(px>>1,14,seed+150), E=noiseT(3,3,seed+400), S=noiseT(7,4,seed+700);
-  for(var y=0;y<h;y++){ var v=y/h; for(var x=0;x<w;x++){ var u=x/w, wp=u+(E(u,v)-.5)*.1+(S(u,v)-.5)*.022, ring=.5+.5*Math.sin(6.2832*(arch*wp+E(wp,v)*2.2*arch/9)), t=.36*A(wp,v)+.25*B(wp,v)+.12*C(wp,v)+.08*D(u,v)+.19*ring; t=Math.max(0,Math.min(1,(t-.5)*1.5+.5));
+  for(var y=0;y<h;y++){ var v=y/h; for(var x=0;x<w;x++){ var u=x/w, wp=u+(E(u,v)-.5)*.1+(S(u,v)-.5)*.022, ring=.5+.5*Math.sin(6.2832*(arch*wp+E(wp,v)*2.2*arch/9)), t=.42*A(wp,v)+.27*B(wp,v)+.07*C(wp,v)+.05*D(u,v)+.19*ring; t=Math.max(0,Math.min(1,(t-.5)*1.15+.5));
       var a=t<.5?dark:mid, b=t<.5?mid:light, k=t<.5?t*2:t*2-1, o=(y*w+x)*4; d[o]=a[0]+(b[0]-a[0])*k; d[o+1]=a[1]+(b[1]-a[1])*k; d[o+2]=a[2]+(b[2]-a[2])*k; d[o+3]=255; } }
   g.putImageData(im,0,0); for(var n=0;n<px*3;n++){ g.fillStyle='rgba('+(dark[0]*.62|0)+','+(dark[1]*.6|0)+','+(dark[2]*.55|0)+','+(.05+rnd(seed+n+3)*.13)+')'; g.fillRect(rnd(seed+n)*w,rnd(seed+n+1)*h,1,3+rnd(seed+n+2)*px/60); } }); }
 var texOak=woodTex(LOWEND?512:1024,[193,154,111],[207,169,126],[218,184,143],11,9);
@@ -1661,7 +1661,7 @@ function phys(o){return new T.MeshPhysicalMaterial(o);}
 var SHADOW_ONLY=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 var M={
   wall:std({map:texPlaster,roughness:.92}), wallpaint:std({map:texPlaster,roughness:.9}), ceiling:std({color:0xF6F3EE,roughness:1,side:T.DoubleSide}),
-  oak:std({map:texOak,bumpMap:texOak,bumpScale:.35,roughness:.62}), oakdark:std({map:texOakDark,roughness:.55}), slats:std({map:texSlat,roughness:.7}),
+  oak:std({map:texOak,bumpMap:texOak,bumpScale:.15,roughness:.62}), oakdark:std({map:texOakDark,roughness:.55}), slats:std({map:texSlat,roughness:.7}),
   shutter:std({map:texShutter,roughness:.55,metalness:.35}), canvas:std({color:0xE6DAC4,roughness:.95,side:T.DoubleSide}),
   oakfloor:std({map:texPlank,bumpMap:texPlank,bumpScale:.4,roughness:.58}), porcelain:std({map:texPorcelain,roughness:.16}), stone:std({map:texStone,roughness:.55}),
   travertine:std({map:texTrav,roughness:.45}), fabric:std({color:0xE6DDCE,map:texLinen,roughness:1,bumpMap:texWeave2,bumpScale:.8}), linen:std({color:0xF4F0E8,map:texLinen,roughness:1,bumpMap:texWeave2,bumpScale:.6}),
@@ -3497,7 +3497,7 @@ function fHills(){ if(fHills.m)return fHills.m; var t=canvasTex(1024,576,functio
     [[.5,.05,1.1,.3,'#BFA78E','#D3BFA6'],[.6,.06,1.7,1.9,'#A3967E','#BDB097'],[.7,.05,1.3,4,'#828468','#9F9D82'],[.83,.05,2.1,.8,'#5E684F','#7A8069']].forEach(function(r){ var gr=g.createLinearGradient(0,(r[0]-.05)*h,0,(r[0]+.25)*h); gr.addColorStop(0,r[5]); gr.addColorStop(1,r[4]); g.fillStyle=gr; g.beginPath(); g.moveTo(0,h);
       for(var x=0;x<=w;x+=4){ var u=x/w; g.lineTo(x,h*(r[0]+r[1]*(Math.sin(6.28*r[2]*u+r[3])*.6+Math.sin(14.4*r[2]*u+r[3]*2.1)*.25+Math.sin(32*r[2]*u+r[3]*3.7)*.06))); } g.lineTo(w,h); g.fill(); }); });
   return fHills.m=new T.MeshStandardMaterial({map:t,roughness:.55,emissive:0xFFFFFF,emissiveMap:t,emissiveIntensity:.12}); }
-function fArt(k){ if(k>7)return fKidArt(k); k%=8; if(FART[k])return FART[k]; var K=k; k%=4;   // four quiet prints of our own, each in two colourings, drawn once
+function fArt(k){ if(k>=1000)return fKidArt(k); k%=8; if(FART[k])return FART[k]; var K=k; k%=4;   // four quiet prints of our own, each in two colourings, drawn once
   var t=canvasTex(512,512,function(g,w,h){ var C=[['#EFE6D8','#C98F63','#7D8A70','#3E4A48'],['#F1EBE0','#B5673F','#E0B98A','#5B4636'],['#EEE9E0','#2F3A40','#A9B0A4','#C9A77C'],['#F3ECE1','#D9A15F','#A65D42','#6F7F78']][k]; if(K>3){ C=[['#ECEAE2','#EFE4D6','#E9E6DC','#EDE7DA'][k],C[3],C[2],C[1]]; g.translate(w,0); g.scale(-1,1); }
     g.fillStyle=C[0]; g.fillRect(0,0,w,h);
     if(k===0){ g.fillStyle=C[1]; g.beginPath(); g.arc(w*.64,h*.3,58,0,6.3); g.fill(); [[.55,C[1],.35],[.66,C[2],.75],[.8,C[3],.9]].forEach(function(q,i){ g.globalAlpha=q[2]; g.fillStyle=q[1]; g.beginPath(); g.moveTo(0,h); for(var x=0;x<=w;x+=8)g.lineTo(x,h*q[0]+Math.sin(x/w*5+i*2.1)*26+Math.sin(x/w*11+i)*8); g.lineTo(w,h); g.fill(); }); }
@@ -3815,7 +3815,7 @@ function dressWindows(){
     var B=[alongX?c0-span/2-4:fc-24,alongX?fc-24:c0-span/2-4,alongX?c0+span/2+4:fc+24,alongX?fc+24:c0+span/2+4], cut=function(b,z){ return b[0]<B[2]&&b[3]>B[0]&&b[1]<B[3]&&b[4]>B[1]&&b[5]>z0-4; };
     if((SCENE.pieces||[]).some(function(q){ return /window|door|opening|glass|slid/i.test(q.n)&&cut(q.b); })||L.some(function(q){ return q!==p&&cut(fFoot(q)); }))return;
     if(!castWall(c0,fc,f,alongX,z0+ah/2,span))return;
-    hang(c0,fc,f,alongX,two,aw,ah,z0,kid?8+pi%2:pi); if(kid)bunting(c0,fc,f,alongX,Math.min(170,2*Math.min(c0-(alongX?r[0]:r[1]),(alongX?r[2]:r[3])-c0)-16),Math.min(CEIL_M*100-34,z0+ah+42)); });
+    hang(c0,fc,f,alongX,two,aw,ah,z0,kid?1000+pi%2:pi); if(kid)bunting(c0,fc,f,alongX,Math.min(170,2*Math.min(c0-(alongX?r[0]:r[1]),(alongX?r[2]:r[3])-c0)-16),Math.min(CEIL_M*100-34,z0+ah+42)); });
   L.forEach(function(p,pi){ if(!/^(dt|btable)/.test(p.t))return; var D=fDim(p), rm=roomAt(p.x,p.y); if(!rm||!rm.r||/garden|terrace|patio|yard|balcony/i.test(rm.n))return;      // a table to eat at: a lamp low over it, a pair over a long one, and a print on the wall beside it
     if(/^dt/.test(p.t)&&!L.some(function(q){ return fDim(q).m==='pendant'&&Math.hypot(q.x-p.x,q.y-p.y)<120; })&&!(SCENE.items||[]).some(function(i){ return i.t==='pend'&&i.p&&Math.hypot(i.p[0]-p.x,i.p[1]-p.y)<120; })){
       var lg=Math.max(D.w,D.d), long=lg>=170, sw=long?17:23, sh=long?20:22, z=160, t=(p.r+(D.d>D.w?90:0))*Math.PI/180;
