@@ -24,7 +24,7 @@ def main():
     try:
         os.makedirs(os.path.join(tmp, 'tools'))                    # a copy (not a link: Python would follow it home), so the tools find this apartment beside them
         for f in os.listdir(HERE):
-            if os.path.isfile(os.path.join(HERE, f)) and f.endswith(('.py', '.html', '.json', '.js')):
+            if os.path.isfile(os.path.join(HERE, f)) and f.endswith(('.py', '.html', '.json', '.js', '.webp')):
                 shutil.copy(os.path.join(HERE, f), os.path.join(tmp, 'tools'))
         for f in ('apartment.json', 'furnish.json'):
             if os.path.exists(os.path.join(SRC, f)):
