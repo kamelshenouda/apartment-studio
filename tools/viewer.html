@@ -608,7 +608,7 @@ h3{font-weight:600}
 #fclear.danger{margin-left:auto;color:#B03A2E}
 .zoomui .home:not(.away){background:var(--sheet,#FBFAF7);color:var(--ink,#1D2125);border-color:var(--line2,rgba(0,0,0,.18))}
 @media (max-height:340px){ .hud,.minimap{display:none!important} .zoomui #zmeas,.zoomui #zlbl,.zoomui #z11,.zoomui .home{display:none} }
-@media (max-width:760px){ .zoomui:has(#z11:not([hidden])) #zhome,.zoomui:has(#z11:not([hidden])) #z2d{display:none} /* standing in a room on a phone: both are in the Go tab, and the picture needs the space */ .zoomui .photo .zhl{display:none} .zoomui .photo{width:40px;padding:0;justify-content:center} }
+@media (max-width:760px){ .zoomui:has(#z11:not([hidden])) #zhome,.zoomui:has(#z11:not([hidden])) #z2d{display:none} /* standing in a room on a phone: both are in the Go tab, and the picture needs the space */ .zoomui .photo .zhl{display:none} .zoomui .photo{width:40px;padding:0;justify-content:center} .zoomui #zhome.away{position:absolute;right:46px;bottom:46px;white-space:nowrap} /* beside the buttons, below the model */ }
 .zoomui .photo svg{width:19px;height:19px}
 @media (max-height:760px){ .zoomui .photo{position:absolute;right:46px;bottom:0;width:40px;padding:0;justify-content:center} .zoomui .photo .zhl{display:none} }   /* a short window, as beside the studio's questions on a phone */
 .zoomui .home:not(.away):hover{filter:none;border-color:var(--ink,#1D2125)}
@@ -2902,6 +2902,7 @@ function fitAbove(pos,look){
   var pts=[], seen={}, v=new T.Vector3(), c=camera.clone(), W=LAY.w, H=LAY.h, hud=(LAY.ob||[]).filter(function(o){ return o[4]; })[0], top=hud?Math.min(hud[3]+4,H*.2):12, right=W-10, tall=W<H*.9;
   R.forEach(function(r){ [r.r[0],r.r[2]].forEach(function(x){ [r.r[1],r.r[3]].forEach(function(y){ var k=x+','+y; if(seen[k])return; seen[k]=1; pts.push(P(x,y,0),P(x,y,280)); }); }); });
   if(tall)(LAY.ob||[]).forEach(function(o){ if(!o[4]&&o[2]-o[0]<60)right=Math.min(right,o[0]-2); });
+  var home=pts, all=pts.slice(); (SCENE.garden||[]).forEach(function(q){ all.push(P(q[0],q[1],0)); });   // the home, and the home with its garden
   c.fov=55;
   function box(p,l){ c.position.copy(p); c.lookAt(l); c.updateProjectionMatrix(); c.updateMatrixWorld(true); var b=[1e9,-1e9,1e9,-1e9];
     pts.forEach(function(q){ v.copy(q).project(c); var x=(v.x+1)/2*W,y=(1-v.y)/2*H; b[0]=Math.min(b[0],x); b[1]=Math.max(b[1],x); b[2]=Math.min(b[2],y); b[3]=Math.max(b[3],y); }); return b; }
@@ -2911,9 +2912,12 @@ function fitAbove(pos,look){
       l.addScaledVector(rt,((b[0]+b[1])/2-(10+right)/2)*m).addScaledVector(up,-((b[2]+b[3])/2-(top+H-34)/2)*m);
       L=Math.max(4,Math.min(130,L*Math.max((b[1]-b[0])/(right-10),(b[3]-b[2])/(H-34-top)))); p.copy(l).addScaledVector(dir,L); }
     return {p:p,l:l,L:L}; }
-  var d0=pos.clone().sub(look), L0=d0.length(); d0.normalize(); var best=fit(d0,L0), sc=best.L;
-  if(tall){ var az=Math.atan2(d0.x,d0.z), el=Math.asin(d0.y); [el,Math.max(el,.96)].forEach(function(e,i){ for(var a=-180;a<180;a+=15){ if(!a&&!i)continue;
+  var d0=pos.clone().sub(look), L0=d0.length(); d0.normalize();
+  function turned(){ var best=fit(d0,L0), sc=best.L;
+    if(tall){ var az=Math.atan2(d0.x,d0.z), el=Math.asin(d0.y); [el,Math.max(el,.96)].forEach(function(e,i){ for(var a=-180;a<180;a+=15){ if(!a&&!i)continue;
     var t=az+a*Math.PI/180, f=fit(new T.Vector3(Math.sin(t)*Math.cos(e),Math.sin(e),Math.cos(t)*Math.cos(e)),L0), q=f.L*(1+Math.abs(a)/600); if(q<sc){ sc=q; best=f; } } }); }   // a small turn wins over a large one
+    return best; }
+  var best=turned(); if(tall&&all.length>home.length){ pts=all; var wide=turned(); if(wide.L<best.L*1.45)best=wide; }   // the garden too, unless the rooms would become too small to read
   pos.copy(best.p); look.copy(best.l);
 }
 function goto(name,dur){
@@ -6240,7 +6244,7 @@ function phLights(obs,wins,rm,sunD,sunI,N){   // the light's landings: where eac
   out.forEach(function(q){ q.c.multiplyScalar(1/paths/Math.PI); }); return {L:out,sky:sky,gr:gr}; }
 var phAdd=new T.ShaderMaterial({uniforms:{t:{value:null},k:{value:1}},vertexShader:'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:'uniform sampler2D t; uniform float k; varying vec2 v; void main(){ vec3 c=texture2D(t,v).rgb; gl_FragColor=vec4(min(max(c,0.),vec3(40.))*k,1.); }',depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor});
 var phDev=new T.ShaderMaterial({uniforms:{t:{value:null},e:{value:new T.Vector3(1,1,1)}},vertexShader:phAdd.vertexShader,   // develops the picture: its exposure and white balance, and the view outside held back as a photographer does; bright things lose their colour, as on film
-  fragmentShader:'uniform sampler2D t; uniform vec3 e; varying vec2 v; void main(){ vec3 c=texture2D(t,v).rgb*e; float l=dot(c,vec3(.3,.59,.11)); if(!(l>=0.)){ c=vec3(.3); l=.3; } c=max(mix(vec3(l),c,.9),0.); if(l>.8){ float k=(.8+.22*log(l/.8))/l, w=smoothstep(.8,4.,l)*.72; c=mix(c*k,vec3(l*k)*vec3(1.01,1.,.975),w); } gl_FragColor=vec4(c,1.); }',depthTest:false,depthWrite:false});
+  fragmentShader:'uniform sampler2D t; uniform vec3 e; varying vec2 v; void main(){ vec3 c=texture2D(t,v).rgb*e; float l=dot(c,vec3(.3,.59,.11)); if(!(l>=0.)){ c=vec3(.3); l=.3; } c=max(mix(vec3(l),c,.9),0.); if(l>.5){ float k=(.5+.2*log(l/.5))/l, w=smoothstep(.8,4.,l)*.72; c=mix(c*k,vec3(l*k)*vec3(1.01,1.,.975),w); } gl_FragColor=vec4(c,1.); }',depthTest:false,depthWrite:false});
 var phFil=new T.ShaderMaterial({uniforms:{t:{value:null},a:{value:null},nm:{value:null},g:{value:null},d:{value:null},s:{value:null},o:{value:null},px:{value:new T.Vector2()},ip:{value:new T.Matrix4()},st:{value:1},sg:{value:1},mode:{value:0},cw:{value:new T.Matrix4()},bx:{value:new T.Vector4()},hb:{value:new T.Vector3(1,1,1)},lz:{value:new T.Vector2()},tz:{value:new T.Vector2()},rr:{value:1},fz:{value:0},wp:{value:[0,1,2,3].map(function(){ return new T.Vector4(0,0,0,1); })},rk:{value:Array.from({length:24},function(){ return new T.Vector4(1,1,-1,-1); })}},vertexShader:phAdd.vertexShader,depthTest:false,depthWrite:false,
   fragmentShader:['uniform sampler2D t,a,g,d,s,o,nm; uniform vec2 px; uniform mat4 ip,cw; uniform vec4 bx; uniform float st,sg; uniform vec3 hb; uniform vec4 wp[4],rk[24]; uniform vec2 lz,tz; uniform float rr,fz; uniform int mode; varying vec2 v;',
   'vec3 at(vec2 q){ vec4 p=ip*vec4(q*2.-1.,texture2D(d,q).r*2.-1.,1.); return p.xyz/p.w; }',
