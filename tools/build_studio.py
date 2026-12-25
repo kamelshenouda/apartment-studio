@@ -46,7 +46,19 @@ def showcase():
             f'<p>The sample plan, furnished for {html.escape(w)}' + (f' in a {html.escape(build_site.sname(st))} style' if st else '') +
             ', then photographed room by room by the 3D. Nothing here was drawn by hand: every picture came out of this page.</p>'
             '<div class="row"><a class="btn" href="example/index.html">See the finished home →</a><a class="btn ghost" href="example/3d.html">Walk through it</a></div></div>\n'
-            f'    <div class="showgrid">{cells}</div>\n  </section>\n')
+            f'    <div class="showgrid">{cells}</div>\n  </section>\n' + looks(b.get('style')))
+
+
+def looks(now):
+    """The same living room in each of the studio's styles (the pictures of the style question, tools/studio/styles)."""
+    import html
+    S = json.load(open(os.path.join(HERE, 'styles.json')))['styles']
+    S.sort(key=lambda q: q['id'] != now)
+    tabs = ''.join(f'<button type="button" data-s="{q["id"]}" data-b="{html.escape(q["blurb"])}" aria-pressed="{"true" if i == 0 else "false"}"><span class="sw" aria-hidden="true">'
+                   + ''.join(f'<i style="background:{c}"></i>' for c in q['swatch'][:3]) + f'</span>{html.escape(q["n"])}</button>' for i, q in enumerate(S))
+    return ('  <section class="looks rise" aria-labelledby="looksh"><div class="lookstop"><h2 id="looksh">The same room, six ways</h2>'
+            f'<p id="lookb">{html.escape(S[0]["blurb"])}</p></div>\n    <div class="lookpic"><img id="lookimg" src="studio/styles/{S[0]["id"]}.jpg" alt="The sample living room, {html.escape(S[0]["n"])}" width="1200" height="800" loading="lazy"></div>\n'
+            f'    <div class="lookt" role="group" aria-label="Style">{tabs}</div>\n  </section>\n')
 
 
 LEGAL = {

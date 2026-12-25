@@ -138,6 +138,17 @@ When the owner asks for this (or anything like it), go through these steps in or
 - **Doorways, halls and the front door** (24 Dec 2026): the floor runs on through a doorway (`door_floor` in `build_3d.py`, `doorFloor` in
   `pe3dScene`; keep the two alike). The front-door view looks at the doorway to the biggest room (`doorway_ahead`). A hall gets a pair of prints on its longest
   clear wall (`hang` in `dressWindows`). `phSpotFor` never stands with a door handle in the foreground and treats an open door as a cupboard.
+- **Outside the windows** (25 Dec 2026): where no neighbours are modelled, the far trees are a strip rendered once in Blender from real leaves
+  (`tools/horizon.webp`, 21 degrees up to 3 below, sent in the scene as `horizon`; made by AZAD's `04-3d/tools/make_horizon.py`). `skyLayers` draws it, and
+  the drawn trees stand in until it loads. Grass, paving and leaves carry a tint so full sun does not bleach them; outdoors `OUTK` closes the eye further.
+- **More of what a home gets** (25 Dec 2026): `pfFloat` stands the sofa with its back to the dining table, facing a TV wall, an armchair at each end (the usual set
+  of a long living room; `pfSeating` tries it first). Bedrooms fall back to an 80 cm wardrobe (`ward80`), halls with storage as a priority get a coat cupboard
+  (set `cupb`). A child's bed, by `kidsRoom`, wears a coloured cover and a bear, with a print and `bunting` over it, blocks on the toy storage and a round play
+  mat (`playmat`, `playmatS`) where the floor is clear. `woodTex` is the oak: grain made pixel by pixel, no drawn lines.
+- **The front page**: a three-step strip, the example's photographs (the living room is the picture at the top, so the showcase opens on the whole home), and
+  `looks`: the same room in the six styles, from the style cards' pictures (`tools/studio/styles`, 1200 x 800).
+- **Links and lists**: a link to a view another layout hasn't got goes to the same room (`viewHere`). Outside Claude, "Send to Claude" reads "List my changes"
+  (`sendWords`). `.plans[data-wide]` lets a project give its layout buttons two columns.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
