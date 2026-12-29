@@ -268,7 +268,7 @@ def windows_and_shutters():
 
 MATNAME = {'oak': 'oak', 'oakdark': 'dark oak', 'white': 'white lacquer', 'quartz': 'grey stone', 'travertine': 'travertine',
            'black': 'black', 'fabric': 'oatmeal fabric', 'linen': 'cream upholstery', 'ceramic': 'white ceramic',
-           'steel': 'stainless steel', 'stone': 'stone', 'wallpaint': 'painted to match the wall', 'bronze': 'dark bronze',
+           'steel': 'stainless steel', 'sinkst': 'stainless steel', 'stone': 'stone', 'wallpaint': 'painted to match the wall', 'bronze': 'dark bronze',
            'satin': 'frameless satin-etched glass, oak top rail', 'fluted': 'fluted glass in an oak frame', 'slats': 'oak slats',
            'cstone': 'cream stone', 'flute': 'fluted oak', 'cane': 'cane'}
 APPNAME = {'Fridge': 'Fridge', 'Oven·MW': 'Oven and microwave', 'DW': 'Dishwasher', 'W+D': 'Washer-dryer', 'Washer': 'Washing machine'}
@@ -1114,7 +1114,7 @@ def build(skip=(), doors_shut=False, layout='existing'):
             box(x0, y0, x1, y1, 90, 91, 'black', ctx)
         elif k == 'sink':
             x0, y0, x1, y1 = r['box']
-            box(x0, y0, x1, y1, 89, 90.6, 'steel', ctx)
+            box(x0, y0, x1, y1, 89, 90.6, 'sinkst', ctx)
         elif k == 'pendant':
             cx, cy = r['c']
             it = {'t': 'l', 'c': [cx, cy], 'z': 182}
