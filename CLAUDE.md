@@ -227,6 +227,14 @@ When the owner asks for this (or anything like it), go through these steps in or
   - Walls don't leak: a surface reads a step into its own room, points inside walls take their neighbours' light, and evening out (`pvEven`) stays within a room.
   - By day only (it fades with `DAY`), off from above and in photographs. `PVK` is its brightness, `PVG` how much of the difference between rooms is kept. `?bounce=0` without it.
   - A material with its own `onBeforeCompile` must call the prototype's first (as `poche` does), or it keeps the flat light and looks grey beside the rest.
+- **The fifteenth review's lessons** (29 Dec 2026):
+  - **The bounced light must not dull a room.** `pvKeep` sets each spot against its own room's middle (`ad`, blurred over a metre so open rooms have no step), keeps little of the
+    difference between rooms, and `LV` follows the hour: a morning is cooler (`EARLY`), a low sun dimmer and amber (`WARM`). Check a room before and after the light eases in: it must get better, not greyer.
+  - **Light along the wall tops**: the ceiling's shade is also cast from 25 cm higher (`SHADOW_ONLY` child of each ceiling), because the underside is too close to the wall for the shadow map.
+  - **Lamps of a switched-off variant** stay hidden: `setLights` reads `grpOn` of the lamp's group. Coves are nearly off by day.
+  - **Furnishing is by daylight** (`FHOUR`): the hour comes back with Done. `aeMeter` holds rooms lower by lamplight.
+  - **Views**: `at: {layout: {pos, look}}` gives a view another spot in one layout; phones held upright look down in every room; a corridor is seen from its middle line.
+  - `AZAD3D.stand({pos, look, lens, shift})` flies to where a picture was taken from, framed in the part of the screen the panel leaves free.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
