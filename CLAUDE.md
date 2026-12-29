@@ -221,6 +221,12 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **The reveal** on wide screens keeps its words in a band under the picture (`--band`); the picture of the whole home is shown whole.
 - **The fourteenth review's lessons** (25 Dec 2026): after dark the garden's greens go quiet (in `setSun`) so the rooms are the bright thing; the 2D editor shortens a name that would
   cross a wall and leaves sizes to the zoom on phones (`short` in the room loop); a view's button stays lit until its flight has really ended (`anim`); `AZAD3D.glass(shut)` draws or parks a kitchen's sliding panels.
+- **Bounced light in the walk** (29 Dec 2026): `pvMake` sends rays from a grid of points 33 cm apart in every room (the photographs' workers, `points` in `ptWorker`), four rounds, each a
+  bounce more, and keeps the result as one small 3D texture that every standard material reads in place of the flat fill light (`PVU`, in `MeshStandardMaterial.prototype.onBeforeCompile`).
+  - It costs no frame time; the rays take 3 to 20 s out of sight, then the picture eases in (`pvTick`). It is worked out again when the hour, furniture or layout settles (`BL.key`; six are kept).
+  - Walls don't leak: a surface reads a step into its own room, points inside walls take their neighbours' light, and evening out (`pvEven`) stays within a room.
+  - By day only (it fades with `DAY`), off from above and in photographs. `PVK` is its brightness, `PVG` how much of the difference between rooms is kept. `?bounce=0` without it.
+  - A material with its own `onBeforeCompile` must call the prototype's first (as `poche` does), or it keeps the flat light and looks grey beside the rest.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
