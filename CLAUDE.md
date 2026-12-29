@@ -235,6 +235,12 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Furnishing is by daylight** (`FHOUR`): the hour comes back with Done. `aeMeter` holds rooms lower by lamplight.
   - **Views**: `at: {layout: {pos, look}}` gives a view another spot in one layout; phones held upright look down in every room; a corridor is seen from its middle line.
   - `AZAD3D.stand({pos, look, lens, shift})` flies to where a picture was taken from, framed in the part of the screen the panel leaves free.
+- **The sixteenth review's lessons** (29 Dec 2026):
+  - **Long thin strips** (skirting) are drawn in lengths of 1.5 m (`strip` in `itemShape`): as one sliver many metres long, the test browser's depth went wrong and it showed through a table.
+  - **Plaster is calm** (`texPlaster`): its clouds must never read as stains. Only `texLime` shows brushwork. Travertine (`texTrav`) is soft wandering bands, or it reads as timber.
+  - **`MMREV`** goes up when the furniture changes, and the small plan draws every placed piece again.
+  - **A view with `pane: 1`** draws an unnumbered sliding glass door (`d-closed`, door number `pane`) across while you stand there, and gives it back when you leave.
+  - **`whole`** in the studio's `answer` message looks over a room from standing height, floor and rug included (the style question).
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

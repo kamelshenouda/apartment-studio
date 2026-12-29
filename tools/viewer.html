@@ -1662,12 +1662,14 @@ var texPorcelain=canvasTex(1024,1024,function(g,w,h){g.fillStyle='#EDE8DF';g.fil
 var texStone=canvasTex(512,512,function(g,w,h){g.fillStyle='#D9CBB4';g.fillRect(0,0,w,h);blots(g,w,h,30,'200,184,158',30,110,.15,.35,5);
   for(var j=0;j<2600;j++){g.fillStyle='rgba(150,128,100,'+(.08+rnd(j)*.22)+')';g.beginPath();g.arc(rnd(j+9)*w,rnd(j+10)*h,.4+rnd(j+11)*1.4,0,6.28);g.fill();}
   g.fillStyle='rgba(170,155,132,.85)';g.fillRect(0,0,w,2);g.fillRect(0,0,2,h);});
-var texTrav=canvasTex(512,512,function(g,w,h){g.fillStyle='#DDCFB8';g.fillRect(0,0,w,h);for(var i=0;i<70;i++){var y=rnd(i+2)*h;g.strokeStyle='rgba('+(170+rnd(i)*30|0)+',150,118,'+(.08+rnd(i)*.18)+')';
-  g.lineWidth=1+rnd(i+1)*5;g.beginPath();g.moveTo(0,y);for(var x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/w*6.283+i)*4);g.stroke();}
+var texTrav=canvasTex(512,512,function(g,w,h){g.fillStyle='#DDCFB8';g.fillRect(0,0,w,h);for(var i=0;i<70;i++){var y=rnd(i+2)*h;g.strokeStyle='rgba('+(170+rnd(i)*30|0)+',150,118,'+(.03+rnd(i)*.09)+')';
+  g.lineWidth=2+rnd(i+1)*9;g.beginPath();g.moveTo(0,y);for(var x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x/w*6.283+i)*9+Math.sin(x/w*18.85+i*2.3)*4+Math.sin(x/w*37.7+i*5.1)*1.6);g.stroke();}
+  blots(g,w,h,26,'240,230,212',24,90,.12,.3,55);   // stone, not timber: soft wandering bands, clouded
+
   for(var j=0;j<420;j++){g.fillStyle='rgba(150,128,96,.3)';g.fillRect(rnd(j+9)*w,rnd(j+10)*h,1+rnd(j)*4,1);}});
 var texQuartz=canvasTex(512,512,function(g,w,h){g.fillStyle='#D8D7D3';g.fillRect(0,0,w,h);blots(g,w,h,20,'236,235,231',40,140,.2,.45,31);
   for(var j=0;j<5000;j++){g.fillStyle='rgba('+(rnd(j)>.5?'150,148,144':'245,245,242')+','+(.2+rnd(j+1)*.4)+')';g.fillRect(rnd(j+2)*w,rnd(j+3)*h,1,1);}});
-var texPlaster=canvasTex(512,512,function(g,w,h){g.fillStyle='#F3EADA';g.fillRect(0,0,w,h);blots(g,w,h,40,'229,216,194',40,160,.12,.3,13);blots(g,w,h,30,'251,246,236',30,120,.2,.4,90);});   // off-white cream (client, 1 Oct)
+var texPlaster=canvasTex(512,512,function(g,w,h){g.fillStyle='#F3EADA';g.fillRect(0,0,w,h);blots(g,w,h,40,'229,216,194',40,160,.05,.11,13);blots(g,w,h,30,'251,246,236',30,120,.08,.15,90);});   // off-white cream (client, 1 Oct)
 var texLime=canvasTex(512,512,function(g,w,h){g.fillStyle='#EFE7DA';g.fillRect(0,0,w,h);blots(g,w,h,60,'224,212,193',60,190,.10,.22,7);blots(g,w,h,46,'246,240,230',50,150,.16,.34,61);});   // limewash, brushed in clouds (the LOAK look, 11 Dec)
 var texCement=canvasTex(256,256,function(g,w,h){g.fillStyle='#968D81';g.fillRect(0,0,w,h);blots(g,w,h,30,'176,166,151',14,60,.2,.4,23);for(var i=0;i<2600;i++){var c=rnd(i+.3)<.5?'120,110,98':'236,230,220';g.fillStyle='rgba('+c+','+(.25+rnd(i+.7)*.35)+')';g.fillRect(rnd(i)*w,rnd(i+.1)*h,1+rnd(i+.2)*1.6,1+rnd(i+.4)*1.6);}});   // textured cement, for the pendants
 var texTravTile=canvasTex(1024,1024,function(g,w,h){g.fillStyle='#E2D5BF';g.fillRect(0,0,w,h);blots(g,w,h,40,'205,188,160',40,170,.12,.3,31);blots(g,w,h,30,'240,232,216',30,140,.2,.4,77);   // travertine tiles, 60 x 120, honed and filled
@@ -1719,7 +1721,7 @@ var M={
   travertine:std({map:texTrav,roughness:.45}), fabric:std({color:0xE6DDCE,map:texLinen,roughness:1,bumpMap:texWeave2,bumpScale:.8}), linen:std({color:0xF4F0E8,map:texLinen,roughness:1,bumpMap:texWeave2,bumpScale:.6}),
   quartz:std({map:texQuartz,roughness:.2}), groove:std({color:0xD3D1CC,roughness:.75}), led:std({color:0xFFF4DE,emissive:0xFFE6C2,emissiveIntensity:3.2,roughness:.5}),
   ceramic:std({color:0xFAFAF8,roughness:.18}), white:std({color:0xF5F4F0,roughness:.38}), black:std({color:0x1A1B1D,roughness:.32,metalness:.25}),
-  steel:std({color:0xC0C4C6,roughness:.28,metalness:.85}), sinkst:std({color:0x9BA0A2,roughness:.5,metalness:.35}), frame:std({color:0x2A2B2D,roughness:.45,metalness:.5}),
+  steel:std({color:0xC0C4C6,roughness:.28,metalness:.85}), brass:std({color:0xB4905A,roughness:.36,metalness:.7}), sinkst:std({color:0x9BA0A2,roughness:.5,metalness:.35}), frame:std({color:0x2A2B2D,roughness:.45,metalness:.5}),
   glass:phys({color:0xFFFFFF,metalness:0,roughness:.02,transmission:1,thickness:.008,ior:1.5,specularIntensity:1}),
   fluted:phys({color:0xF4F7F7,roughness:.22,transmission:.96,thickness:.02,ior:1.5,normalMap:nrmFlute,normalScale:new T.Vector2(1.4,1.4)}),
   satin:phys({color:0xFAFAF8,roughness:.72,transmission:.92,thickness:.02,ior:1.5}),   // satin-etched ('washed') glass: light through, no view
@@ -1859,6 +1861,8 @@ function wallRun(it){ var W=itemShape.walls;
   // an end that lies flush in the face of a wall it runs into stops inside that wall, or its outline shows on that face
   W.runs.forEach(function(q){ if((q[3]-q[0]>=q[4]-q[1]?0:1)===k||q[c]>b[c]+.02||q[c+3]<b[c+3]-.02||q[2]>b[2]+.02||q[5]<b[5]-.02)return;
     if(Math.abs(q[k]-b[k])<.02&&q[k+3]<b[k+3])b[k]=(q[k]+q[k+3])/2; if(Math.abs(q[k+3]-b[k+3])<.02&&q[k]>b[k])b[k+3]=(q[k]+q[k+3])/2; }); return b; }
+// a long thin strip (a skirting) is drawn in lengths of 1.5 m: as one sliver many metres long its depth went wrong and it showed through a table
+function strip(a,b,c){ return a>200&&Math.min(b,c)<3?Math.ceil(a/150):1; }
 function itemShape(it){ if(it.t==='b'&&LEAFY.test(it.m)&&Math.min(it.b[3]-it.b[0],it.b[4]-it.b[1],it.b[5]-it.b[2])>=20)return {geo:leafyBox(it),tall:it.b[5]>130};
   var geo=null, tall=false; if(it.t==='b'&&it.g==='wall'&&!it.v&&itemShape.walls)it=Object.assign({},it,{b:wallRun(it)});
   if(it.t==='b'){
@@ -1866,6 +1870,7 @@ function itemShape(it){ if(it.t==='b'&&LEAFY.test(it.m)&&Math.min(it.b[3]-it.b[0
     geo=r>0?new RoundedBoxGeometry(w*S,h*S,d*S,r>=2?3:1,r*S):new T.BoxGeometry(w*S,h*S,d*S);
     geo.translate((b[0]+w/2)*S,(b[2]+h/2)*S,(b[1]+d/2)*S);
     tall=b[5]>130&&it.g!=='ceiling'&&it.g!=='floor';
+    if(r<=0&&!it.dz&&strip(w,d,h)+strip(d,w,h)>2){ geo.dispose(); geo=new T.BoxGeometry(w*S,h*S,d*S,strip(w,d,h),1,strip(d,w,h)); geo.translate((b[0]+w/2)*S,(b[2]+h/2)*S,(b[1]+d/2)*S); }
   }else if(it.t==='c'){
     var hh=it.z[1]-it.z[0]; geo=new T.CylinderGeometry(it.r*S,it.r*S,hh*S,it.r>12?40:24); geo.translate(it.c[0]*S,(it.z[0]+hh/2)*S,it.c[1]*S);
   }else if(it.t==='p'){
@@ -2293,10 +2298,10 @@ function makeLighting(){
 var LXRAMP=null;
 // the lamps among the placed pieces (floor lamps, bedside lamps, the pendants over a table) light their room as the design's own
 // do, and in a studio home's rooms without one the downlights do (one source in the middle for all of them). All of them share the fixed pool of placeLamps.
-var PLDIRTY=true;
-function pieceLamps(){ if(!PLDIRTY)return; PLDIRTY=false; for(var i=lamps.length-1;i>=0;i--)if(lamps[i].userData.fp){ var q=lamps[i]; if(q.parent)q.parent.remove(q); lamps.splice(i,1); }
+var PLDIRTY=true, MMREV=0;   // MMREV: the small plan is drawn again when the furniture has changed
+function pieceLamps(){ if(!PLDIRTY)return; PLDIRTY=false; MMREV++; for(var i=lamps.length-1;i>=0;i--)if(lamps[i].userData.fp){ var q=lamps[i]; if(q.parent)q.parent.remove(q); lamps.splice(i,1); }
   var at=[]; function from(root,k){ root.traverse(function(m){ if(!m.isMesh||m.material!==M.lamp||m.userData.lx)return; m.geometry.computeBoundingBox(); var c=m.geometry.boundingBox.getCenter(new T.Vector3()); m.updateWorldMatrix(true,false); m.localToWorld(c); at.push([c,root,k]); }); }
-  fList().forEach(function(p){ var o=fObjs[p.id]; if(o&&!p.gone)from(o,fDim(p).m==='flamp'?1:.42); }); if(DRAPES)from(DRAPES,.8);
+  fList().forEach(function(p){ var o=fObjs[p.id]; if(o&&!p.gone)from(o,fDim(p).m==='flamp'?.45:.42); }); if(DRAPES)from(DRAPES,.8);
   if(SLAB)(SCENE.rooms||[]).forEach(function(r){ if(!r.r||at.some(function(a){ var x=a[0].x/S, y=a[0].z/S; return x>r.r[0]&&x<r.r[2]&&y>r.r[1]&&y<r.r[3]; }))return; at.push([P((r.r[0]+r.r[2])/2,(r.r[1]+r.r[3])/2,CEIL_M*100-45),null,1.15]); });
   at.forEach(function(a){ var pl=new T.PointLight(0xFFE7CE,0,7,1.7), h=new T.Object3D(); pl.visible=false; pl.userData={fp:1,k:a[2],root:a[1]}; h.position.copy(a[0]); h.add(pl); h.updateMatrixWorld(true); lamps.push(pl); }); }
 function lxRamp(g){ if(!LXRAMP)return 1; var i=LXRAMP.order.indexOf(g); if(i<0)i=LXRAMP.order.length;
@@ -2702,7 +2707,7 @@ function applyState(){
     var on=true;
     if(g==='k-open')on=state.k==='open'; if(g==='k-closed')on=state.k==='closed';
     if(g==='p-open')on=state.p==='open'; if(g==='p-closed')on=state.p==='closed';
-    if(g==='d-open')on=state.d==='open'; if(g==='d-closed')on=state.d==='closed'; if(g==='d-hidden')on=state.d!=='none';
+    if(g==='d-open')on=doorIs('pane')==='open'; if(g==='d-closed')on=doorIs('pane')==='closed'; if(g==='d-hidden')on=state.d!=='none';
     var dm=/^d-(open|closed)\.(\d+)$/.exec(g); if(dm)on=state.d!=='none'&&(DOORS[dm[2]]||state.d)===dm[1];   // one door, or the switch
     if(g==='st-on')on=state.st==='on'; if(g==='pw')on=state.pw==='on';
     if(g==='pl-design')on=state.pl!=='prop'; if(g==='pl-prop')on=state.pl==='prop';   // the garden as designed, or a planting proposal
@@ -3024,12 +3029,15 @@ function fitAbove(pos,look,part){   // part: a box of the plan to fill the scree
   var best=turned(); if(tall&&all.length>home.length){ pts=all; var wide=turned(); if(wide.L<best.L*1.45)best=wide; }   // the garden too, unless the rooms would become too small to read
   pos.copy(best.p); look.copy(best.l);
 }
+var PANEV=null;
 function goto(name,dur){
   WALKIN++;
   if(BA&&BA.on&&!BA.own)baEnd();
   if(LY&&LY.on&&!LY.own)lyEnd(true);
   if(ST&&ST.on&&!ST.own)stEnd();
   if(VIEWS[name]&&VIEWS[name].isl&&state.isl!==VIEWS[name].isl){ setKey('isl',VIEWS[name].isl,true); applyState(); }   // a trial's view shows the trial
+  if(PANEV&&name!==PANEV){ PANEV=null; delete DOORS.pane; DOORV++; }   // a view about a sliding glass door shows it drawn across, and leaves it as it was
+  if(VIEWS[name]&&VIEWS[name].pane&&PANEV!==name&&(SCENE.items||[]).some(function(i){ return i.v==='d-closed'; })&&doorIs('pane')!=='closed'){ PANEV=name; DOORS.pane='closed'; DOORV++; }
   var v=resolveView(name); var eye=v.mode!=='overview', wasEye=mode==='eye';
   mode=eye?'eye':'overview'; if(typeof clearCard==='function')clearCard();
   var from={p:camera.position.clone(),t:controls.target.clone()};
@@ -3475,7 +3483,7 @@ function pickAt(cx,cy){
   showCard(pc.n,describe(pc),pc.b,null,pcOf(pc)>-1?[['Move it',function(){ clearCard(); if(!fOn)setFurnish(true); fFromDesign(pc); fInfo(); }]]:null);
 }
 // one door at a time: a door's card opens or shuts just that one; the Doors switch sets them all again
-function doorNo(p){ if(p.dn)return String(p.dn); var m=/^d-(open|closed)\.(\d+)$/.exec(p.v||''); return m&&m[2]; }
+function doorNo(p){ if(p.dn)return String(p.dn); var m=/^d-(open|closed)\.(\d+)$/.exec(p.v||''); return m?m[2]:/^d-(open|closed)$/.test(p.v||'')?'pane':null; }
 function doorIs(n){ return DOORS[n]||state.d; }
 function doorCard(n,pc){
   if(state.d==='none'){ showCard(pc.n,describe(pc),pc.b); return; }
@@ -3483,7 +3491,7 @@ function doorCard(n,pc){
   showCard(pc.n,describe(pc),pc.b,null,[[open?'Close this door':'Open this door',function(){
     var dw=JSON.stringify(DOORS); DOORS[n]=open?'closed':'open'; if(DOORS[n]===state.d)delete DOORS[n]; DOORV++; applyState(); var dn2=JSON.stringify(DOORS);
     hDo(pc.n+(open?' closed':' opened'),function(){ DOORS=JSON.parse(dw); DOORV++; applyState(); },function(){ DOORS=JSON.parse(dn2); DOORV++; applyState(); });
-    var v='d-'+doorIs(n)+'.'+n, np=(SCENE.pieces||[]).filter(function(q){ return q.v===v||(q.dn&&String(q.dn)===n); })[0]||pc;
+    var v='d-'+doorIs(n)+(n==='pane'?'':'.'+n), np=(SCENE.pieces||[]).filter(function(q){ return q.v===v||(q.dn&&String(q.dn)===n); })[0]||pc;
     doorCard(n,np); }]]); }
 // a light fitting: its card switches that room's fittings of that kind, off or back to the scene
 var LXOFF={}, LXNAME={cove:'Cove light',down:'Downlights',wash:'Wall washers',ceil:'Ceiling light',lamp:'Floor lamp',ext:'Garden wall lights',shelf:'Strip light under the shelves'};
@@ -3794,7 +3802,9 @@ function fBuild(p){ // a model of each catalogue piece at its true size, centred
     var bh2=h-sh2-(h>60?13:3), bkp=A(fSoft(w-2,5.5,bh2,h-bh2,cm,0,-(hd-4.5),{r:2.7,side:.6})); (function(a){ for(var i=0;i<a.count;i++){ var u=a.getX(i)/(hw*S); a.setZ(i,a.getZ(i)+u*u*4.2*S); } })(bkp.geometry.attributes.position); bkp.geometry.computeVertexNormals(); bkp.rotation.x=-.1;
     if(off){ A(fCyl(2.6,sh2-12,6,M.black)); for(var cf=0;cf<5;cf++){ var cb2=A(fBox(hw*.92,3.4,2.6,5,M.black,Math.cos(cf*1.2566)*hw*.46,Math.sin(cf*1.2566)*hw*.46)); cb2.rotation.y=-cf*1.2566; var cc=A(fCyl(2.4,4.8,0,M.black,Math.cos(cf*1.2566)*hw*.88,Math.sin(cf*1.2566)*hw*.88)); } A(fBox(5,3,h*.4,sh2-8,M.black,0,-(hd-2))); }
     else { [[-1,1],[1,1]].forEach(function(q){ A(fLeg(1.1,1.8,sh2-5,wd,q[0]*(hw-4),hd-6,q[0]*1.2,1.5)); }); [[-1,-1],[1,-1]].forEach(function(q){ A(fLeg(1.1,1.8,sh2-5,wd,q[0]*(hw-4),-(hd-6),q[0]*1.2,-1.2)); var po=A(fBox(2.4,2.4,h-sh2-12,sh2-5,wd,q[0]*(hw-5),-(hd-3.6))); po.rotation.x=-.06; }); } }
-  else if(m==='stool'){ A(fCyl(hw,5,h-5,M.oak)); A(fCyl(2.5,h-5,0,M.black)); A(fCyl(hw*.75,2,0,M.black)); A(fCyl(hw*.6,1.2,h*.35,M.black)); }
+  else if(m==='stool'){ var sr=Math.min(18,hw-1), so=MT(M.oak); A(fCyl(sr,3.5,h-6.5,so)); A(fSoft(sr*1.75,sr*1.75,4,h-3.6,M.linen,0,0,{r:1.9,puff:.8}));   // an oak seat with a linen pad on four splayed legs, a brass ring for the feet (as the renders have it)
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(q){ A(fLeg(1.1,1.6,h-6,so,q[0]*sr*.45,q[1]*sr*.45,q[0]*sr*.22,q[1]*sr*.22)); });
+    var ring=new T.Mesh(new T.TorusGeometry(sr*.83*S,.7*S,8,36),M.brass); ring.rotation.x=Math.PI/2; ring.position.y=h*.36*S; ring.castShadow=true; A(ring); }
   else if(m==='bed'){ var bo=bedOut(p); if(bo){ var bx=bo*61;   // rolled out and made up, as it is at night: you see where the second child sleeps
       Pp(fBox(w-12,d-26,7,3,M.oak,bx,4)); Pp(fBox(2,d-24,19,3,M.oak,bx+bo*(hw-5),4)); Pp(fSoft(w-15,d-32,12,9,M.linen,bx,4,{r:3.5,puff:.8})); Pp(fSoft(w-13.5,d*.5,5,18,fM(seed%2?'sage':'sky'),bx,hd-d*.25-14,{r:2.2,puff:1.8})); Pp(fSoft(w-13,d*.07,5,18.6,M.linen,bx,hd-d*.5-14,{r:2.2,puff:1.2}));
       var bpw=Pp(fPillow(w-34,36,12,M.linen,bx,27,-(hd-34))); bpw.rotation.x=-1.25; }
@@ -4738,10 +4748,12 @@ function mmBuild(W,H){
     if(!wall&&!furn)return;
     if(it.v&&groups[it.v]&&groups[it.v].length&&groups[it.v][0].userData.grpOn===false)return;
     g.fillStyle=wall?'#3A3F44':'rgba(168,122,75,.5)'; g.fillRect(X(b[0]),Y(b[1]),Math.max(1,(b[3]-b[0])*t.k),Math.max(1,(b[4]-b[1])*t.k)); });
+  if(state.fu==='all')fList().forEach(function(p){ if(p.gone)return; var q=fDim(p); if(!q||!q.w||q.h<=3||/^(art|mirror|pill|wlight|wallc|hood|pendant|fan|ac)$/.test(q.m)||(p.y0||0)>100)return;   // the placed pieces, at their size
+    g.save(); g.translate(X(p.x),Y(p.y)); g.rotate((p.r||0)*Math.PI/180); g.fillStyle='rgba(168,122,75,.5)'; if(/R$|^(stool|pouf|plant)/.test(q.m||p.t)&&Math.abs(q.w-q.d)<2){ g.beginPath(); g.arc(0,0,q.w/2*t.k,0,7); g.fill(); } else g.fillRect(-q.w/2*t.k,-q.d/2*t.k,Math.max(1,q.w*t.k),Math.max(1,q.d*t.k)); g.restore(); });
 }
 function drawMinimap(){
   var show=mode==='eye'&&!renderer.xr.isPresenting; if(mm.hidden===show)mm.hidden=!show; if(!show)return;
-  var z=mmSize(), key=LAYOUT+'|'+state.fu+'|'+state.d+DOORV+'|'+z.w; if(key!==mmKey){ mmBuild(z.w,z.h); mmKey=key; }
+  var z=mmSize(), key=LAYOUT+'|'+state.fu+'|'+state.d+DOORV+'|'+MMREV+'|'+z.w; if(key!==mmKey){ mmBuild(z.w,z.h); mmKey=key; }
   var g=mmCtx, t=mmK(z.w,z.h), c=camera.position, x=t.ox+(c.x/S-MMB[0])*t.k, y=t.oy+(c.z/S-MMB[1])*t.k;
   var v=controls.target.clone().sub(c), ang=Math.atan2(v.z,v.x), half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect), R=Math.max(16*z.d,300*t.k);
   g.clearRect(0,0,z.w,z.h); g.drawImage(mmBase,0,0);
@@ -7161,8 +7173,8 @@ window.addEventListener('message',function(ev){ var d=ev.data||{}; if(!d.studio|
   if(d.studio==='view'){ try{ goto((d.v||'overview').replace(/^(room\d+)t$/,'$1')); }catch(e){} return; }
   if(d.studio==='answer'){   // an answer just given: the rooms it changes are furnished again, and the camera goes to see it
     if(d.plan)ALL.brief=Object.assign({},ALL.brief||{},d.plan); var dw=d.see&&d.see!=='overview'&&d.see!=='garden'?'closed':'open'; if(state.d!==dw){ setKey('d',dw,true); applyState(); }   /* in a room, no open door stands in the picture */ try{ if(d.only&&d.only.length){ pfAutoAll(d.only); pfSettle(); fSave(); fSync(); } }catch(e){}
-    var ai=-1; (SCENE.rooms||[]).forEach(function(r,i){ if(r.n===d.see)ai=i; }); try{ EYEZ0=phoneZ(.5); var as=Math.max(.5,(stage.clientWidth-(window.APT_RIN||0))/stage.clientHeight); /* framed for the part of the screen that is free: upright on a phone, beside the card on a desktop */ var sp=ai>-1&&VIEWS['room'+ai]?phSpotFor(SCENE.rooms[ai],phSolids(),as,d.want?new RegExp('^('+d.want+')$'):null,2*Math.atan(trueHalfTan()/(EYEZ0*1.25*(stage.clientWidth/stage.clientHeight))*as)*180/Math.PI):null;
-      if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x+.13,sp.y+.07,140] /* a hair off the grid and off square, or a drawing engine can lose the floor */,look:[sp.x+sp.f.x*300+2.3,sp.y+sp.f.z*300+1.7,as<.9?66:115]}; dissolve(function(){ goto('answer',1); EYEZ=EYEZ0*1.25; setEyeFov(); }); }   /* room to room is a dissolve, never a flight through the walls */ else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
+    var ai=-1; (SCENE.rooms||[]).forEach(function(r,i){ if(r.n===d.see)ai=i; }); try{ EYEZ0=phoneZ(.5); var as=Math.max(.5,(stage.clientWidth-(window.APT_RIN||0))/stage.clientHeight); /* framed for the part of the screen that is free: upright on a phone, beside the card on a desktop */ var sp=ai>-1&&VIEWS['room'+ai]?phSpotFor(SCENE.rooms[ai],phSolids(),as,d.want?new RegExp('^('+d.want+')$'):null,2*Math.atan(trueHalfTan()/(EYEZ0*(d.whole?1:1.25)*(stage.clientWidth/stage.clientHeight))*as)*180/Math.PI):null;
+      if(sp){ VIEWS.answer={mode:'eye',fixed:1,pos:[sp.x+.13,sp.y+.07,d.whole?160:140] /* a hair off the grid and off square, or a drawing engine can lose the floor */,look:[sp.x+sp.f.x*300+2.3,sp.y+sp.f.z*300+1.7,d.whole?(as<.9?30:62):as<.9?66:115]}; dissolve(function(){ goto('answer',1); EYEZ=EYEZ0*(d.whole?1:1.25); setEyeFov(); }); }   /* whole: a question about materials looks down over the room, floor and rug in it; room to room is a dissolve, never a flight through the walls */ else goto(d.see==='garden'&&VIEWS.garden?'garden':'overview'); }catch(e){}   // from where a photographer would stand
     window.parent.postMessage({studio:'answered',see:d.see,pieces:JSON.parse(JSON.stringify(fList().filter(function(q){ return !q.gone&&q.t.charAt(0)!=='@'; }).map(function(q){ return {t:q.t,x:q.x,y:q.y,r:q.r||0}; })))},'*'); return; }
   if(d.studio==='sunpath'){ SPASK=!!d.on; setKey('sp',d.on?'on':'off'); applyState(); dirty=true; return; }   // the studio shows the sun's path only when it asks about the sun
   if(d.studio==='inset'){ window.APT_RIN=Math.max(0,+d.right||0); appEl.style.setProperty('--rin',window.APT_RIN+'px'); appEl.style.setProperty('--rint',Math.max(window.APT_RIN,+d.top||0)+'px'); resize(); dirty=true; return; }   // the studio's floating card covers this much of the right

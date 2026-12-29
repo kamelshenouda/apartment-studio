@@ -268,7 +268,7 @@ def windows_and_shutters():
 
 MATNAME = {'oak': 'oak', 'oakdark': 'dark oak', 'white': 'white lacquer', 'quartz': 'grey stone', 'travertine': 'travertine',
            'black': 'black', 'fabric': 'oatmeal fabric', 'linen': 'cream upholstery', 'ceramic': 'white ceramic',
-           'steel': 'stainless steel', 'sinkst': 'stainless steel', 'stone': 'stone', 'wallpaint': 'painted to match the wall', 'bronze': 'dark bronze',
+           'steel': 'stainless steel', 'sinkst': 'stainless steel', 'stone': 'stone', 'wallpaint': 'painted to match the wall', 'bronze': 'dark bronze', 'brass': 'brushed brass',
            'satin': 'frameless satin-etched glass, oak top rail', 'fluted': 'fluted glass in an oak frame', 'slats': 'oak slats',
            'cstone': 'cream stone', 'flute': 'fluted oak', 'cane': 'cane'}
 APPNAME = {'Fridge': 'Fridge', 'Oven·MW': 'Oven and microwave', 'DW': 'Dishwasher', 'W+D': 'Washer-dryer', 'Washer': 'Washing machine'}
