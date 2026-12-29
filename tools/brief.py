@@ -64,7 +64,7 @@ def plan(rooms, brief):
     b = dict(brief or {})
     hh, work, guests, cook = b.get('household'), b.get('work', 'none'), b.get('guests', 'rarely'), b.get('cook', 'daily')
     pri = set(b.get('priorities') or [])
-    kids = int(b.get('kids') or (1 if hh == 'family' else 0)) if hh in ('family', 'extended') else 0
+    kids = int(b.get('kids') or (2 if hh == 'family' else 0)) if hh in ('family', 'extended') else 0
     ages = list(b.get('ages') or [])
     told = dict(b.get('roles') or {})
     roles, sets, why = {}, {}, {}
@@ -105,7 +105,7 @@ def plan(rooms, brief):
                           'bed': 'for guests' if guests == 'stay' else 'a second bedroom'}[k]
     shared = kids > max(1, sum(1 for k in roles.values() if k in ('kids', 'nursery')))
     cots = kids and 'baby' in ages and not any(k == 'nursery' for k in roles.values())
-    older = any(a in ('school', 'teen') for a in ages) or not ages
+    older = any(a in ('school', 'teen') for a in ages) if ages else None     # None: nobody said
     # the sets, room by room
     for r in rooms:
         n, k = r['name'], roles.get(r['name'])
@@ -154,7 +154,7 @@ def plan(rooms, brief):
     for n, k in roles.items():
         if n in why and k in BEDROOMISH + ('living', 'reception', 'recdin', 'open'):
             summary.append(f'{n}: {why[n]}')
-    return {'roles': roles, 'sets': sets, 'why': why, 'garden': garden, 'summary': summary, 'older': older}
+    return {'roles': roles, 'sets': sets, 'why': why, 'garden': garden, 'summary': summary, 'older': older, 'sleep': guests == 'stay', 'guess': hh == 'family' and not b.get('kids')}
 
 
 NUM = ('no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve')
@@ -195,7 +195,8 @@ def with_baby(c):
 
 
 def desk_for(c, plan):
-    return ('' if not c.get('kdesk') else ', and a desk for homework' if plan.get('older', True) else ', and a small desk to draw at')
+    old = plan.get('older')
+    return ('' if not c.get('kdesk') else ', and a desk' if old is None else ', and a desk for homework' if old else ', and a small desk to draw at') + (' (for two children: the studio assumed two)' if plan.get('guess') else '')
 
 
 def truly(plan, rooms, pieces):
@@ -212,9 +213,11 @@ def truly(plan, rooms, pieces):
         sofas, corner, arms = n_of(c, 'sofa') - c.get('sofabed', 0), n_of(c, 'corner', 'chaise'), c.get('arm', 0)
         desk = n_of(c, 'desk')
         if k in ('living', 'reception', 'recdin', 'open'):
+            opens = c.get('sofabed', 0)
+            sofas += opens
             why[n] = ('a corner sofa that seats everyone and leaves the floor free' if corner else 'two sofas facing, for conversation' if sofas >= 2 else
-                      f"a {'long ' if c.get('sofa4') else ''}sofa and {'an armchair' if arms == 1 else some(arms, 'armchair')} round a low table, for conversation" if sofas and arms else
-                      'a sofa and a low table' if sofas else '')
+                      f"a {'long ' if c.get('sofa4') else ''}sofa{' that opens into a bed' if opens else ''} and {'an armchair' if arms == 1 else some(arms, 'armchair')} round a low table, for conversation" if sofas and arms else
+                      f"a sofa{' that opens into a bed' if opens else ''} and a low table" if sofas else '')
         elif k == 'master':
             why[n] = 'the main bedroom' + (', with a desk to work at' if desk else ', with a quiet reading corner' if arms else ', with a dresser' if c.get('dresser') else '')
         elif k == 'kids' or k == 'nursery' and c.get('cot'):
@@ -265,8 +268,14 @@ def because(rooms, brief, plan, pieces):
     seats, outside = sum(seats_at(c) for n, c in at.items() if n), tot.get('ochairO', 0)
     if (b.get('guests') in ('family', 'friends', 'stay') or 'host' in pri) and seats:
         r = having('dt')
+        table = f"A table for {NUM[seats] if seats < len(NUM) else seats}" + (f", and another for {NUM[outside] if outside < len(NUM) else outside} in the garden" if outside else '')
+        if b.get('guests') == 'stay':        # what they need first is somewhere to sleep
+            bed = next((n for n, c in at.items() if n and plan['roles'].get(n) == 'bed' and n_of(c, 'bed')), None)
+            sofa = having('sofabed')
+            own = lambda n: 'the living room' if n.lower() == 'living' else ('the ' + n.lower() if n.split()[0].lower() in ('living', 'reception', 'office', 'study', 'guest') else n)
+            table, r = (f'A bed of their own in {own(bed)}', bed) if bed else (f'A sofa that opens into a bed, in {own(sofa)}', sofa) if sofa else (table + '. No room is left for a guest bed', r)
         out.append({'you': {'family': 'Family visits often', 'friends': 'You often have friends over', 'stay': 'Guests often stay the night'}.get(b.get('guests'), 'You want it easy to host'),
-                    'did': f"A table for {NUM[seats] if seats < len(NUM) else seats}" + (f", and another for {NUM[outside] if outside < len(NUM) else outside} in the garden" if outside else ''), 'room': r})
+                    'did': table, 'room': r})
     kit = where('kitchen', 'open')
     if b.get('cook') in ('daily', 'host') and kit:
         run = sum(v * int(re.sub(r'\D', '', t) or 0) for t, v in at[kit].items() if re.match(r'(base|drawer|sink|dw|hob)\d', t))

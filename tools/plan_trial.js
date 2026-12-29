@@ -72,10 +72,10 @@
         if(/-(copies|furnish|trials|bin)$/.test(d.k)){ var m=lsmMerge(loc,d.v); if(m){ try{ localStorage.setItem(d.k,m); got++; }catch(e){} } } });
       done(got); }).catch(function(){ done(0); }); }
   function saveCur(){ try{ sessionStorage.setItem(KEY+'-cur',JSON.stringify(CUR)); }catch(e){} }
-  function designName(k){ var t=document.getElementById('tab-'+k); if(!t)return k==='existing'?'the plan as built':'the plan'; var sm=t.querySelector('small'), sub=sm?sm.textContent:'', main=t.textContent.replace(sub,'').trim(), rv=(sub.match(/Rev [\d.]+/)||[])[0];
+  function designName(k){ var t=document.getElementById('tab-'+k); if(!t)return k==='existing'?'the plan as built':'the plan'; var sm=t.querySelector('small'), sub=sm?sm.textContent:'', tg=t.querySelector('.tag'), main=t.textContent.replace(sub,'').replace(tg?tg.textContent:'','').trim(), rv=(sub.match(/Rev [\d.]+/)||[])[0];
     return rv?rv+' · '+main:main; }
   function newCopy(from){ var l=copies(), used={}; l.forEach(function(c){ used[c.id]=1; }); var n=1; while(used['copy-'+from+'-'+n])n++;
-    var c={id:'copy-'+from+'-'+n,from:from,name:(n>1?'Copy '+n+' of ':'Copy of ')+designName(from),at:new Date().toISOString()}; l.push(c); saveCopies(l); return c; }
+    var c={id:'copy-'+from+'-'+n,from:from,name:document.getElementById('tab-'+from)?(n>1?'Copy '+n+' of ':'Copy of ')+designName(from):'Your copy'+(n>1?' '+n:''),at:new Date().toISOString()}; l.push(c); saveCopies(l); return c; }
   function copyOf(id){ return copies().filter(function(c){ return c.id===id; })[0]; }
   function dropCopy(id){ var l=copies().filter(function(c){ return c.id!==id; }); saveCopies(l); setTimeout(lsmPush,0);
     try{ for(var i=localStorage.length-1;i>=0;i--){ var kk=localStorage.key(i); if(kk&&kk.indexOf('apt3d-trial2-'+id+'-')===0)localStorage.removeItem(kk); }
@@ -103,7 +103,7 @@
         var nb=document.createElement('button'); nb.type='button'; nb.className='pted'; nb.textContent='Start a new copy'; nb.addEventListener('click',function(){ var cc=newCopy(k); pick(k,cc.id); edit(cc.id); }); m.appendChild(nb);
         var cb=document.createElement('button'); cb.type='button'; cb.textContent='Cancel'; cb.addEventListener('click',all); m.appendChild(cb); }); chooser(b,k,mine,null); return; }
     var e=read()[c.id], parts=[]; if(e&&e.sum)parts.push(esc(e.sum.replace(/^Your trial of [^:]*: /,''))); if(e&&e.pcs&&e.pcs.length)parts.push(e.pcs.length+(e.pcs.length===1?' piece':' pieces')+' placed'); if(e&&e.gone&&e.gone.length)parts.push(e.gone.length+' of the design\'s cleared');
-    b.innerHTML='<span class="pts"><b></b>, your copy of '+esc(designName(k))+', saved as you work: '+(parts.join(' · ')||'no changes yet')+'</span><button type="button" class="pted">Edit</button><span class="ptm"><button type="button" data-a="des">Show the design</button><button type="button" data-a="ren">Rename</button><button type="button" data-a="new">New copy</button><button type="button" data-a="del">Delete</button></span>';
+    b.innerHTML='<span class="pts"><b></b>'+(c.name.slice(-designName(k).length)===designName(k)?'':', your copy of '+esc(designName(k)))+', saved as you work: '+(parts.join(' · ')||'no changes yet')+'</span><button type="button" class="pted">Edit</button><span class="ptm"><button type="button" data-a="des">Show the design</button><button type="button" data-a="ren">Rename</button><button type="button" data-a="new">New copy</button><button type="button" data-a="del">Delete</button></span>';
     b.querySelector('b').textContent=c.name; b.querySelector('.pted').addEventListener('click',function(){ edit(c.id); }); chooser(b,k,mine,c.id);
     b.querySelector('[data-a="des"]').addEventListener('click',function(){ pick(k,null); });
     b.querySelector('[data-a="new"]').addEventListener('click',function(){ var n=newCopy(k); pick(k,n.id); edit(n.id); });

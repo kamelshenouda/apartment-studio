@@ -70,6 +70,18 @@ def rounded_rect(x0, y0, x1, y1, r, n=10):
             pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     return pts
 
+def wc_model(cx, cy, facing, ctx):
+    """A toilet on the plan's own symbol: the cistern on the wall, a pan round in front that narrows to its foot, a closed lid."""
+    turn = {'s': (0, 1), 'n': (0, -1), 'e': (1, 0), 'w': (-1, 0)}[facing]          # the way it faces
+    at = lambda u, v: (cx + u * turn[1] + v * turn[0], cy - u * turn[0] + v * turn[1])      # u across, v out from the wall
+    a, b = at(-19, -32), at(19, -14)
+    box(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]), 36, 78, 'ceramic', ctx)
+    for half, back, front, z0, z1, mat in ((12, -31, 16, 0, 16, 'ceramic'), (15.5, -31, 26, 16, 30, 'ceramic'), (18, -31, 33, 30, 40, 'ceramic'),
+                                           (18.4, -13, 33.5, 40.6, 44, 'white')):
+        mid = back + (front - back) * .5
+        rim = [at(half * math.cos(math.pi * i / 16), mid + (front - mid) * math.sin(math.pi * i / 16)) for i in range(17)]
+        poly([at(-half, back), at(half, back)] + rim, z0, z1, mat, ctx)
+
 def poly(pts, z0, z1, mat, ctx=None, tag=None):
     if len(pts) < 3 or z1 - z0 < 0.5:
         return
@@ -1087,7 +1099,7 @@ def build(skip=(), doors_shut=False, layout='existing'):
                 box(*b, 42, 80, 'fabric', ctx)
         elif k == 'wc':
             cx, cy = r['c']
-            box(cx - 18, cy - 26, cx + 18, cy + 26, 0, 40, 'ceramic', ctx)
+            wc_model(cx, cy, r.get('facing', 's'), ctx)
         elif k == 'basin':
             x0, y0, x1, y1 = r['box']
             box(x0, y0, x1, y1, 30, 82, 'oak', ctx); box(x0, y0, x1, y1, 82, 88, 'ceramic', ctx)
