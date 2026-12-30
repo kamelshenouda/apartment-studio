@@ -15,7 +15,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const p = await b.newPage({ viewport: { width: 1280, height: 800 } }), ev = s => p.evaluate(s => APT_PLAN.ev(s), s);
     p.on('pageerror', e => console.log('page:', e.message)); p.on('console', m => /photograph:/.test(m.text()) && console.log(m.text()));
     await p.goto(at); await p.waitForFunction(() => window.APT_PLAN, null, { timeout: 120000 }); await p.waitForTimeout(2500);
-    if (!views) views = JSON.parse(await ev("JSON.stringify(Object.keys(VIEWS).filter(function(k){ return k!=='overview'; }))")).filter(v => !only.length || only.includes(v));
+    if (!views) views = JSON.parse(await ev("JSON.stringify(Object.keys(VIEWS).filter(function(k){ return k!=='overview'&&k!=='garden'; }))")).filter(v => !only.length || only.includes(v));
     const v = views[i], L = await ev('LAYOUT'), f = path.join(OUT, `${L}-${v}.jpg`);
     if (!fs.existsSync(f)) {
       const t = Date.now(); await ev(`goto('${v}',1);1`); await p.waitForTimeout(3000);
