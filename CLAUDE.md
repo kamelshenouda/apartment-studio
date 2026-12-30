@@ -252,6 +252,12 @@ When the owner asks for this (or anything like it), go through these steps in or
     after changing how pieces look or where they stand, as with its photographs.
   - **Moved furniture** (`realFurn`) puts any true picture away: it shows the home as it was when taken. `realLay` finds the same spot's picture in another layout.
   - **The camera button** keeps the true picture on screen when one is up (`photoOrSave`).
+- **The eighteenth review's lessons** (30 Dec 2026):
+  - **A project's look reaches the live model**: `look` on a layout (`accSet` in `viewer.html`) gives its cushions, dishes, woods and rug, as `acc` in `styles.json` does for the studio's styles.
+  - **True pictures are graded on screen, not in the file**: `g` beside a picture's spot ([lift, red, blue], from the project's build) evens brightness and white between rooms (`REAL.g`).
+  - **A small sun** in the Go list (`tr`, set by `viewLabels`) marks the views with a true picture. With another hour or an open door the button reads "See the real picture" (`realAway`, `realBack`).
+  - **The exposure meter** (`aeMeter`) also closes down for a floor burnt out to white, and looks again a metre on and once the bounced light is in.
+  - **The household question** looks over the whole living room (`wide` in the studio's `answer` message), not close at the sofa's back.
 - **A television** hangs over every TV unit of a studio home with a clear wall behind it, else stands on it (`dressWindows`); in photographs its screen is dimmed, as the exposure is far longer.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
