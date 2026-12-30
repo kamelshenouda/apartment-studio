@@ -241,6 +241,10 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **`MMREV`** goes up when the furniture changes, and the small plan draws every placed piece again.
   - **A view with `pane: 1`** draws an unnumbered sliding glass door (`d-closed`, door number `pane`) across while you stand there, and gives it back when you leave.
   - **`whole`** in the studio's `answer` message looks over a room from standing height, floor and rug included (the style question).
+- **True renders in the walk** (`REAL`, 29 Dec 2026): a project may bring pictures all the way round, path-traced from exactly where a view stands
+  (`real/<layout>-<view>.jpg`, equirectangular, the middle looking along plan +x; listed in the scene as `real: {layout: {view: {pos, look, z}}}`). Standing at that view with
+  nothing changed (`realSig`: hour, doors, finishes, switches), the picture takes the drawing's place inside `draw()`, so looking round, zoom, labels and Save as a picture all work.
+  Any step or change brings the live model back at once; "Real light" turns it off. Studio homes have none and nothing runs. A new switch that changes what a room looks like belongs in `realSig`.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the

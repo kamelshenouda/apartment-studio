@@ -854,14 +854,16 @@ def build(skip=(), doors_shut=False, layout='existing'):
                 box(x0, y0, x1, y1, 1, 240, 'satin', ctx, 'glass')
                 box(x0, y0 - 1, x1, y1 + 1, 240, 244, 'oak', ctx)
             elif c == 'gpanel fluted':
-                box(x0, y0, x1, y1, 1, 238, 'fluted', ctx, 'glass')
+                # to the ceiling (client, 29 Dec 2026): the panels hang from a track let into it, so no gap stays above
+                top = CEIL - 1
+                box(x0, y0, x1, y1, 1, top - 2, 'fluted', ctx, 'glass')
                 # oak frame: top and bottom rails, stiles at the ends
-                box(x0, y0, x1, y1, 0, 6, 'oak', ctx); box(x0, y0, x1, y1, 234, 240, 'oak', ctx)
+                box(x0, y0, x1, y1, 0, 6, 'oak', ctx); box(x0, y0, x1, y1, top - 6, top, 'oak', ctx)
                 if (x1 - x0) > (y1 - y0):
-                    box(x0, y0, x0 + 5, y1, 0, 240, 'oak', ctx); box(x1 - 5, y0, x1, y1, 0, 240, 'oak', ctx)
+                    box(x0, y0, x0 + 5, y1, 0, top, 'oak', ctx); box(x1 - 5, y0, x1, y1, 0, top, 'oak', ctx)
                 else:
-                    box(x0, y0, x1, y0 + 5, 0, 240, 'oak', ctx); box(x0, y1 - 5, x1, y1, 0, 240, 'oak', ctx)
-                box(min(x0, x1) - 2, min(y0, y1) - 2, max(x0, x1) + 2, max(y0, y1) + 2, 240, 244, 'oakdark', ctx)
+                    box(x0, y0, x1, y0 + 5, 0, top, 'oak', ctx); box(x0, y1 - 5, x1, y1, 0, top, 'oak', ctx)
+                box(min(x0, x1) - 1, min(y0, y1) - 1, max(x0, x1) + 1, max(y0, y1) + 1, top, CEIL, 'oakdark', ctx)
             elif c == 'gpanel opanel':
                 box(x0, y0, x1, y1, 0, 270, 'slats', ctx, 'panel')
         elif k == 'opening':

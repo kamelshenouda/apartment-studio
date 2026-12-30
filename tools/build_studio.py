@@ -63,7 +63,7 @@ def looks(now):
 
 
 LEGAL = {
-    'privacy': ('Privacy policy', '16 Dec 2026', [
+    'privacy': ('Privacy policy', '29 Dec 2026', [
         ('In short', '<p>Apartment Studio turns a floor plan into a furnished 3D home, inside your browser. <strong>Your drawing file never leaves your device.</strong> '
          'If you sign in, we keep the designs you make so you can open them again anywhere. No advertising, no analytics, and we never sell your data.</p>', 'lead'),
         ('Who we are', '<p>Apartment Studio is a small, free, open-source project. “We” on these pages means the people who run it. '
@@ -89,8 +89,8 @@ LEGAL = {
         ('What we don’t do with your data', '<ul><li>No advertising and no tracking cookies.</li><li>We never sell or rent your data.</li><li>We use your email only to sign you in.</li></ul>'),
         ('Your choices', '<p>You can sign out at any time. You can see every saved design in “Your designs”, change one by opening it, keep a copy with “Download it (.zip)”, '
          'and delete any design yourself: press Delete next to it (you can undo it for a few seconds).</p>'
-         '<p>To delete your whole account, delete your designs first, then open a request on the <a href="https://github.com/kamelshenouda/apartment-studio/issues">studio’s GitHub page</a> '
-         'saying you want your account removed. <strong>Don’t write your email there</strong>: anything posted on GitHub is public. We will reply on the request and arrange it privately.</p>'),
+         '<p>To delete your whole account, write to <a href="mailto:hi@kamelnabil.com?subject=Delete%20my%20studio%20account">hi@kamelnabil.com</a> from the email address you sign in with and say you want it removed. '
+         'We delete the account and every design saved in it, and reply when it is done.</p>'),
     ]),
     'terms': ('Terms of service', '16 Dec 2026', [
         ('In short', '<p>A free tool, offered as it is. Your designs stay yours. Its measurements and layout ideas may be wrong: check them with a professional before building, '
