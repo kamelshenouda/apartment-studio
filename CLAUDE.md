@@ -258,6 +258,14 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **A small sun** in the Go list (`tr`, set by `viewLabels`) marks the views with a true picture. With another hour or an open door the button reads "See the real picture" (`realAway`, `realBack`).
   - **The exposure meter** (`aeMeter`) also closes down for a floor burnt out to white, and looks again a metre on and once the bounced light is in.
   - **The household question** looks over the whole living room (`wide` in the studio's `answer` message), not close at the sofa's back.
+- **Evenings made real** (30 Dec 2026): a spot may bring a second picture, `real/<layout>-<view>-eve.jpg`, lit by every lamp under a blue-hour sky (`eve: 1` and its grade `ge` in the
+  scene). `realNow()` says which picture fits what is on screen: `d` (as built, by day), `e` (after dark, the evening scene, nothing else changed) or neither. Choosing Night while standing swaps them.
+- **The nineteenth review's lessons** (30 Dec 2026):
+  - **One set of things.** Where a home has true pictures (`ALL.real`), the live model wears the same plant (bird of paradise), vases, sun bed and white balance (`wn` in `pvMake`'s light), so the
+    picture arriving reads as light, not as a swap. A piece changed in the renders is changed here too.
+  - **Change notes** (`.chg`) show from above only. The paving of an open site is a metre round the home and garden (`st`). `dissolve` goes through a plain tone: two rooms are never over each other.
+  - **Bathrooms on an upright phone** open on the basin and its mirror (`upright`, and `realGo` for a true picture).
+  - **The reveal** has a slim band and the finished card opens on the photographs, with "Walk through it" first. Indoor photographs are exposed a little lower, so pale floors keep their boards.
 - **A television** hangs over every TV unit of a studio home with a clear wall behind it, else stands on it (`dressWindows`); in photographs its screen is dimmed, as the exposure is far longer.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or

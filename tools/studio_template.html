@@ -535,8 +535,8 @@ footer .credits{font-size:12px}
 @media (max-width:640px){ body:has(#qcard:not([hidden])) footer .credits{display:none} }   /* the licences stay on the front page and under the finished design */
 /* the reveal on an upright screen: the whole photograph, edge to edge, on a soft glow of its own colours, the words right under it */
 .rvpics .glow{display:none}
-@media (min-aspect-ratio:3/4) and (min-height:560px){ .reveal{background:#14110e;--band:clamp(170px,23vh,216px)} .rvpics{bottom:var(--band);height:auto;overflow:hidden} .rvpics img{object-position:50% 84%} .rvpics img.above{inset:0 auto 0 50%;width:auto;aspect-ratio:3/2;transform:translateX(-50%);animation:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)} .rvpics img.glow{display:block;filter:blur(40px);transform:scale(1.12);animation:none!important} .rvpics::after{display:none}      /* the words stand under the picture, never on what they describe */
-  .rvtext{top:calc(100% - var(--band));bottom:0;max-width:none;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr 1fr;column-gap:40px;row-gap:12px;align-items:center;padding:14px 0 18px} #rvsay{grid-row:1/3} .rvtext .rvnav{align-self:end;justify-self:end} .rvtext .rvacts{align-self:start;justify-self:end;flex-wrap:nowrap}
+@media (min-aspect-ratio:3/4) and (min-height:560px){ .reveal{background:#14110e;--band:clamp(112px,14vh,132px)} .rvpics{bottom:var(--band);height:auto;overflow:hidden} .rvpics img{object-position:50% 58%} .rvpics img.above{inset:0 auto 0 50%;width:auto;aspect-ratio:3/2;transform:translateX(-50%);animation:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)} .rvpics img.glow{display:block;filter:blur(40px);transform:scale(1.12);animation:none!important} .rvpics::after{display:none}      /* the words stand under the picture, never on what they describe */
+  .rvtext{top:calc(100% - var(--band));bottom:0;max-width:none;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:1fr;column-gap:24px;align-items:center;padding:8px 0 10px} .rvtext .rvnav{justify-self:end} .rvtext .rvacts{justify-self:end;flex-wrap:nowrap} @media (max-width:1100px){.rvtext{column-gap:14px} .rvtext .rvnav .dots,.rvtext #rvdots{display:none}}
   .reveal h2{font-size:clamp(24px,2.5vw,38px)} .reveal h2.long{font-size:clamp(19px,1.8vw,26px);max-width:34em} .rvroom{margin-top:6px} }
 @media (max-aspect-ratio:3/4){ .reveal{background:#14110e;--ph:66.667vw;--top:max(76px,calc(38vh - var(--ph)*.62))} .rvpics img{inset:var(--top) 0 auto;height:var(--ph);object-fit:cover} .rvpics::after{display:none}
   .rvpics img.glow{display:block;inset:-12vw;width:124vw;height:calc(100% + 24vw);filter:blur(46px) brightness(.42) saturate(1.1)} .rvpics img.glow.on{opacity:.9;animation:none}
@@ -606,12 +606,12 @@ footer .credits{font-size:12px}
         <div class="q">Your design is ready</div>
         <p class="why" id="donesub">Walk through it in 3D. Every room is furnished for you and photographed here.</p>
         <div class="shotsay" id="shotsay" role="status" aria-live="polite" hidden></div>
-        <div class="told" id="told" hidden></div>
         <div class="shots" id="shots" hidden></div>
         <button type="button" class="btn" id="revealbtn" hidden>See the photographs full screen</button>
-        <div class="doneacts"><button type="button" class="btn primary" id="sharebtn">Share your home</button><button type="button" class="btn" id="walkbtn">Walk through it</button>
+        <div class="doneacts"><button type="button" class="btn primary" id="walkbtn">Walk through it</button><button type="button" class="btn" id="sharebtn">Share your home</button>
           <button type="button" class="btn" id="againbtn">Change an answer</button><details class="dl"><summary class="btn">Download</summary><div class="dlmenu"><button type="button" id="zipbtn"><b>Your home's website</b><span>Every page and photo in one file. Open it on any computer, or put it online.</span></button><button type="button" id="jsonbtn"><b>The plan as data</b><span>A file your architect or another design tool can read</span></button></div></details></div>
         <div class="share" id="sharebox"><p class="hint" id="sharehint">Anyone with the link can walk through it, with the plan and a picture of every room. Your drawing file stays on your device.</p><div class="sharelink" id="sharelink" hidden><input type="text" readonly id="shareurl" aria-label="Your link"><button type="button" class="btn" id="sharecopy">Copy</button></div></div>
+        <div class="told" id="told" hidden></div>
         <p class="keepline" id="keepline" hidden><span id="keepsay"></span> <button type="button" class="btn ghost" id="keepbtn">Keep it in your account</button></p>
         <details class="decided" open><summary>What we designed for you, and why</summary><div class="story" id="story"></div>
           <div class="storyai" id="storyai" hidden><button type="button" class="btn" id="storybtn">Tell it as a short story</button><p class="hint" id="storyhint">Claude writes about 100 words from the lines above, for your home page. Only these lines are sent (with your room names and city); your drawing stays here.</p><p class="storytext" id="storytext" hidden></p></div></details>
@@ -1301,7 +1301,7 @@ footer .credits{font-size:12px}
     building=false; renShow(); }
   $('sharedzip').addEventListener('click',function(){ $('zipbtn').click(); });
   var ACTS=$('donecard').querySelector('.doneacts'), SBOX=$('sharebox');   // Share and Download: on the design card, or on a design reopened from her account
-  function actsTo(w){ var c=w==='done'?$('donecard'):$('sharedcard'), at=w==='done'?$('told'):c.querySelector('.row'); $('walkbtn').hidden=w!=='done'; c.insertBefore(ACTS,at); c.insertBefore(SBOX,at);
+  function actsTo(w){ var c=w==='done'?$('donecard'):$('sharedcard'), at=w==='done'?$('told'):c.querySelector('.row'); $('walkbtn').hidden=w!=='done'; $('sharebtn').classList.toggle('primary',w!=='done'); c.insertBefore(ACTS,at); c.insertBefore(SBOX,at);
     $('sharedcard').querySelector('.row').hidden=w!=='done'; $('sharednew').hidden=w==='done'; }
   if(/^#d=/.test(location.hash))openShared(location.hash.slice(3));
   // ---------- accounts (Supabase: Google or an email link). Each design, with all her changes, is kept in her account
