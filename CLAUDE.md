@@ -245,6 +245,14 @@ When the owner asks for this (or anything like it), go through these steps in or
   (`real/<layout>-<view>.jpg`, equirectangular, the middle looking along plan +x; listed in the scene as `real: {layout: {view: {pos, look, z}}}`). Standing at that view with
   nothing changed (`realSig`: hour, doors, finishes, switches), the picture takes the drawing's place inside `draw()`, so looking round, zoom, labels and Save as a picture all work.
   Any step or change brings the live model back at once; "Real light" turns it off. Studio homes have none and nothing runs. A new switch that changes what a room looks like belongs in `realSig`.
+- **A room made real** (30 Dec 2026): `roundShoot` photographs a spot six ways (each side 104 degrees, all exposed and white-balanced alike from a first look with rays) and lays the
+  six into one round picture (2 : 1). In studio homes the sun button reads "Make this room real" (`roundHere`): about a minute on an ordinary laptop, then you look round in it; a step or a
+  change brings the live model back, and going back to the spot brings the picture back (`REAL.mine`, the last four). Escape or Stop ends it; stray clicks and keys don't. Too slow a device is told so.
+  - **The example home** ships with its rooms done: `tools/example/make_rounds.js <built site>` writes `tools/example/real/` (20 minutes a room without a graphics card). Take them again
+    after changing how pieces look or where they stand, as with its photographs.
+  - **Moved furniture** (`realFurn`) puts any true picture away: it shows the home as it was when taken. `realLay` finds the same spot's picture in another layout.
+  - **The camera button** keeps the true picture on screen when one is up (`photoOrSave`).
+- **A television** hangs over every TV unit of a studio home with a clear wall behind it, else stands on it (`dressWindows`); in photographs its screen is dimmed, as the exposure is far longer.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
