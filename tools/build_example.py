@@ -30,6 +30,9 @@ def main():
             if os.path.exists(os.path.join(SRC, f)):
                 shutil.copy(os.path.join(SRC, f), tmp)
         shutil.copytree(os.path.join(SRC, 'renders'), os.path.join(tmp, 'site', 'renders'))
+        real = os.path.join(SRC, 'real')                          # the rooms all the way round (example/make_rounds.js)
+        if os.path.isdir(real):
+            shutil.copytree(real, os.path.join(tmp, 'real'))
         env = dict(os.environ, APT_VENDOR='skip')
         env.pop('APARTMENT', None)
         for step in ('build_plans.py', 'build_3d.py', 'build_site.py'):
@@ -50,6 +53,8 @@ def main():
                     h = h.replace(a, b)
             open(os.path.join(OUT, n + '.html'), 'w', encoding='utf-8').write(h)
         shutil.copytree(os.path.join(tmp, 'site', 'renders'), os.path.join(OUT, 'renders'))
+        if os.path.isdir(real):
+            shutil.copytree(real, os.path.join(OUT, 'real'), ignore=shutil.ignore_patterns('spots.json'))
         print('wrote site/example/:', len(os.listdir(os.path.join(OUT, 'renders'))) - 1, 'photographs')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

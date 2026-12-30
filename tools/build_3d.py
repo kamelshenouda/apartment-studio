@@ -1319,6 +1319,9 @@ def scene():
     hz = os.path.join(HERE, 'horizon.webp')                # the far trees outside a home whose neighbours aren't modelled
     if not sc['context'] and os.path.exists(hz):
         sc['horizon'] = 'data:image/webp;base64,' + base64.b64encode(open(hz, 'rb').read()).decode()
+    rj = os.path.join(ROOT, 'real', 'spots.json')          # pictures all the way round, taken by the viewer itself (roundShoot): the example home has them
+    if os.path.exists(rj):
+        sc['real'] = {k: {n: v for n, v in d.items() if os.path.exists(os.path.join(ROOT, 'real', f'{k}-{n}.jpg'))} for k, d in json.load(open(rj)).items()}
     sc['entry'] = entry()
     sc['tz'] = {k: tz for k, _, _, tz, _ in sunpath.DAYS}
     sc['site'] = {'lat': apartment.LAT, 'lon': apartment.LON, 'facing': apartment.FACING}
