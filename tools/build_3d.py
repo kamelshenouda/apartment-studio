@@ -268,7 +268,7 @@ def windows_and_shutters():
 
 MATNAME = {'oak': 'oak', 'oakdark': 'dark oak', 'white': 'white lacquer', 'quartz': 'grey stone', 'travertine': 'travertine',
            'black': 'black', 'fabric': 'oatmeal fabric', 'linen': 'cream upholstery', 'ceramic': 'white ceramic',
-           'steel': 'stainless steel', 'sinkst': 'stainless steel', 'stone': 'stone', 'wallpaint': 'painted to match the wall', 'bronze': 'dark bronze',
+           'steel': 'stainless steel', 'sinkst': 'stainless steel', 'stone': 'stone', 'wallpaint': 'painted to match the wall', 'bronze': 'dark bronze', 'brass': 'brushed brass',
            'satin': 'frameless satin-etched glass, oak top rail', 'fluted': 'fluted glass in an oak frame', 'slats': 'oak slats',
            'cstone': 'cream stone', 'flute': 'fluted oak', 'cane': 'cane'}
 APPNAME = {'Fridge': 'Fridge', 'Oven·MW': 'Oven and microwave', 'DW': 'Dishwasher', 'W+D': 'Washer-dryer', 'Washer': 'Washing machine'}
@@ -854,14 +854,16 @@ def build(skip=(), doors_shut=False, layout='existing'):
                 box(x0, y0, x1, y1, 1, 240, 'satin', ctx, 'glass')
                 box(x0, y0 - 1, x1, y1 + 1, 240, 244, 'oak', ctx)
             elif c == 'gpanel fluted':
-                box(x0, y0, x1, y1, 1, 238, 'fluted', ctx, 'glass')
+                # to the ceiling (client, 29 Dec 2026): the panels hang from a track let into it, so no gap stays above
+                top = CEIL - 1
+                box(x0, y0, x1, y1, 1, top - 2, 'fluted', ctx, 'glass')
                 # oak frame: top and bottom rails, stiles at the ends
-                box(x0, y0, x1, y1, 0, 6, 'oak', ctx); box(x0, y0, x1, y1, 234, 240, 'oak', ctx)
+                box(x0, y0, x1, y1, 0, 6, 'oak', ctx); box(x0, y0, x1, y1, top - 6, top, 'oak', ctx)
                 if (x1 - x0) > (y1 - y0):
-                    box(x0, y0, x0 + 5, y1, 0, 240, 'oak', ctx); box(x1 - 5, y0, x1, y1, 0, 240, 'oak', ctx)
+                    box(x0, y0, x0 + 5, y1, 0, top, 'oak', ctx); box(x1 - 5, y0, x1, y1, 0, top, 'oak', ctx)
                 else:
-                    box(x0, y0, x1, y0 + 5, 0, 240, 'oak', ctx); box(x0, y1 - 5, x1, y1, 0, 240, 'oak', ctx)
-                box(min(x0, x1) - 2, min(y0, y1) - 2, max(x0, x1) + 2, max(y0, y1) + 2, 240, 244, 'oakdark', ctx)
+                    box(x0, y0, x1, y0 + 5, 0, top, 'oak', ctx); box(x0, y1 - 5, x1, y1, 0, top, 'oak', ctx)
+                box(min(x0, x1) - 1, min(y0, y1) - 1, max(x0, x1) + 1, max(y0, y1) + 1, top, CEIL, 'oakdark', ctx)
             elif c == 'gpanel opanel':
                 box(x0, y0, x1, y1, 0, 270, 'slats', ctx, 'panel')
         elif k == 'opening':
@@ -1317,6 +1319,9 @@ def scene():
     hz = os.path.join(HERE, 'horizon.webp')                # the far trees outside a home whose neighbours aren't modelled
     if not sc['context'] and os.path.exists(hz):
         sc['horizon'] = 'data:image/webp;base64,' + base64.b64encode(open(hz, 'rb').read()).decode()
+    rj = os.path.join(ROOT, 'real', 'spots.json')          # pictures all the way round, taken by the viewer itself (roundShoot): the example home has them
+    if os.path.exists(rj):
+        sc['real'] = {k: {n: v for n, v in d.items() if os.path.exists(os.path.join(ROOT, 'real', f'{k}-{n}.jpg'))} for k, d in json.load(open(rj)).items()}
     sc['entry'] = entry()
     sc['tz'] = {k: tz for k, _, _, tz, _ in sunpath.DAYS}
     sc['site'] = {'lat': apartment.LAT, 'lon': apartment.LON, 'facing': apartment.FACING}

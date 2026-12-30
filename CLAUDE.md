@@ -235,6 +235,30 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Furnishing is by daylight** (`FHOUR`): the hour comes back with Done. `aeMeter` holds rooms lower by lamplight.
   - **Views**: `at: {layout: {pos, look}}` gives a view another spot in one layout; phones held upright look down in every room; a corridor is seen from its middle line.
   - `AZAD3D.stand({pos, look, lens, shift})` flies to where a picture was taken from, framed in the part of the screen the panel leaves free.
+- **The sixteenth review's lessons** (29 Dec 2026):
+  - **Long thin strips** (skirting) are drawn in lengths of 1.5 m (`strip` in `itemShape`): as one sliver many metres long, the test browser's depth went wrong and it showed through a table.
+  - **Plaster is calm** (`texPlaster`): its clouds must never read as stains. Only `texLime` shows brushwork. Travertine (`texTrav`) is soft wandering bands, or it reads as timber.
+  - **`MMREV`** goes up when the furniture changes, and the small plan draws every placed piece again.
+  - **A view with `pane: 1`** draws an unnumbered sliding glass door (`d-closed`, door number `pane`) across while you stand there, and gives it back when you leave.
+  - **`whole`** in the studio's `answer` message looks over a room from standing height, floor and rug included (the style question).
+- **True renders in the walk** (`REAL`, 29 Dec 2026): a project may bring pictures all the way round, path-traced from exactly where a view stands
+  (`real/<layout>-<view>.jpg`, equirectangular, the middle looking along plan +x; listed in the scene as `real: {layout: {view: {pos, look, z}}}`). Standing at that view with
+  nothing changed (`realSig`: hour, doors, finishes, switches), the picture takes the drawing's place inside `draw()`, so looking round, zoom, labels and Save as a picture all work.
+  Any step or change brings the live model back at once; "Real light" turns it off. Studio homes have none and nothing runs. A new switch that changes what a room looks like belongs in `realSig`.
+- **A room made real** (30 Dec 2026): `roundShoot` photographs a spot six ways (each side 104 degrees, all exposed and white-balanced alike from a first look with rays) and lays the
+  six into one round picture (2 : 1). In studio homes the sun button reads "Make this room real" (`roundHere`): about a minute on an ordinary laptop, then you look round in it; a step or a
+  change brings the live model back, and going back to the spot brings the picture back (`REAL.mine`, the last four). Escape or Stop ends it; stray clicks and keys don't. Too slow a device is told so.
+  - **The example home** ships with its rooms done: `tools/example/make_rounds.js <built site>` writes `tools/example/real/` (20 minutes a room without a graphics card). Take them again
+    after changing how pieces look or where they stand, as with its photographs.
+  - **Moved furniture** (`realFurn`) puts any true picture away: it shows the home as it was when taken. `realLay` finds the same spot's picture in another layout.
+  - **The camera button** keeps the true picture on screen when one is up (`photoOrSave`).
+- **The eighteenth review's lessons** (30 Dec 2026):
+  - **A project's look reaches the live model**: `look` on a layout (`accSet` in `viewer.html`) gives its cushions, dishes, woods and rug, as `acc` in `styles.json` does for the studio's styles.
+  - **True pictures are graded on screen, not in the file**: `g` beside a picture's spot ([lift, red, blue], from the project's build) evens brightness and white between rooms (`REAL.g`).
+  - **A small sun** in the Go list (`tr`, set by `viewLabels`) marks the views with a true picture. With another hour or an open door the button reads "See the real picture" (`realAway`, `realBack`).
+  - **The exposure meter** (`aeMeter`) also closes down for a floor burnt out to white, and looks again a metre on and once the bounced light is in.
+  - **The household question** looks over the whole living room (`wide` in the studio's `answer` message), not close at the sofa's back.
+- **A television** hangs over every TV unit of a studio home with a clear wall behind it, else stands on it (`dressWindows`); in photographs its screen is dimmed, as the exposure is far longer.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
   doors are built in Python, change `pe3dScene` in `viewer.html` to match. Trials stay in the visitor's browser; the
