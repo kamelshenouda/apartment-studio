@@ -266,7 +266,7 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Change notes** (`.chg`) show from above only. The paving of an open site is a metre round the home and garden (`st`). `dissolve` goes through a plain tone: two rooms are never over each other.
   - **Bathrooms on an upright phone** open on the basin and its mirror (`upright`, and `realGo` for a true picture).
   - **The reveal** has a slim band and the finished card opens on the photographs, with "Walk through it" first. Indoor photographs are exposed a little lower, so pale floors keep their boards.
-- **Walking on a phone** (31 Dec 2026, Kamel: "like Street View"): `SV` in `viewer.html`. Standing on a touch screen, white arrows lie on the floor (`svDraw`, an SVG over the canvas, round one point low on the
+- **Walking on a phone** (31 Dec 2026, asked for "like Street View"): `SV` in `viewer.html`. Standing on a touch screen, white arrows lie on the floor (`svDraw`, an SVG over the canvas, round one point low on the
   screen) and lead to the next standing views; a tap walks there (`svWalk`, an `anim` with a `path`).
   - The ways come from a 30 cm grid (`svPlan`): each step is tested against the home cut flat at 40 and 115 cm (`svCut`, once per layout; shut doors let you through), a few ms in all. Never test
     it with rays through the model: that stalled phones for seconds. It is worked out ahead while the home is seen from above. `svArrows` keeps only the next spots. After changing it, check from every spot that all the others can still be reached.
