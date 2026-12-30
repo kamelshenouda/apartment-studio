@@ -272,6 +272,9 @@ When the owner asks for this (or anything like it), go through these steps in or
     it with rays through the model: that stalled phones for seconds. It is worked out ahead while the home is seen from above. `svArrows` keeps only the next spots. After changing it, check from every spot that all the others can still be reached.
   - `sv` on `<html>` is the phone's walking screen: back (from above), full screen, and the three dots, which bring every other tool; the sheet shows the room's name until it is pulled up. Hide any new overlay there.
   - **Full screen** is `svFull` (Shift F). The browser's own where there is one; an iPhone's Safari has none for pages, so the tour fills the page, and in the studio the page around it (`studioFull`). The house icon shows the whole home; the expand arrows mean full screen only.
+  - **After the twentieth review** (31 Dec 2026): on touch screens the zoom is kept as a multiple when the shape changes (`LENS` in `resize`), so 0.5x stays 0.5x sideways. Every arrow is named and the sheet's title
+    follows the same rule (`svLabel`, `svHere`). Choosing a room closes the sheet; its tools have a Done button (`#svdone`). Sideways the sheet hides itself (`svSide`).
+  - **Homes with true pictures** (`ALL.real`) wear the renders' bedsides, upholstered bed bases and plain blankets in the live model too. Change them in both places.
 - **A television** hangs over every TV unit of a studio home with a clear wall behind it, else stands on it (`dressWindows`); in photographs its screen is dimmed, as the exposure is far longer.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
