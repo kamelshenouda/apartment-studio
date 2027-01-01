@@ -72,6 +72,12 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Extra quality.** New slow effects go behind a switch in More > Extra quality (`HQ`), off by default.
   - **Overlays** read sizes from `LAY`, never from the page, inside the frame loop.
   - **Timing.** Time changes with `?bench=1&q=fixed` (`APT3D.stats.last` then includes the graphics card's work).
+  - **Opening and moving fast** (1 Jan 2027, after "very very very slow"):
+    - `shReady` compiles for the composer's own target (`composer.renderTarget1`). Compiled for the page, every shader was made a second time in the first frame.
+    - Opening on a true picture shows the picture at once and draws no model. `realWarm` then makes the model ready in small steps (`REAL.cold` 2, steps in `REAL.wq`) while nobody
+      looks round; `REAL.cold` is 0 when it is done or when the model was needed first. `realBase` must run before the opening `goto`, which skips `resolveView` for such views.
+    - `pvMake` (bounced light) waits while a true picture covers the model. Phones move at pixel ratio 1 (`DPR_MOVE`) and stand still at full sharpness.
+    - Time it with a cold page on a phone-sized screen: first picture, longest freeze on leaving it, milliseconds a frame while moving.
 
 - **Light and dressing in the 3D.**
   - **`SLAB`** is true when no floors above are modelled (every studio home). The slab over the rooms then casts its own
