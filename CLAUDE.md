@@ -266,6 +266,18 @@ When the owner asks for this (or anything like it), go through these steps in or
   - **Change notes** (`.chg`) show from above only. The paving of an open site is a metre round the home and garden (`st`). `dissolve` goes through a plain tone: two rooms are never over each other.
   - **Bathrooms on an upright phone** open on the basin and its mirror (`upright`, and `realGo` for a true picture).
   - **The reveal** has a slim band and the finished card opens on the photographs, with "Walk through it" first. Indoor photographs are exposed a little lower, so pale floors keep their boards.
+- **Walking on a phone** (31 Dec 2026, asked for "like Street View"): `SV` in `viewer.html`. Standing on a touch screen, white arrows lie on the floor (`svDraw`, an SVG over the canvas, round one point low on the
+  screen) and lead to the next standing views; a tap walks there (`svWalk`, an `anim` with a `path`).
+  - The ways come from a 30 cm grid (`svPlan`): each step is tested against the home cut flat at 40 and 115 cm (`svCut`, once per layout; shut doors let you through), a few ms in all. Never test
+    it with rays through the model: that stalled phones for seconds. It is worked out ahead while the home is seen from above. `svArrows` keeps only the next spots. After changing it, check from every spot that all the others can still be reached.
+  - `sv` on `<html>` is the phone's walking screen: back (from above), full screen, and the three dots, which bring every other tool; the sheet shows the room's name until it is pulled up. Hide any new overlay there.
+  - **Full screen** is `svFull` (Shift F). The browser's own where there is one; an iPhone's Safari has none for pages, so the tour fills the page, and in the studio the page around it (`studioFull`). The house icon shows the whole home; the expand arrows mean full screen only.
+  - **From picture to picture** (`HOP`, `hopStep`, 31 Dec 2026): where both ends of an arrow have a true picture, you turn to the way you tapped, move forward inside the picture while the next one comes up over it
+    (`realDraw(1)`, `realDraw(2)`; `o` in the shader is the step inside the picture), then turn to the room. Round a corner or through a door (`cut`) the next one comes up already facing its room. Pictures one tap
+    away are fetched ahead (`svNext`); one that hasn't come within 4 s, or is missing, gives the walk through the model. Sitting on a sofa, `svPlan` first gets you up to clear floor.
+  - **After the twentieth review** (31 Dec 2026): on touch screens the zoom is kept as a multiple when the shape changes (`LENS` in `resize`), so 0.5x stays 0.5x sideways. Every arrow is named and the sheet's title
+    follows the same rule (`svLabel`, `svHere`). Choosing a room closes the sheet; its tools have a Done button (`#svdone`). Sideways the sheet hides itself (`svSide`).
+  - **Homes with true pictures** (`ALL.real`) wear the renders' bedsides, upholstered bed bases and plain blankets in the live model too. Change them in both places.
 - **A television** hangs over every TV unit of a studio home with a clear wall behind it, else stands on it (`dressWindows`); in photographs its screen is dimmed, as the exposure is far longer.
 - **The editable plan** (the 3D page's 2D button) works from `plan2d`, which `build_3d.py` writes for each layout,
   and from the `s` (source plan record) and `sk` (skirting) tags on the 3D items. If you change how walls, openings or
