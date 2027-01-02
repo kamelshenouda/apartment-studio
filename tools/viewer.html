@@ -956,6 +956,7 @@ function cpChoose(from,go){ var mine=cpOf(from); if(!mine.length){ go(cpNew(from
   ov.querySelector('[data-a="new"]').addEventListener('click',function(){ ov.remove(); go(cpNew(from).id,true); }); ov.querySelector('[data-a="no"]').addEventListener('click',function(){ ov.remove(); });
   ov.addEventListener('keydown',function(e){ if(e.key==='Escape'){ ov.remove(); e.stopPropagation(); } }); document.body.appendChild(ov); var f1=list.querySelector('button'); if(f1)f1.focus(); }
 var LAYOUT=ALL.default; try{var saved=localStorage.getItem('<@v35>apt3d</@v35>-plan'); if(saved&&ALL.layouts[saved])LAYOUT=saved;}catch(e){}
+if(ALL.real)try{ var rl0=new URLSearchParams(location.search).get('plan'), rv0=location.hash.slice(1)||ALL.opens, rr0=ALL.real[ALL.layouts[rl0]?rl0:LAYOUT]; if(rr0&&rr0[rv0]&&localStorage.getItem('apt3d-real')!=='off')new Image().src='real/'+(ALL.layouts[rl0]?rl0:LAYOUT)+'-'+rv0+'.jpg'; }catch(e){}   // the first picture is on its way while the model is built
 // a shared view: #v1~plan~e~x~y~z~yaw~pitch~zoom~hour (standing) or #v1~plan~o~x~y~z~tx~ty~tz~hour (from above), plan cm
 var SHARE=(function(){ var m=decodeURIComponent((location.hash||'').slice(1)).split('~'); return m[0]==='v1'&&ALL.layouts[m[1]]&&m.length>=10?m:null; })();
 var QP=new URLSearchParams(location.search).get('plan'); if(QP&&ALL.layouts[QP])LAYOUT=QP; if(SHARE)LAYOUT=SHARE[1];
@@ -3087,7 +3088,7 @@ function goto(name,dur){
   if(VIEWS[name]&&VIEWS[name].isl&&state.isl!==VIEWS[name].isl){ setKey('isl',VIEWS[name].isl,true); applyState(); }   // a trial's view shows the trial
   if(PANEV&&name!==PANEV){ PANEV=null; delete DOORS.pane; DOORV++; }   // a view about a sliding glass door shows it drawn across, and leaves it as it was
   if(VIEWS[name]&&VIEWS[name].pane&&PANEV!==name&&(SCENE.items||[]).some(function(i){ return i.v==='d-closed'; })&&doorIs('pane')!=='closed'){ PANEV=name; DOORS.pane='closed'; DOORV++; }
-  var v=resolveView(name); var eye=v.mode!=='overview', wasEye=mode==='eye';
+  var v=realHas(LAYOUT,name,realNow())&&REAL.on?VIEWS[name]:resolveView(name); var eye=v.mode!=='overview', wasEye=mode==='eye';   // (a view with a true picture stands where that was made: no search for the best spot)
   v=realGo(name,v);
   mode=eye?'eye':'overview'; if(typeof clearCard==='function')clearCard();
   var from={p:camera.position.clone(),t:controls.target.clone()};
@@ -4991,7 +4992,7 @@ function draw(full){
   if(PH)return;                                 // a photograph is being taken
   levelEye();
   var t0=performance.now();
-  var pr=full?DPR_MAX:(DPR_MOVE||DPR_MAX); if(pr!==DPR){ DPR=pr; renderer.setPixelRatio(DPR); resize(); levelEye(); /* resize() drops the shifted lens: without this the view jumped as a drag ended */ STATS.dpr=DPR; }   // still: always full sharpness
+  var pr=full||REAL.a>=1?DPR_MAX:(DPR_MOVE||DPR_MAX);   /* a true picture costs next to nothing: always sharp */ if(pr!==DPR){ DPR=pr; renderer.setPixelRatio(DPR); resize(); levelEye(); /* resize() drops the shifted lens: without this the view jumped as a drag ended */ STATS.dpr=DPR; }   // still: always full sharpness
   txSize(full);
   if(NORTH&&!PH)NORTH.visible=mode==='overview'&&!SHOOTING; sunArc.visible=arcOn();                       // decided before drawing, so a jump into a room never shows the guide for a frame
   if(aoPass)aoPass.enabled=HQ.ao&&(full||!FX.prog);
@@ -4999,7 +5000,7 @@ function draw(full){
   if(dofOn){ var dist=camera.position.distanceTo(controls.target); dofPass.uniforms.focus.value=dist; dofPass.uniforms.aperture.value=.00035*20/Math.max(8,dist); }
   dofPass.enabled=dofOn; if(smaaPass)smaaPass.enabled=full;
   if(full&&skyEnvDirty&&mode==='eye')updateSkyEnv();
-  renderer.info.reset(); if(REAL.a<1)composer.render(); if(REAL.a>0)realDraw();
+  renderer.info.reset(); if(REAL.a<1||REAL.warm){ if(!REAL.warm)REAL.cold=0; composer.render(); } if(REAL.a>0)realDraw();
   if(BENCH){ var gl=renderer.getContext(); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,BENCH); }
   if(BENCH){ var lc={}; scene.traverseVisible(function(o){ if(o.isLight)lc[o.type]=(lc[o.type]||0)+1; var m=o.material; if(m&&!Array.isArray(m)){ if(m.transparent&&m.side===T.DoubleSide&&!m.forceSinglePass)lc.twoPass=(lc.twoPass||0)+1; if(m.transmission>0)lc.glass=(lc.glass||0)+1; } }); STATS.lights=lc; }   // ?bench=1: wait for the frame to be drawn, so the time is real
   STATS.frames++; STATS.progs=renderer.info.programs?renderer.info.programs.length:0; STATS.last=performance.now()-t0; STATS.ms+=STATS.last; STATS.calls=renderer.info.render.calls; STATS.tris=renderer.info.render.triangles;
@@ -5043,7 +5044,18 @@ function roundHere(){
     var t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.generateMipmaps=false; t.minFilter=t.magFilter=T.LinearFilter; t.wrapS=T.RepeatWrapping; renderer.initTexture(t);
     var m={key:'own'+(++REAL.no),pos:p0,lay:lay,sig:sig,fs:fs,tex:t}; REAL.mine.unshift(m); if(REAL.mine.length>(LOWEND?2:4))REAL.mine.pop().tex.dispose();
     REAL.on=true; realUse(m); REAL.a=1; photoAway(); realUI(); dirty=true; toast('','Real now, all the way round. Look around; take a step and the live model is back'); }); },60); }); }
-function realTick(dt){ if(HOP){ if(anim&&anim.hop===HOP)return; hopDrop(HOP); HOP=null; } realMine(); var st=realState()+(realAway()?'~':''); if(st!==REAL.st){ REAL.st=st; realUI(); } if(!ALL.real&&!REAL.own&&!(REAL.a>0))return; if(ALL.real&&!REAL.sig){ REAL.sig=realSig().replace(JSON.stringify(FIN),'{}'); REAL.sigE=realSig('e').replace(JSON.stringify(FIN),'{}'); REAL.base={hour:state.hour}; REALK.forEach(function(k){ REAL.base[k]=state[k]; }); /* finishes a visitor left on trial are not in the pictures */ if(REAL.want&&!REAL.pos&&mode==='eye'&&LAYOUT===REAL.want.l){ var w=REAL.want; REAL.want=null; if(!anim&&camera.position.distanceTo(P(w.p[0],w.p[1],w.p[2]))<.5||anim){ goto(w.n,1); return; } } }
+function realBase(){ REAL.sig=realSig().replace(JSON.stringify(FIN),'{}'); REAL.sigE=realSig('e').replace(JSON.stringify(FIN),'{}'); REAL.base={hour:state.hour}; REALK.forEach(function(k){ REAL.base[k]=state[k]; }); }   /* finishes a visitor left on trial are not in the pictures */
+// The model made ready behind a true picture, a few things at a time while nobody is looking round, so that leaving the picture finds it there: first its
+// textures, then its pieces drawn eight pixels wide, then the sun's shade, and last one whole hidden frame
+function realWarm(now){ if(REAL.cold!==2||REAL.a<1||anim||held||dirty||now-idleT<700||now<REAL.wt)return; var q=REAL.wq, sm=renderer.shadowMap, was=sm.needsUpdate;
+  if(!q){ var ms=[], tx=new Set(); scene.traverseVisible(function(o){ if(!o.isMesh&&!o.isLine&&!o.isSprite)return; ms.push(o); [].concat(o.material||[]).forEach(function(m){ for(var k in m){ var t=m[k]; if(t&&t.isTexture&&t.image&&!t.isRenderTargetTexture)tx.add(t); } }); });
+    var seen=new Set(), one=[], rest=[]; ms.forEach(function(o){ (seen.has(o.material)?rest:one).push(o); seen.add(o.material); }); q=REAL.wq=[]; var T1=Array.from(tx); while(T1.length)q.push({t:T1.splice(0,3)}); while(one.length)q.push({m:one.splice(0,2)}); while(rest.length)q.push({m:rest.splice(0,30)}); q.push({s:1}); REAL.wm=ms; REAL.wr=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType}); }
+  var s=q.shift(), t0=performance.now(); try{
+    if(!s){ REAL.warm=1; draw(false); }
+    else if(s.t)s.t.forEach(function(t){ renderer.initTexture(t); });
+    else { var on=new Set(s.m||[]), off=s.s?[]:REAL.wm.filter(function(o){ return o.visible&&!on.has(o)&&!o.children.length; }); off.forEach(function(o){ o.visible=false; }); if(!s.s)sm.needsUpdate=false; try{ renderer.setRenderTarget(REAL.wr); renderer.render(scene,camera); }finally{ renderer.setRenderTarget(null); off.forEach(function(o){ o.visible=true; }); if(!s.s)sm.needsUpdate=was; } }
+  }catch(e){ s=null; } if(!s){ REAL.warm=0; REAL.cold=0; REAL.wq=REAL.wm=null; REAL.wr.dispose(); } REAL.wt=performance.now()+Math.min(250,30+(performance.now()-t0)); }
+function realTick(dt){ if(HOP){ if(anim&&anim.hop===HOP)return; hopDrop(HOP); HOP=null; } realMine(); var st=realState()+(realAway()?'~':''); if(st!==REAL.st){ REAL.st=st; realUI(); } if(!ALL.real&&!REAL.own&&!(REAL.a>0))return; if(ALL.real&&!REAL.sig){ realBase(); if(REAL.want&&!REAL.pos&&mode==='eye'&&LAYOUT===REAL.want.l){ var w=REAL.want; REAL.want=null; if(!anim&&camera.position.distanceTo(P(w.p[0],w.p[1],w.p[2]))<.5||anim){ goto(w.n,1); return; } } }
   if(REAL.key&&REAL.lay!==LAYOUT){ if(ALL.real&&!REAL.own)realLay(); else { REAL.own=null; REAL.pos=null; REAL.key=''; } }
   if(ALL.real&&REAL.pos&&!REAL.own&&REAL.nm&&camera.position.distanceTo(REAL.pos)<REALR){ var t2=realNow(); if(t2!==REAL.t&&realHas(LAYOUT,REAL.nm,t2)){ realKey(REAL.nm,t2); if(REAL.on)realLoad(); realUI(); } }   // the hour went from day to evening, or back: the other picture of this spot
   if(REAL.next&&!anim&&REAL.a<=0){ var old=REAL.tex; realTake(); if(old&&old!==REAL.tex&&!REAL.mine.some(function(m){ return m.tex===old; }))old.dispose(); }
@@ -5089,7 +5101,7 @@ renderer.domElement.addEventListener('pointerdown',function(){ held++; });
 // once there's room again. The view you stop on is always drawn at full sharpness (draw(true)). Frames over 250 ms
 // are one-off stalls (a shader compiling, a texture arriving), not the computer's pace, and the first 2.5 s after
 // the page opens are left out for the same reason: they made the opening view soft. ?q=fixed turns it off.
-var adapt={n:0,sum:0,t:0,t0:Infinity,on:Q.get('q')!=='fixed'}, DPR_MOVE=DPR;
+var adapt={n:0,sum:0,t:0,t0:Infinity,on:Q.get('q')!=='fixed'}, DPR_MOVE=LOWEND&&Q.get('q')!=='fixed'?Math.min(1,DPR):DPR;   // a phone starts light, half the work, and earns its pixels; the view you stop on is always sharp
 function adaptQuality(ms,now){
   if(!adapt.on||ms>250||now<adapt.t0+2500)return; adapt.n++; adapt.sum+=ms; if(adapt.n<6&&adapt.sum<500)return;
   var avg=adapt.sum/adapt.n; adapt.n=0; adapt.sum=0;
@@ -5115,7 +5127,7 @@ function loop(now){
   var fly=!!(anim&&anim.arc&&camera.position.y>2.5);
   if(fly!==flying){ flying=fly; ceilings.forEach(function(m){ m.visible=mode==='eye'&&!fly; }); renderer.shadowMap.needsUpdate=true; }
 
-  joyShow(); SV.ms=Math.max(7,Math.min(45,raw*.15)); svTick(now); pvTick(); realTick(Math.min(.25,raw/1000));
+  joyShow(); SV.ms=Math.max(7,Math.min(45,raw*.15)); svTick(now); pvTick(); realTick(Math.min(.25,raw/1000)); if(REAL.cold===2)realWarm(now);
   var moving=!!anim||!!(JOY.f||JOY.t)||KEYS.some(function(k){return keys[k];});
   walk(dt); tickSun(dt); controls.update(); levelEye();
   placeWindowLights(false); placeLamps(false);
@@ -6969,7 +6981,7 @@ function pvEnd(){ BL.run++; if(BL.ws){ BL.ws.forEach(function(w){ w.terminate();
 function pvSoon(){ if(PVOFF)return; clearTimeout(BL.t); BL.t=setTimeout(pvMake,600); }
 function pvUse(v){ var u=PVU; u.pvT.value=v.t; u.pvO.value.copy(v.o); u.pvN.value.copy(v.n); u.pvC.value=v.c; BL.want=1; dirty=true; }
 function pvMake(){
-  if(PVOFF||mode!=='eye'||DAY<=.02)return; if(PH||SHOOTING||anim){ pvSoon(); return; }
+  if(PVOFF||mode!=='eye'||DAY<=.02)return; if(PH||SHOOTING||anim||REAL.a>=1&&REAL.on){ pvSoon(); return; }   /* behind a true picture nobody sees it: the processor and the battery are left alone until the model shows */
   var obs=phSolids().filter(function(q){ return !q.userData.grove; }), solid=obs.map(function(o){ var e=o.matrixWorld.elements, m=o.material; return o.geometry.id+':'+(m.color?m.color.getHexString():'')+(m.map?m.map.id:'')+':'+e[12].toFixed(2)+','+e[13].toFixed(2)+','+e[14].toFixed(2); }).join('|');
   var key=state.season+(Math.round(state.hour*2)/2)+'|'+solid; if(key===BL.key)return; pvEnd(); BL.log=(BL.log||0)+1; BL.key=key; var had=BL.keep.get(key); if(had){ pvUse(had); return; }
   var run=BL.run, rooms=(SCENE.rooms||[]).filter(function(q){ return q.r&&!/garden|terrace|balcony|patio/i.test(q.n||''); }); if(!rooms.length)return;
@@ -7612,6 +7624,7 @@ setKey('fu',<@v132></@v132>'all',false);
 <@v133>if(!FIN_ON){ var tf=document.getElementById('tb-fin'); if(tf)tf.hidden=true; }
 if(!(ALL.context&&ALL.context.length)&&!(ALL.site||{}).floors_above)document.getElementById('uprow').hidden=true;
 </@v133>resize();
+if(ALL.real)realBase();
 goto(VIEWS[h0]?viewHere(h0):ALL.preview||ALL.brief?'overview':VIEWS[ALL.opens]?ALL.opens:'entrance');   // opens standing at the main door, or where the project says (`opens`)
 if(anim){camera.position.copy(anim.toP); controls.target.copy(anim.toT); anim=null;}
 if(SHARE)applyCam(SHARE);
@@ -7619,9 +7632,14 @@ applyState();
 progress(.94,'Turning the lights on…');
 // Wait for the shaders without holding the page up. three's own compileAsync never ends if a material is thrown away
 // meanwhile (furniture arriving from the studio does that), so a material without a program counts as ready.
-if(renderer.compile){ try{ var shWait=renderer.compile(scene,camera), shEnd=performance.now()+8000;
-  while(shWait&&shWait.size&&performance.now()<shEnd){ await new Promise(function(r){ setTimeout(r,10); });
-    shWait.forEach(function(m){ var p=renderer.properties.get(m).currentProgram; if(!p||p.isReady())shWait.delete(m); }); } }catch(e){} }
+// They are compiled for the composer's own target: for the page itself they come out as other programs, and the first frame then made every one of them again, seconds of a frozen page.
+async function shReady(ms){ if(!renderer.compile)return; try{ var rt=renderer.getRenderTarget(), w; renderer.setRenderTarget(composer.renderTarget1); try{ w=renderer.compile(scene,camera); }finally{ renderer.setRenderTarget(rt); } var end=performance.now()+ms;
+  while(w&&w.size&&performance.now()<end){ await new Promise(function(r){ setTimeout(r,10); });
+    w.forEach(function(m){ var p=renderer.properties.get(m).currentProgram; if(!p||p.isReady())w.delete(m); }); } }catch(e){} }
+// Opening on a true picture, that picture is all there is to see: the page opens as soon as it is there, and the model's shaders are made ready behind it
+if(REAL.on&&REAL.key&&REAL.pos&&mode==='eye'){ for(var rw=performance.now()+6000;!REAL.next&&REAL.key&&performance.now()<rw;)await new Promise(function(r){ setTimeout(r,20); });
+  if(REAL.next){ realTake(); if(realOk()){ REAL.a=1; REAL.cold=1; realUI(); } } }
+if(!REAL.cold)await shReady(8000);
 progress(1,'Ready');
 var ld=document.getElementById('loading'); if(ld){ ld.classList.add('done'); setTimeout(function(){ ld.remove(); },700); }
 window.<@v134>APT_READY</@v134>=true;
@@ -7629,5 +7647,6 @@ if(Q.get('expose')==='1')window.APT_DEBUG={composeRoom:composeRoom,roomAt:roomAt
 try{ peIndex(LAYOUT); }catch(e){}
 if(new URLSearchParams(location.search).get('edit')==='1'||location.hash==='#edit')(function go(n){ setTimeout(function(){ if(document.getElementById('cpch'))return; if(!PE.on)peOpen(true); if(!PE.on&&!document.getElementById('cpch')&&n<8)go(n+1); },n?250:120); })(0);   // from the plan page's Edit in 2D
 adapt.t0=performance.now(); renderer.setAnimationLoop(loop);
+if(REAL.cold)setTimeout(function(){ shReady(20000).then(function(){ REAL.cold=2; }); },900);   // then one hidden frame of it while nobody is looking round (realWarm)
 </script>
 
